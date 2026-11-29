@@ -5,15 +5,26 @@
  * into. It owns:
  *   - the provider registry, with the abstract `transform(data) -> corpora`
  *     contract that dependent plugins implement;
- *   - durable cross-session persistence of per-provider records/metadata
- *     through the shipped JSON storage backend (`ctx.storage`);
+ *   - durable cross-session persistence through the shipped JSON storage
+ *     backend (`ctx.storage`) — per-provider metadata, per-tab records, and the
+ *     Tab Manager state (the ordered set of open tabs + the active tab);
  *   - a small same-origin HTTP API (`/api/plaza`) that the browser half uses to
- *     read and write those records and to ask a provider for its corpora text.
+ *     read/write those records and the tab state, and to ask a provider for its
+ *     corpora text.
  */
 import { Service } from '@deepseek-ai/cordis'
 
-/** One KV unit: one record per provider, plus provider metadata. */
-const UNIT = { name: 'plaza', version: 1, tables: ['records', 'meta'], hasGlobal: false }
+/**
+ * One KV unit. `records` holds one record per tab (keyed by tab id; for the
+ * auto-created first tab of a provider the tab id equals the provider id, so
+ * legacy records keep working). `meta` holds provider metadata. `state` holds
+ * the Tab Manager state under the fixed key `tabs`.
+ */
+const UNIT = { name: 'plaza', version: 1, tables: ['records', 'meta', 'state'], hasGlobal: false }
+
+/** Tab ids become per-record keys; keep them path-safe. */
+const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/
+const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value)
 
 function json(res, status, body) {
   const text = JSON.stringify(body)
@@ -119,20 +130,106 @@ export default class Plaza extends Service {
     }
   }
 
-  async listRecords() {
-    const snapshot = await (await this.open()).loadAll()
-    return snapshot.tables.records ?? {}
+  /** Sanitize a raw tab object against the registered providers. */
+  sanitizeTab(tab, byId) {
+    if (tab === null || typeof tab !== 'object') return null
+    if (typeof tab.id !== 'string' || typeof tab.providerId !== 'string') return null
+    if (!isSafeKey(tab.id)) return null
+    const provider = byId.get(tab.providerId)
+    if (provider === undefined) return null
+    return {
+      id: tab.id,
+      providerId: tab.providerId,
+      label: typeof tab.label === 'string' && tab.label !== '' ? tab.label : provider.label,
+    }
   }
 
-  async getRecord(providerId) {
-    const snapshot = await (await this.open()).loadAll()
-    return snapshot.tables.records?.[providerId]
-  }
-
-  async putRecord(providerId, record) {
+  /**
+   * The current Tab Manager state: the ordered open tabs plus the active tab.
+   * A missing/empty persisted state is bootstrapped to one tab per registered
+   * provider (tab id === provider id, so pre-existing per-provider records keep
+   * binding) and then persisted, so the restored state is stable across runs.
+   */
+  async getState() {
     const unit = await this.open()
-    await unit.putRecord('records', providerId, record)
+    const snapshot = await unit.loadAll()
+    const saved = snapshot.tables.state?.tabs ?? null
+    const providers = this.listProviders()
+    const byId = new Map(providers.map((provider) => [provider.id, provider]))
+    const seen = new Set()
+    const tabs = []
+
+    if (saved !== null && typeof saved === 'object' && Array.isArray(saved.tabs)) {
+      for (const tab of saved.tabs) {
+        const clean = this.sanitizeTab(tab, byId)
+        if (clean === null || seen.has(clean.id)) continue
+        seen.add(clean.id)
+        tabs.push(clean)
+      }
+    }
+
+    let activeTabId = null
+    if (tabs.length === 0) {
+      for (const provider of providers) {
+        tabs.push({ id: provider.id, providerId: provider.id, label: provider.label })
+        seen.add(provider.id)
+      }
+      activeTabId = tabs[0]?.id ?? null
+    } else {
+      activeTabId = typeof saved?.activeTabId === 'string' && seen.has(saved.activeTabId)
+        ? saved.activeTabId
+        : tabs[0].id
+    }
+
+    const state = { tabs, activeTabId }
+    const savedKey = saved === null || saved === undefined
+      ? null
+      : JSON.stringify({ tabs: saved.tabs ?? [], activeTabId: saved.activeTabId ?? null })
+    if (savedKey === null || savedKey !== JSON.stringify(state)) {
+      await unit.putRecord('state', 'tabs', state)
+    }
+    return state
+  }
+
+  /** Validate, sanitize, and persist a client-supplied Tab Manager state. */
+  async putState(input) {
+    const unit = await this.open()
+    const providers = this.listProviders()
+    const byId = new Map(providers.map((provider) => [provider.id, provider]))
+    const seen = new Set()
+    const tabs = []
+    const rawTabs = input !== null && typeof input === 'object' && Array.isArray(input.tabs) ? input.tabs : []
+    for (const tab of rawTabs) {
+      const clean = this.sanitizeTab(tab, byId)
+      if (clean === null || seen.has(clean.id)) continue
+      seen.add(clean.id)
+      tabs.push(clean)
+    }
+    let activeTabId = null
+    if (tabs.length > 0) {
+      activeTabId = typeof input?.activeTabId === 'string' && seen.has(input.activeTabId)
+        ? input.activeTabId
+        : tabs[0].id
+    }
+    const state = { tabs, activeTabId }
+    await unit.putRecord('state', 'tabs', state)
+    return state
+  }
+
+  async getTabRecord(tabId) {
+    const snapshot = await (await this.open()).loadAll()
+    return snapshot.tables.records?.[tabId]
+  }
+
+  async putTabRecord(tabId, record) {
+    const unit = await this.open()
+    await unit.putRecord('records', tabId, record)
     return record
+  }
+
+  async deleteTabRecord(tabId) {
+    const unit = await this.open()
+    await unit.deleteRecord('records', tabId)
   }
 
   route() {
@@ -147,33 +244,45 @@ export default class Plaza extends Service {
           const method = (req.method ?? 'GET').toUpperCase()
 
           if (method === 'GET' && segments.length === 0) {
-            const [providers, records] = await Promise.all([this.listProviders(), this.listRecords()])
-            json(res, 200, { providers, records })
+            const [providers, state] = await Promise.all([this.listProviders(), this.getState()])
+            json(res, 200, { providers, state })
             return
           }
 
-          const [providerId, action] = segments
-          if (providerId === undefined || providerId.length === 0) {
-            fail(res, 404, 'missing provider id')
-            return
-          }
-
-          if (method === 'GET' && action === undefined) {
-            const record = await this.getRecord(providerId)
-            json(res, 200, { record: record ?? null })
-            return
-          }
-
-          if (method === 'PUT' && action === undefined) {
-            const body = JSON.parse((await readBody(req)) || 'null')
-            const record = await this.putRecord(providerId, body)
-            json(res, 200, { ok: true, record })
-            return
-          }
-
-          if (method === 'POST' && action === 'transform') {
+          if (method === 'PUT' && segments.length === 1 && segments[0] === 'state') {
             const body = JSON.parse((await readBody(req)) || '{}')
-            const text = await this.transform(providerId, body?.record)
+            const state = await this.putState(body)
+            json(res, 200, { ok: true, state })
+            return
+          }
+
+          if (segments[0] === 'tab' && segments.length === 2 && segments[1] !== '') {
+            const tabId = segments[1]
+            if (!isSafeKey(tabId)) {
+              fail(res, 400, 'invalid tab id')
+              return
+            }
+            if (method === 'GET') {
+              const record = await this.getTabRecord(tabId)
+              json(res, 200, { record: record ?? null })
+              return
+            }
+            if (method === 'PUT') {
+              const body = JSON.parse((await readBody(req)) || 'null')
+              const record = await this.putTabRecord(tabId, body)
+              json(res, 200, { ok: true, record })
+              return
+            }
+            if (method === 'DELETE') {
+              await this.deleteTabRecord(tabId)
+              json(res, 200, { ok: true })
+              return
+            }
+          }
+
+          if (method === 'POST' && segments.length === 2 && segments[0] !== '' && segments[1] === 'transform') {
+            const body = JSON.parse((await readBody(req)) || '{}')
+            const text = await this.transform(segments[0], body?.record)
             json(res, 200, { text })
             return
           }

@@ -9,8 +9,15 @@ window.__ModuleLoader__.load({
     const en = {
       panel: 'Plaza',
       title: 'Plaza',
-      emptyTitle: 'No data providers',
-      emptyBody: 'Install a dependent plugin such as dsh-babylon to add a data view here.',
+      addTab: 'Add tab',
+      closeTab: 'Close tab',
+      renameTab: 'Rename tab',
+      tabNameLabel: 'Tab Name',
+      noProvidersTitle: 'No data providers',
+      noProvidersBody: 'Install a dependent plugin such as dsh-babylon or dsh-kgv to add a data view here.',
+      noTabsTitle: 'No tab open',
+      noTabsBody: 'Click the add button in the top bar to open a data view tab.',
+      menuEmpty: 'No data views are registered.',
       loading: 'Loading…',
       fold: 'Hide editor',
       unfold: 'Show editor',
@@ -53,19 +60,49 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Add-tab glyph: a plus mark, matching the other top-bar icon buttons. */
+    function AddTabIcon({ size = 16 }) {
+      const s = typeof size === 'number' ? size : 16
+      return h('svg', {
+        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('line', { x1: 9, y1: 3, x2: 9, y2: 15, stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+        h('line', { x1: 3, y1: 9, x2: 15, y2: 9, stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+      )
+    }
+
     const styles = h('style', null, `
       .dsw-plaza-root { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0;
         width: 100%; height: 100%; background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); overflow: hidden; }
       .dsw-plaza-header { display: flex; align-items: center; gap: 8px; padding: 8px 12px;
         border-bottom: 1px solid var(--dsw-alias-border-l1); background: var(--dsw-alias-bg-layer-1); flex: none; }
-      .dsw-plaza-title { font-size: 15px; font-weight: 600; line-height: 24px; margin-right: 4px; }
-      .dsw-plaza-tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
-      .dsw-plaza-tab { appearance: none; border: 1px solid transparent; background: transparent;
-        color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; padding: 2px 10px;
-        border-radius: 6px; cursor: pointer; white-space: nowrap; }
+      .dsw-plaza-title { font-size: 15px; font-weight: 600; line-height: 24px; margin-right: 4px; flex: none; }
+      .dsw-plaza-tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; align-items: center; }
+      .dsw-plaza-tab { display: inline-flex; align-items: center; gap: 2px; flex: none; border: 1px solid transparent;
+        border-radius: 6px; padding: 0 4px 0 2px; }
       .dsw-plaza-tab:hover { background: var(--dsw-alias-bg-layer-2); }
-      .dsw-plaza-tab-active { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2);
-        border-color: var(--dsw-alias-border-l1); }
+      .dsw-plaza-tab-active { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
+      .dsw-plaza-tab-label { appearance: none; border: 0; background: transparent;
+        color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; padding: 2px 4px 2px 8px;
+        cursor: pointer; white-space: nowrap; border-radius: 6px; }
+      .dsw-plaza-tab-active .dsw-plaza-tab-label { color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-tab-close { appearance: none; border: 0; background: transparent; color: var(--dsw-alias-label-secondary);
+        width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 4px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; flex: none; }
+      .dsw-plaza-tab-close:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3, rgba(0,0,0,0.08)); }
+      .dsw-plaza-addwrap { position: relative; flex: none; }
+      .dsw-plaza-tab-input { width: 130px; box-sizing: border-box; background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-brand-primary);
+        border-radius: 6px; font-size: 13px; line-height: 20px; padding: 1px 6px; }
+      .dsw-plaza-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px;
+        background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; z-index: 30; }
+      .dsw-plaza-menu-item { appearance: none; width: 100%; border: 0; background: transparent; text-align: left;
+        color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 22px; padding: 5px 10px;
+        border-radius: 6px; cursor: pointer; white-space: nowrap; }
+      .dsw-plaza-menu-item:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-menu-empty { padding: 6px 10px; font-size: 12px; color: var(--dsw-alias-label-secondary); white-space: normal; }
       .dsw-plaza-iconbtn { appearance: none; border: 1px solid transparent; background: transparent;
         color: var(--dsw-alias-label-secondary); width: 28px; height: 28px; display: inline-flex;
         align-items: center; justify-content: center; border-radius: 6px; cursor: pointer; flex: none; }
@@ -94,17 +131,133 @@ window.__ModuleLoader__.load({
       .dsw-plaza-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
         padding: 8px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); flex: none; }
       .dsw-plaza-editor-title { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-editor-rename { width: 100%; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
+        font-size: 13px; line-height: 20px; padding: 4px 8px; }
+      .dsw-plaza-editor-rename-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+      .dsw-plaza-editor-rename-label { font-size: 12px; color: var(--dsw-alias-label-secondary); }
       .dsw-plaza-editor-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
     `)
 
-    function Tab({ provider, active, onSelect }) {
-      return h('button', {
-        type: 'button',
-        role: 'tab',
-        'aria-selected': active ? 'true' : 'false',
+    function nextTabId(providerId, tabs) {
+      if (!tabs.some((tab) => tab.id === providerId)) return providerId
+      let n = 2
+      while (tabs.some((tab) => tab.id === `${providerId}-${n}`)) n += 1
+      return `${providerId}-${n}`
+    }
+
+    function tabLabel(provider, providerId, tabs) {
+      const count = tabs.filter((tab) => tab.providerId === providerId).length
+      const base = provider.label || providerId
+      return count === 0 ? base : `${base} ${count + 1}`
+    }
+
+    /** Resolve a tab's display label, falling back to its provider label. */
+    function resolveTabLabel(tab, providers) {
+      const label = typeof tab.label === 'string' ? tab.label.trim() : ''
+      if (label !== '') return label
+      const provider = providers.find((item) => item.id === tab.providerId)
+      return provider?.label || tab.providerId
+    }
+
+    function Tab({ tab, label, active, onSelect, onClose, onRename }) {
+      const [editing, setEditing] = React.useState(false)
+      const [draft, setDraft] = React.useState(label)
+      const inputRef = React.useRef(null)
+      const doneRef = React.useRef(false)
+
+      React.useEffect(() => {
+        if (!editing) return
+        doneRef.current = false
+        if (inputRef.current !== null) {
+          inputRef.current.focus()
+          inputRef.current.select()
+        }
+      }, [editing])
+
+      const commit = () => {
+        if (doneRef.current) return
+        doneRef.current = true
+        setEditing(false)
+        const next = draft.trim()
+        if (next !== '' && next !== label) onRename(tab.id, next)
+      }
+
+      const cancel = () => {
+        doneRef.current = true
+        setEditing(false)
+        setDraft(label)
+      }
+
+      if (editing) {
+        return h('div', {
+          className: cx('dsw-plaza-tab', active && 'dsw-plaza-tab-active'),
+          role: 'presentation',
+        },
+          h('input', {
+            ref: inputRef,
+            className: 'dsw-plaza-tab-input',
+            value: draft,
+            'aria-label': en.renameTab,
+            onChange: (event) => setDraft(event.target.value),
+            onBlur: commit,
+            onKeyDown: (event) => {
+              if (event.key === 'Enter') commit()
+              else if (event.key === 'Escape') cancel()
+            },
+          }),
+        )
+      }
+
+      return h('div', {
         className: cx('dsw-plaza-tab', active && 'dsw-plaza-tab-active'),
-        onClick: () => onSelect(provider.id),
-      }, provider.label || provider.id)
+        role: 'presentation',
+      },
+        h('button', {
+          type: 'button',
+          role: 'tab',
+          'aria-selected': active ? 'true' : 'false',
+          className: 'dsw-plaza-tab-label',
+          title: 'Double-click to rename',
+          onClick: () => onSelect(tab.id),
+          onDoubleClick: () => { setDraft(label); setEditing(true) },
+        }, label),
+        h('button', {
+          type: 'button',
+          className: 'dsw-plaza-tab-close',
+          'aria-label': en.closeTab,
+          title: en.closeTab,
+          onClick: () => onClose(tab.id),
+        }, '×'),
+      )
+    }
+
+    /** A controlled rename field for the right-side editor head. */
+    function EditorRename({ value, onRename }) {
+      const [draft, setDraft] = React.useState(value)
+      const inputRef = React.useRef(null)
+
+      React.useEffect(() => { setDraft(value) }, [value])
+
+      const commit = () => {
+        const next = draft.trim()
+        if (next !== '' && next !== value) onRename(next)
+        else setDraft(value)
+      }
+
+      return h('input', {
+        ref: inputRef,
+        className: 'dsw-plaza-editor-rename',
+        value: draft,
+        placeholder: 'Tab name',
+        'aria-label': en.renameTab,
+        onChange: (event) => setDraft(event.target.value),
+        onBlur: commit,
+        onKeyDown: (event) => {
+          if (event.key === 'Enter') event.target.blur()
+          else if (event.key === 'Escape') { setDraft(value); event.target.blur() }
+        },
+      })
     }
 
     /** Catches any render error in the Plaza body and shows it instead of blanking the panel. */
@@ -135,12 +288,16 @@ window.__ModuleLoader__.load({
     function PlazaView() {
       const api = plazaApi
       const [providers, setProviders] = React.useState(() => (api === null ? [] : api.getSnapshot()))
-      const [activeId, setActiveId] = React.useState(null)
-      const [editorOpen, setEditorOpen] = React.useState(true)
+      const [tabs, setTabs] = React.useState([])
+      const [activeTabId, setActiveTabId] = React.useState(null)
+      const [booted, setBooted] = React.useState(false)
       const [record, setRecord] = React.useState(null)
       const [status, setStatus] = React.useState('idle')
+      const [editorOpen, setEditorOpen] = React.useState(true)
       const [editorWidth, setEditorWidth] = React.useState(340)
+      const [menuOpen, setMenuOpen] = React.useState(false)
       const resizeRef = React.useRef(null)
+      const menuRef = React.useRef(null)
 
       React.useEffect(() => {
         if (api === null) return
@@ -148,36 +305,111 @@ window.__ModuleLoader__.load({
         return api.subscribe(() => setProviders(api.getSnapshot()))
       }, [api])
 
-      const active = providers.find((provider) => provider.id === activeId) ?? null
+      // Restore the persisted Tab Manager state once on mount.
+      React.useEffect(() => {
+        if (api === null) return
+        let cancelled = false
+        api.getState()
+          .then((state) => {
+            if (cancelled) return
+            setTabs(Array.isArray(state.tabs) ? state.tabs : [])
+            setActiveTabId(typeof state.activeTabId === 'string' ? state.activeTabId : null)
+            setBooted(true)
+          })
+          .catch(() => {
+            if (!cancelled) setBooted(true)
+          })
+        return () => { cancelled = true }
+      }, [api])
+
+      // Menu dismissal on outside pointerdown / Escape.
+      React.useEffect(() => {
+        if (!menuOpen) return
+        const onDown = (event) => {
+          if (menuRef.current !== null && !menuRef.current.contains(event.target)) setMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key === 'Escape') setMenuOpen(false)
+        }
+        document.addEventListener('pointerdown', onDown)
+        document.addEventListener('keydown', onKey)
+        return () => {
+          document.removeEventListener('pointerdown', onDown)
+          document.removeEventListener('keydown', onKey)
+        }
+      }, [menuOpen])
+
+      const validTabs = tabs.filter((tab) => providers.some((provider) => provider.id === tab.providerId))
+      const displayActiveId = validTabs.some((tab) => tab.id === activeTabId)
+        ? activeTabId
+        : (validTabs[0]?.id ?? null)
+      const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
+      const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
 
       React.useEffect(() => {
-        if (providers.length === 0) {
-          if (activeId !== null) setActiveId(null)
-          return
-        }
-        if (activeId === null || !providers.some((provider) => provider.id === activeId)) {
-          setActiveId(providers[0].id)
-        }
-      }, [providers, activeId])
-
-      React.useEffect(() => {
-        if (api === null || activeId === null) {
+        if (api === null || displayActiveId === null) {
           setRecord(null)
           return
         }
         let cancelled = false
         setStatus('loading')
-        api.get(activeId)
+        api.getTab(displayActiveId)
           .then((result) => {
             if (!cancelled) { setRecord(result.record ?? null); setStatus('ready') }
           })
           .catch(() => { if (!cancelled) { setRecord(null); setStatus('error') } })
         return () => { cancelled = true }
-      }, [activeId, api])
+      }, [api, displayActiveId])
+
+      const persistState = (nextTabs, nextActive) => {
+        if (api === null) return
+        void api.putState({ tabs: nextTabs, activeTabId: nextActive }).catch(() => undefined)
+      }
+
+      const addTab = (providerId) => {
+        const provider = providers.find((item) => item.id === providerId)
+        if (provider === undefined) return
+        const id = nextTabId(providerId, tabs)
+        const tab = { id, providerId, label: tabLabel(provider, providerId, tabs) }
+        const nextTabs = [...tabs, tab]
+        setTabs(nextTabs)
+        setActiveTabId(id)
+        setMenuOpen(false)
+        persistState(nextTabs, id)
+      }
+
+      const removeTab = (tabId) => {
+        const index = tabs.findIndex((tab) => tab.id === tabId)
+        if (index < 0) return
+        const nextTabs = tabs.filter((tab) => tab.id !== tabId)
+        let nextActive = activeTabId
+        if (activeTabId === tabId) {
+          const neighbor = nextTabs[index] ?? nextTabs[index - 1] ?? null
+          nextActive = neighbor === null ? null : neighbor.id
+        }
+        setTabs(nextTabs)
+        setActiveTabId(nextActive)
+        persistState(nextTabs, nextActive)
+        if (api !== null) void api.deleteTab(tabId).catch(() => undefined)
+      }
+
+      const activateTab = (tabId) => {
+        if (tabId === activeTabId) return
+        setActiveTabId(tabId)
+        persistState(tabs, tabId)
+      }
+
+      const renameTab = (tabId, nextLabel) => {
+        const trimmed = String(nextLabel ?? '').trim()
+        if (trimmed === '') return
+        const nextTabs = tabs.map((tab) => (tab.id === tabId ? { ...tab, label: trimmed } : tab))
+        setTabs(nextTabs)
+        persistState(nextTabs, activeTabId)
+      }
 
       const onChange = (next) => {
         setRecord(next)
-        if (api !== null && activeId !== null) void api.put(activeId, next).catch(() => undefined)
+        if (api !== null && displayActiveId !== null) void api.putTab(displayActiveId, next).catch(() => undefined)
       }
 
       const onResizePointerDown = (event) => {
@@ -214,9 +446,38 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsw-plaza-header' },
           h('div', { className: 'dsw-plaza-title' }, en.title),
           h('div', { className: 'dsw-plaza-tabs', role: 'tablist' },
-            providers.map((provider) => h(Tab, {
-              key: provider.id, provider, active: provider.id === activeId, onSelect: setActiveId,
+            validTabs.map((tab) => h(Tab, {
+              key: tab.id,
+              tab,
+              label: resolveTabLabel(tab, providers),
+              active: tab.id === displayActiveId,
+              onSelect: activateTab,
+              onClose: removeTab,
+              onRename: renameTab,
             })),
+          ),
+          h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
+            h('button', {
+              type: 'button',
+              className: 'dsw-plaza-iconbtn',
+              'aria-label': en.addTab,
+              'aria-haspopup': 'menu',
+              'aria-expanded': menuOpen ? 'true' : 'false',
+              title: en.addTab,
+              onClick: () => setMenuOpen((value) => !value),
+            }, h(AddTabIcon)),
+            menuOpen
+              ? h('div', { className: 'dsw-plaza-menu', role: 'menu' },
+                  providers.length === 0
+                    ? h('div', { className: 'dsw-plaza-menu-empty' }, en.menuEmpty)
+                    : providers.map((provider) => h('button', {
+                        type: 'button',
+                        role: 'menuitem',
+                        className: 'dsw-plaza-menu-item',
+                        key: provider.id,
+                        onClick: () => addTab(provider.id),
+                      }, provider.label || provider.id)))
+              : null,
           ),
           h('button', {
             type: 'button', className: 'dsw-plaza-iconbtn',
@@ -227,12 +488,16 @@ window.__ModuleLoader__.load({
           }, h(PanelToggleIcon, { open: editorOpen })),
         ),
         h('div', { className: 'dsw-plaza-body' },
-          active === null
-            ? h('div', { className: 'dsw-plaza-empty' },
-                h('div', { className: 'dsw-plaza-empty-title' }, en.emptyTitle),
-                h('div', { className: 'dsw-plaza-empty-body' }, en.emptyBody))
-            : h('div', { className: 'dsw-plaza-canvas' },
-                h(active.canvas, { record, status, onChange, plaza: api, providerId: active.id })),
+          !booted
+            ? h('div', { className: 'dsw-plaza-empty' }, h('div', { className: 'dsw-plaza-empty-body' }, en.loading))
+            : activeTab === null || activeProvider === null
+              ? h('div', { className: 'dsw-plaza-empty' },
+                  providers.length === 0
+                    ? h('div', { className: 'dsw-plaza-empty-title' }, en.noProvidersTitle)
+                    : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
+                  h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
+              : h('div', { className: 'dsw-plaza-canvas' },
+                  h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
           h('div', {
             className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
             style: { width: `${editorWidth}px` },
@@ -247,12 +512,20 @@ window.__ModuleLoader__.load({
               onPointerDown: onResizePointerDown,
             }),
             h('div', { className: 'dsw-plaza-editor-head' },
-              h('div', { className: 'dsw-plaza-editor-title' }, en.editor),
+              activeTab === null
+                ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
+                : h('label', { className: 'dsw-plaza-editor-rename-wrap' },
+                    h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
+                    h(EditorRename, {
+                      value: resolveTabLabel(activeTab, providers),
+                      onRename: (next) => renameTab(activeTab.id, next),
+                    }),
+                  ),
             ),
             h('div', { className: 'dsw-plaza-editor-body' },
-              active === null
+              activeTab === null || activeProvider === null
                 ? null
-                : h(active.editor, { record, status, onChange, plaza: api, providerId: active.id })),
+                : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
           ),
         ),
       )
@@ -280,11 +553,19 @@ window.__ModuleLoader__.load({
         const listeners = new Set()
         const providers = new Map()
         let snapshot = []
-        const writeChains = new Map()
+        let writeChain = Promise.resolve()
 
         const refresh = () => {
           snapshot = [...providers.values()]
           for (const listener of listeners) listener()
+        }
+
+        // Serialize every write to the Host unit so state and record updates
+        // never interleave (the JSON backend's single-unit publishes whole-file).
+        const enqueue = (task) => {
+          const run = writeChain.then(task)
+          writeChain = run.then(() => undefined, () => undefined)
+          return run
         }
 
         const plaza = {
@@ -298,14 +579,16 @@ window.__ModuleLoader__.load({
             refresh()
             return () => { if (providers.get(provider.id) === provider) { providers.delete(provider.id); refresh() } }
           },
-          list() { return fetchJson('/api/plaza') },
-          get(id) { return fetchJson(`/api/plaza/${encodeURIComponent(id)}`) },
-          put(id, record) {
-            const previous = writeChains.get(id) ?? Promise.resolve()
-            const next = previous
-              .then(() => fetchJson(`/api/plaza/${encodeURIComponent(id)}`, { method: 'PUT', body: record }))
-            writeChains.set(id, next.catch(() => undefined))
-            return next
+          getState() { return fetchJson('/api/plaza') },
+          putState(state) {
+            return enqueue(() => fetchJson('/api/plaza/state', { method: 'PUT', body: state }))
+          },
+          getTab(id) { return fetchJson(`/api/plaza/tab/${encodeURIComponent(id)}`) },
+          putTab(id, record) {
+            return enqueue(() => fetchJson(`/api/plaza/tab/${encodeURIComponent(id)}`, { method: 'PUT', body: record }))
+          },
+          deleteTab(id) {
+            return enqueue(() => fetchJson(`/api/plaza/tab/${encodeURIComponent(id)}`, { method: 'DELETE' }))
           },
           transform(id, record) {
             return fetchJson(`/api/plaza/${encodeURIComponent(id)}/transform`, { method: 'POST', body: { record } })
