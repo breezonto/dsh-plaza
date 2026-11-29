@@ -1,0 +1,61 @@
+# REQ-0 — Baseline requirements (Plaza)
+
+> This is the baseline requirements document. New requirements are added as
+> `REQ-1.md`, `REQ-2.md`, … in this folder, one file per requirement/feature,
+> edited by hand as the plugin evolves. Update the status in this file as work
+> lands; `REQ-N.md` files capture *proposals*, not necessarily done work.
+
+## Functional requirements (current state)
+
+| # | Requirement | Status |
+|---|---|---|
+| 1 | Base plugin: a package other plugins depend on (Host `plaza` service + Client `plazaClient` registry). | ✅ |
+| 2 | Provide the abstract interface to transform/extract a provider's data into LLM-readable text (corpora); the implementation lives in the dependent plugin. | ✅ |
+| 3 | A **Plaza** entry point in the Web UI, in the top-left navigation between **Corpora** and **Automation tasks**. | ✅ |
+| 4 | Plaza view layout: top bar with data-view tabs, a background preview canvas, and a foldable right-side editor (overlay). | ✅ |
+| 5 | Persist each provider's data and metadata, accessible across multiple chat sessions (DSH storage backend). | ✅ |
+| 6 | Docs in `docs/` plus this `requirements/` folder. | ✅ |
+| 7 | Resizable editor: the right sidebar resizes to fit its widgets (no horizontal overflow) and can be dragged by its left edge. | ✅ |
+
+## Non-functional requirements
+
+- **Zero build step:** plain JavaScript, no npm dependencies; the client half uses
+  only `require('react')`.
+- **Extensibility:** a dependent plugin adds one Host `registerProvider` call and
+  one Client `plazaClient.register` call; Plaza's tab/canvas/editor shell is
+  unchanged.
+- **Robustness:** the `main` page is wrapped in an error boundary; client writes
+  are serialized per provider so rapid edits cannot land out of order.
+- **Security:** the `/api/plaza` route keeps `auth: 'required'` (no anonymous
+  access to data).
+
+## Constraints (imposed by DSH)
+
+1. **A static bundle cannot register a Typert Remote namespace** — so the
+   Host↔Client data path is a `webServer` HTTP route (`/api/plaza`), not a Remote.
+2. **A `main` panel is root-scoped and keyed** — it receives no `sessionId`;
+   state is global, and persistence goes through the Host storage backend.
+3. **Client cross-plugin services use `ctx.reflect.provide`** — `ctx.provide`
+   only reaches a plugin's own subtree.
+4. **A keyed slot entry that throws abdicates** — the page is wrapped in an
+   error boundary so a crash does not blank the panel.
+5. **The JSON storage backend does not serialize concurrent writes** — the client
+   serializes `put` per provider id.
+
+## Roadmap (not implemented)
+
+- Route the Plaza view's visible text through the client locale service (multi-language).
+- Persist the editor width across view re-entry.
+- A first-party `dsh-plaza` Remote namespace (needs build tooling) to replace the
+  custom HTTP route.
+- Inject persisted corpora into agent context automatically.
+
+## Convention for `REQ-N.md`
+
+Each future requirement file should state, at minimum:
+
+- **Summary** — one line.
+- **Motivation** — why.
+- **Acceptance criteria** — checkable outcomes.
+- **Design notes / constraints** — anything DSH-specific.
+- **Status** — proposed / in-progress / done / blocked.

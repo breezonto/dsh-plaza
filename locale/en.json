@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Plaza",
+    "description": "External data router and previewer. Adds a Plaza panel with data-view tabs, a preview canvas, and a foldable editor sidebar. Dependent plugins such as dsh-babylon register data views here, and Plaza persists their records across chat sessions."
+  }
+}
