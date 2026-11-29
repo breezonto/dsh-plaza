@@ -91,11 +91,11 @@ window.__ModuleLoader__.load({
         width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
         border-radius: 4px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; flex: none; }
       .dsw-plaza-tab-close:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3, rgba(0,0,0,0.08)); }
-      .dsw-plaza-addwrap { position: relative; flex: none; }
+      .dsw-plaza-addwrap { flex: none; }
       .dsw-plaza-tab-input { width: 130px; box-sizing: border-box; background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-brand-primary);
         border-radius: 6px; font-size: 13px; line-height: 20px; padding: 1px 6px; }
-      .dsw-plaza-menu { position: absolute; top: calc(100% + 6px); right: 0; min-width: 190px;
+      .dsw-plaza-menu { min-width: 190px;
         background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px;
         box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; z-index: 30; }
       .dsw-plaza-menu-item { appearance: none; width: 100%; border: 0; background: transparent; text-align: left;
@@ -296,8 +296,10 @@ window.__ModuleLoader__.load({
       const [editorOpen, setEditorOpen] = React.useState(true)
       const [editorWidth, setEditorWidth] = React.useState(340)
       const [menuOpen, setMenuOpen] = React.useState(false)
+      const [menuPos, setMenuPos] = React.useState(null)
       const resizeRef = React.useRef(null)
       const menuRef = React.useRef(null)
+      const addButtonRef = React.useRef(null)
 
       React.useEffect(() => {
         if (api === null) return
@@ -322,7 +324,7 @@ window.__ModuleLoader__.load({
         return () => { cancelled = true }
       }, [api])
 
-      // Menu dismissal on outside pointerdown / Escape.
+      // Menu dismissal on outside pointerdown / Escape / scroll / resize.
       React.useEffect(() => {
         if (!menuOpen) return
         const onDown = (event) => {
@@ -331,11 +333,16 @@ window.__ModuleLoader__.load({
         const onKey = (event) => {
           if (event.key === 'Escape') setMenuOpen(false)
         }
+        const close = () => setMenuOpen(false)
         document.addEventListener('pointerdown', onDown)
         document.addEventListener('keydown', onKey)
+        window.addEventListener('resize', close)
+        window.addEventListener('scroll', close, true)
         return () => {
           document.removeEventListener('pointerdown', onDown)
           document.removeEventListener('keydown', onKey)
+          window.removeEventListener('resize', close)
+          window.removeEventListener('scroll', close, true)
         }
       }, [menuOpen])
 
@@ -407,6 +414,18 @@ window.__ModuleLoader__.load({
         persistState(nextTabs, activeTabId)
       }
 
+      const toggleMenu = () => {
+        if (menuOpen) {
+          setMenuOpen(false)
+          return
+        }
+        const el = addButtonRef.current
+        if (el === null) return
+        const rect = el.getBoundingClientRect()
+        setMenuPos({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) })
+        setMenuOpen(true)
+      }
+
       const onChange = (next) => {
         setRecord(next)
         if (api !== null && displayActiveId !== null) void api.putTab(displayActiveId, next).catch(() => undefined)
@@ -455,29 +474,34 @@ window.__ModuleLoader__.load({
               onClose: removeTab,
               onRename: renameTab,
             })),
-          ),
-          h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
-            h('button', {
-              type: 'button',
-              className: 'dsw-plaza-iconbtn',
-              'aria-label': en.addTab,
-              'aria-haspopup': 'menu',
-              'aria-expanded': menuOpen ? 'true' : 'false',
-              title: en.addTab,
-              onClick: () => setMenuOpen((value) => !value),
-            }, h(AddTabIcon)),
-            menuOpen
-              ? h('div', { className: 'dsw-plaza-menu', role: 'menu' },
-                  providers.length === 0
-                    ? h('div', { className: 'dsw-plaza-menu-empty' }, en.menuEmpty)
-                    : providers.map((provider) => h('button', {
-                        type: 'button',
-                        role: 'menuitem',
-                        className: 'dsw-plaza-menu-item',
-                        key: provider.id,
-                        onClick: () => addTab(provider.id),
-                      }, provider.label || provider.id)))
-              : null,
+            h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
+              h('button', {
+                type: 'button',
+                ref: addButtonRef,
+                className: 'dsw-plaza-iconbtn',
+                'aria-label': en.addTab,
+                'aria-haspopup': 'menu',
+                'aria-expanded': menuOpen ? 'true' : 'false',
+                title: en.addTab,
+                onClick: toggleMenu,
+              }, h(AddTabIcon)),
+              menuOpen && menuPos !== null
+                ? h('div', {
+                    className: 'dsw-plaza-menu',
+                    role: 'menu',
+                    style: { position: 'fixed', top: `${menuPos.top}px`, right: `${menuPos.right}px` },
+                  },
+                    providers.length === 0
+                      ? h('div', { className: 'dsw-plaza-menu-empty' }, en.menuEmpty)
+                      : providers.map((provider) => h('button', {
+                          type: 'button',
+                          role: 'menuitem',
+                          className: 'dsw-plaza-menu-item',
+                          key: provider.id,
+                          onClick: () => addTab(provider.id),
+                        }, provider.label || provider.id)))
+                : null,
+            ),
           ),
           h('button', {
             type: 'button', className: 'dsw-plaza-iconbtn',
