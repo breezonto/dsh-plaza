@@ -603,7 +603,7 @@ window.__ModuleLoader__.load({
             refresh()
             return () => { if (providers.get(provider.id) === provider) { providers.delete(provider.id); refresh() } }
           },
-          getState() { return fetchJson('/api/plaza') },
+          getState() { return fetchJson('/api/plaza').then((result) => result.state) },
           putState(state) {
             return enqueue(() => fetchJson('/api/plaza/state', { method: 'PUT', body: state }))
           },
