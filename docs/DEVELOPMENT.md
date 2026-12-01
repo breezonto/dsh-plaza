@@ -22,9 +22,9 @@ restart:
    `target: 'include:plaza'`, `enabled: true`. (`application: applied` is the
    authoritative signal.)
 3. Verify registration live: `cordis_inspect` → `Slots.listSubTree`,
+   `{ root: 'main' }` (expect an `active` `plaza` key) and
    `{ root: 'sidebar.panellist' }` (expect an `active` occupant with
-   `id: 'plaza'`, `order: 9`) and `{ root: 'main' }` (expect an `active`
-   `plaza` key).
+   `id: 'plaza'`, `order: 9`).
 
 If the browser page has not picked up the change, hard-refresh it (client HMR
 only rebuilds while the dev watcher runs).
@@ -32,15 +32,20 @@ only rebuilds while the dev watcher runs).
 ## Manual test checklist
 
 1. Click **Plaza** in the left sidebar (between Corpora and Automation tasks).
-2. With a dependent plugin installed (e.g. `dsh-babylon`), a **3D models** tab
-   appears in the top bar and the canvas + editor render.
-3. With no dependent plugin, the view shows the **No data providers** empty
-   state.
-4. Click the editor-toggle icon (top bar, right) — the editor folds/unfolds.
-5. Drag the editor's left edge — the width changes (240–720 px clamp).
-6. Edit a field in the editor — the change persists (`PUT /api/plaza/:id`), and
-   the storage unit `$DSH_HOME/storages/plaza.json` updates.
-7. Leave the Plaza view, open it again — the persisted record is reloaded.
+2. Click `+` → a menu lists registered data views (**3D models**, **Knowledge
+   Graph**); choosing one opens a tab.
+3. Close a tab with `×`; double-click a tab label to rename it; rename via the
+   editor's **Tab Name** field too.
+4. Leave Plaza (open a chat session) and return — the tabs, order, active tab,
+   and data are restored.
+5. Click the editor-toggle icon (top bar, right) — the editor folds/unfolds;
+   drag its left edge to resize (240–720 px clamp).
+6. Click the **camera** — a toast reports `Snapshot saved to <path>`; verify the
+   PNG exists under the configured output directory (default
+   `$DSH_HOME/plaza-snapshots`).
+7. Click the **gear** — the settings page opens in the viewport; change the
+   **Output path**, blur/Enter, and confirm **Saved** appears; reopen to confirm
+   it persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
 
@@ -73,7 +78,13 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
-    function MyCanvas({ record, status, onChange, plaza, providerId }) {
+    function MyCanvas({ record, status, onChange, plaza, providerId, registerCapture }) {
+      // Optional: register a reliable capture for Plaza's snapshot button.
+      React.useEffect(() => {
+        if (typeof registerCapture !== 'function') return
+        registerCapture(() => Promise.resolve('data:image/png;base64,...'))
+        return () => registerCapture(null)
+      }, [registerCapture])
       return h('div', null, 'canvas preview of', record)
     }
     function MyEditor({ record, status, onChange, plaza, providerId }) {
@@ -109,6 +120,7 @@ And in `package.json`, add `"@local/dsh-plaza"` to `dsh.client.inject`.
 - Keep the `main` panel root at `height: 100%`/`flex: 1` so it fills the column.
 - Wrap the page in an error boundary (a keyed `main` entry that throws blanks
   the whole panel).
+- Keep tab ids path-safe (`[a-zA-Z0-9_-]+`); they become storage record keys.
 
 ## Useful verification facts
 
@@ -117,3 +129,4 @@ And in `package.json`, add `"@local/dsh-plaza"` to `dsh.client.inject`.
 - `cordis_inspect` (Client) `Slots.listSubTree` → live slot occupants.
 - `cordis_inspect` (Client) `Theme.listTokens` → theme token names.
 - Storage unit on disk: `$DSH_HOME/storages/plaza.json`.
+- Default snapshot output: `$DSH_HOME/plaza-snapshots`.

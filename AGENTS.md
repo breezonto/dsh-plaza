@@ -8,56 +8,56 @@
 **Plaza** (`@local/dsh-plaza`) is a DeepSeek Harness (DSH) **base plugin** — the
 external data router and previewer that other plugins register into. It adds a
 **Plaza** panel to the left sidebar (between **Corpora** and **Automation
-tasks**) whose view has three parts: a **top bar with data-view tabs**, a
-background **canvas** for previewing and inspecting data, and a **foldable,
-resizable right-side editor** (an overlay). Dependent plugins (such as
-`dsh-babylon`) register a data view here, and Plaza persists their
-records/metadata across chat sessions.
+tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
+a background **canvas** for previewing and inspecting data, a **foldable,
+resizable right-side editor**, a **snapshot** (camera) button, and a
+**settings** (gear) button with an in-viewport settings page. Dependent plugins
+(such as `dsh-babylon`, `dsh-kgv`) register a data view here, and Plaza
+persists tabs, records, metadata, and settings across chat sessions.
 
 ## Critical DSH constraints (do not re-learn these the hard way)
-
-These facts cost a lot of investigation to establish and are easy to get wrong:
 
 1. **A `main` panel is root-scoped and keyed.** Register the page into `main`
    with a `key`, and register the same string as `id` into `sidebar.panellist`.
    The sidebar row selects the matching `main` entry; a `main` panel receives no
    `sessionId` — it is a global panel, not a per-session view.
 2. **Client plugins share services with `ctx.reflect.provide`, not
-   `ctx.provide`.** A base plugin publishes a service into the parent scope with
-   `ctx.reflect.provide('plazaClient', api)` (wrap it in `ctx.effect` so the
-   disposer runs on unload); a dependent plugin declares `inject: ['plazaClient']`
-   and reads `ctx.plazaClient`. `ctx.provide` only reaches the plugin's own
-   subtree, so siblings cannot see it.
+   `ctx.provide`.** The base plugin publishes the client registry with
+   `ctx.reflect.provide('plazaClient', api)` (wrapped in `ctx.effect`); a
+   dependent plugin declares `inject: ['plazaClient']` and reads
+   `ctx.plazaClient`. `ctx.provide` only reaches the plugin's own subtree.
 3. **A static bundle's client half can only `require('react')`** (and the other
-   platform modules). It can **not** import `@deepseek-ai/dsh-*`, can **not** use
-   `host.call`/`harness.handle`, and can **not** register a Typert Remote
-   namespace without the build tooling. This is why Plaza's Host↔Client data path
-   is a plain `webServer` HTTP route (`/api/plaza`), not a Remote namespace.
-4. **`webServer.register` routes are authenticated by default** (`auth` defaults
-   to `'required'`). The browser's same-origin `fetch('/api/plaza')` carries the
-   session cookie, so the route works with no token; an unauthenticated request
-   returns 401. Do not set `auth: 'anonymous'` for a data route.
+   platform modules). It cannot import `@deepseek-ai/dsh-*`, use
+   `host.call`/`harness.handle`, or register a Typert Remote without build
+   tooling. This is why Plaza's Host↔Client data path is a plain `webServer`
+   HTTP route (`/api/plaza`), not a Remote namespace.
+4. **`webServer.register` routes are authenticated by default** (`auth`
+   defaults to `'required'`). The browser's same-origin `fetch('/api/plaza')`
+   carries the session cookie; an unauthenticated request returns 401. Do not
+   set `auth: 'anonymous'` for a data route.
 5. **Cross-session persistence = the shipped storage backend.** Open a KV unit
    with `ctx.storage.backend.get('json').kv.open({ name, version, tables,
    hasGlobal })` (inject `['storage']`). The JSON backend's root is
-   `dshHomePath('storages')`, so the unit lives at `$DSH_HOME/storages/<unit>.json`
-   and survives across sessions. Writes are durable (`putRecord`); write ordering
-   is the caller's responsibility.
+   `dshHomePath('storages')`, so the unit lives at `$DSH_HOME/storages/plaza.json`.
+   Writes are durable (`putRecord`); write ordering is the caller's responsibility.
 6. **A keyed slot entry that throws during render abdicates** (retires from its
-   cell), leaving a blank panel. Wrap the page body in a React error boundary so
-   a crash surfaces a message instead of a blank view.
+   cell), leaving a blank panel. Wrap the page body in a React error boundary.
 7. **`main` panel height.** The panel root must fill its flex container — use
-   `height: 100%; width: 100%; flex: 1; min-height: 0` (the shipped panel pages
-   use `height: 100%`).
+   `height: 100%; width: 100%; flex: 1; min-height: 0`.
 8. **Panel ordering.** `sidebar.panellist` sorts by ascending `order`. Plaza uses
    `order: 9` to sit between `corpora` (5) and `schedules`/Automation tasks (10).
+9. **Browser canvas capture.** WebGL canvases return a blank `toDataURL` unless
+   the engine sets `preserveDrawingBuffer: true`, and sigma.js uses several
+   layered canvases. Providers can register a `capture` function (see the
+   cheatsheet) for a reliable screenshot; Plaza falls back to the first
+   `<canvas>` otherwise.
 
 ## Where things live
 
 | File | Purpose |
 |---|---|
-| `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route). |
-| `client.js` | Browser half: `plazaClient` registry + the Plaza page (tabs/canvas/editor). |
+| `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
+| `client.js` | Browser half: `plazaClient` registry + the Plaza page (tab manager, canvas/editor, snapshot, settings). |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
 | `package.json` | Manifest (`dsh.bundle.patch` + `dsh.client` + `engines.dsh`). |
 | `locale/*.json` | Display metadata (`meta.title` / `meta.description`). |
@@ -67,22 +67,31 @@ These facts cost a lot of investigation to establish and are easy to get wrong:
 | `docs/requirements/REQ-0.md` | Baseline requirements; `REQ-N.md` files here are the change log / feature proposals. |
 | `docs/WIKI.md` | FAQ, troubleshooting, glossary. |
 
+## Storage schema (`$DSH_HOME/storages/plaza.json`)
+
+- `records` — one record per **tab**, keyed by tab id (the first tab of a
+  provider reuses the provider id, so legacy records keep binding).
+- `meta` — provider metadata, keyed by provider id.
+- `state` — the tab-manager state (`tabs`, `activeTabId` under key `tabs`) and
+  the settings (`{ outputPath }` under key `settings`).
+
 ## Extension cheatsheet
 
-- **Make a plugin depend on Plaza (Host side):** declare `export const inject =
+- **Make a plugin depend on Plaza (Host side):** `export const inject =
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
-  description, transform(data) })`. `transform` turns the plugin's data into
-  LLM-readable corpora text (the abstract contract Plaza defines); the returned
-  disposer unregisters it.
-- **Register a data view (Client side):** declare `inject: ['plazaClient']` and,
-  in `apply`, call `ctx.plazaClient.register({ id, label, canvas, editor })`.
-  `canvas` and `editor` are React components that receive
-  `{ record, status, onChange, plaza, providerId }`. `onChange(next)` updates the
-  page's local record and persists it (`PUT /api/plaza/:id`).
-- **Read / write / extract:** `plaza.get(id)`, `plaza.put(id, record)`,
-  `plaza.transform(id, record)` (the last calls the provider's `transform`).
-- **After any `client.js`/`package.json` change:** `plugin_manager` `set_plugin`
-  with `target: 'include:plaza'`, `enabled: true` to recompose; verify with
-  `cordis_inspect` `Slots.listSubTree` `{ root: 'sidebar.panellist' }` (expect an
-  `active` `plaza` occupant, order 9) and `{ root: 'main' }` (expect an `active`
-  `plaza` key). Hard-refresh the page if the client half did not reload.
+  description, transform(data) })`; return its disposer in `ctx.effect`.
+- **Register a data view (Client side):** `inject: ['plazaClient']`, then
+  `ctx.plazaClient.register({ id, label, canvas, editor })`. `canvas`/`editor`
+  are React components receiving `{ record, status, onChange, plaza,
+  providerId, registerCapture }`.
+- **Optional capture:** in the canvas component, call
+  `registerCapture(() => dataUrlOrPromise)` in an effect and
+  `registerCapture(null)` in its cleanup, so the Plaza snapshot button can
+  capture a reliable image (WebGL layers, render targets, etc.).
+- **Read / write / extract (client api):** `getState`/`putState`,
+  `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
+  `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`.
+- **After any `client.js`/`package.json`/`index.js` change:** `plugin_manager`
+  `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
+  verify with `cordis_inspect` `Slots.listSubTree` `{ root: 'main' }` (expect an
+  `active` `plaza` key). Hard-refresh the page if the client half did not reload.

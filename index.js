@@ -13,6 +13,9 @@
  *     corpora text.
  */
 import { Service } from '@deepseek-ai/cordis'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { homedir } from 'node:os'
 
 /**
  * One KV unit. `records` holds one record per tab (keyed by tab id; for the
@@ -25,6 +28,12 @@ const UNIT = { name: 'plaza', version: 1, tables: ['records', 'meta', 'state'], 
 /** Tab ids become per-record keys; keep them path-safe. */
 const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/
 const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value)
+
+/** Where snapshots land unless the user configures another directory. */
+function defaultOutputPath() {
+  const home = process.env.DSH_HOME || join(homedir(), '.dsh')
+  return join(home, 'plaza-snapshots')
+}
 
 function json(res, status, body) {
   const text = JSON.stringify(body)
@@ -46,7 +55,7 @@ function readBody(req) {
     let size = 0
     req.on('data', (chunk) => {
       size += chunk.length
-      if (size > 1024 * 1024) {
+      if (size > 32 * 1024 * 1024) {
         reject(new Error('request body too large'))
         req.destroy()
         return
@@ -232,6 +241,40 @@ export default class Plaza extends Service {
     await unit.deleteRecord('records', tabId)
   }
 
+  /** Plaza settings (persisted in the `state` table under the key `settings`). */
+  async getSettings() {
+    const snapshot = await (await this.open()).loadAll()
+    const saved = snapshot.tables.state?.settings ?? null
+    const outputPath = saved !== null && typeof saved.outputPath === 'string' && saved.outputPath.trim() !== ''
+      ? saved.outputPath.trim()
+      : defaultOutputPath()
+    return { outputPath }
+  }
+
+  async putSettings(input) {
+    const raw = input !== null && typeof input === 'object' && typeof input.outputPath === 'string'
+      ? input.outputPath.trim()
+      : ''
+    const settings = { outputPath: raw === '' ? defaultOutputPath() : raw }
+    const unit = await this.open()
+    await unit.putRecord('state', 'settings', settings)
+    return settings
+  }
+
+  /** Decode a `data:image/...;base64,...` URL and write it into the output directory. */
+  async saveSnapshot(dataUrl) {
+    const settings = await this.getSettings()
+    const dir = resolve(settings.outputPath)
+    await mkdir(dir, { recursive: true })
+    const match = /^data:image\/(png|jpeg|jpg);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl ?? ''))
+    if (match === null) throw new Error('plaza: snapshot data must be a base64 image data URL')
+    const ext = match[1] === 'jpeg' ? 'jpg' : match[1]
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-')
+    const filePath = join(dir, `plaza-${stamp}.${ext}`)
+    await writeFile(filePath, Buffer.from(match[2], 'base64'))
+    return filePath
+  }
+
   route() {
     return {
       kind: 'prefix',
@@ -253,6 +296,25 @@ export default class Plaza extends Service {
             const body = JSON.parse((await readBody(req)) || '{}')
             const state = await this.putState(body)
             json(res, 200, { ok: true, state })
+            return
+          }
+
+          if (method === 'GET' && segments.length === 1 && segments[0] === 'settings') {
+            json(res, 200, { settings: await this.getSettings() })
+            return
+          }
+
+          if (method === 'PUT' && segments.length === 1 && segments[0] === 'settings') {
+            const body = JSON.parse((await readBody(req)) || '{}')
+            const settings = await this.putSettings(body)
+            json(res, 200, { ok: true, settings })
+            return
+          }
+
+          if (method === 'POST' && segments.length === 1 && segments[0] === 'snapshot') {
+            const body = JSON.parse((await readBody(req)) || '{}')
+            const savedPath = await this.saveSnapshot(body?.dataUrl)
+            json(res, 200, { ok: true, path: savedPath })
             return
           }
 

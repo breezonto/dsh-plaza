@@ -4,27 +4,41 @@
 
 **What is Plaza for?**
 Plaza is a base plugin (an "external data router and previewer"). It does not
-render any data itself — it provides the shared surface (tabs, canvas, editor)
-and the shared machinery (provider registry, cross-session persistence, the
-abstract `transform → corpora` contract) that dependent plugins register into.
+render any data itself — it provides the shared surface (tab manager, canvas,
+editor, snapshot, settings) and the shared machinery (provider registry,
+cross-session persistence, the abstract `transform → corpora` contract) that
+dependent plugins register into.
 
 **Where is the Plaza button?**
 In the left sidebar, between **Corpora** and **Automation tasks** (order 9).
 
 **Why is the Plaza view empty?**
-Because no dependent plugin is installed. Install `dsh-babylon` (or another
-plugin that registers into `plazaClient`), and a tab appears.
+Because no dependent plugin is installed, or no tab is open. Install
+`dsh-babylon` / `dsh-kgv`, then click `+` to open a tab.
 
-**How does data persist across chat sessions?**
-Each provider's record is stored in the DSH storage backend under the `plaza`
-unit (`$DSH_HOME/storages/plaza.json`, tables `records` and `meta`). The editor
-saves with `PUT /api/plaza/:id`; the view reloads with `GET /api/plaza/:id`.
+**How do tabs persist across chat sessions?**
+The tab list (order + active tab), per-tab records, provider metadata, and
+settings are stored in the DSH storage backend under the `plaza` unit
+(`$DSH_HOME/storages/plaza.json`, tables `records`, `meta`, `state`). The client
+saves tab state with `PUT /api/plaza/state` and records with
+`PUT /api/plaza/tab/:tabId`; on re-entry it restores from `GET /api/plaza`.
 
 **What is the "transform" / corpora?**
 `transform(data) → string` is the abstract contract Plaza defines and the
 dependent plugin implements. It turns the plugin's data into LLM-readable text
 (e.g. a 3D model record into "3D asset …"). It is exposed via
-`POST /api/plaza/:id/transform` and the client `plaza.transform(id, record)`.
+`POST /api/plaza/:providerId/transform` and the client `plaza.transform(id, record)`.
+
+**How do snapshots work?**
+The camera button captures the active view (a provider-registered `capture`
+function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to
+`POST /api/plaza/snapshot`, and the Host writes a PNG under the configured
+output path (default `$DSH_HOME/plaza-snapshots`).
+
+**Where are settings stored?**
+Settings (`{ outputPath }`) are stored in the storage unit (`state.settings`),
+not in Config, so they can be changed from the in-viewport settings page and
+survive across sessions.
 
 **Is the HTTP API authenticated?**
 Yes. `/api/plaza` is a `webServer` route with the default `auth: 'required'`, so
@@ -36,6 +50,8 @@ it only answers the authenticated page; unauthenticated requests get 401.
 - The editor width resets to its default on re-entering the Plaza view (it is
   component state, not persisted).
 - No browser-side screenshot verification — live slot inspection is used instead.
+- Snapshot output paths must be absolute host filesystem paths (`~` is not
+  expanded).
 
 ## Troubleshooting
 
@@ -45,7 +61,9 @@ it only answers the authenticated page; unauthenticated requests get 401.
 | Plaza view is blank | A render error abdicated the `main` entry (check the console). The error boundary should show a message instead. |
 | "Plaza is not available" | `plazaClient` failed to initialize (client service absent). Re-enable the row. |
 | "No data providers" | No dependent plugin registered into `plazaClient`. Install one. |
-| Edits don't persist | Check `PUT /api/plaza/:id` in the network tab and the storage file; the route must answer the authenticated page. |
+| Tabs don't restore on re-entry | The persisted `state.tabs` is missing or stale; check the storage file and that `GET /api/plaza` returns the state. |
+| Edits don't persist | Check `PUT /api/plaza/tab/:tabId` in the network tab and the storage file; the route must answer the authenticated page. |
+| Snapshot is blank / fails | WebGL capture needs `preserveDrawingBuffer` or a provider `capture`; verify the toast error and the browser console. |
 | `/api/plaza` returns 401 from curl | Expected — the route requires the session cookie; use the page, not curl. |
 
 ## Glossary
@@ -55,11 +73,16 @@ it only answers the authenticated page; unauthenticated requests get 401.
 - **Client half / browser half** — `client.js`, runs in the Web page.
 - **Provider** — a dependent plugin's contribution: metadata + `transform` (Host)
   and `canvas`/`editor` (Client).
-- **`plaza` (Host service)** — the provider registry + persistence + route.
+- **Tab** — one open data view instance (`{ id, providerId, label }`); its record
+  is persisted in `records` keyed by the tab id.
+- **`plaza` (Host service)** — the provider registry + persistence + route +
+  snapshot writer.
 - **`plazaClient` (client service)** — the client provider registry + fetch API.
 - **`transform`** — the abstract data→corpora contract implemented by providers.
-- **Storage unit** — the `plaza` KV unit (`records`, `meta` tables) under the
-  JSON backend (`$DSH_HOME/storages/plaza.json`).
+- **`capture`** — an optional provider-registered function that returns a PNG
+  data URL, used by the snapshot button for reliable WebGL screenshots.
+- **Storage unit** — the `plaza` KV unit (`records`, `meta`, `state` tables)
+  under the JSON backend (`$DSH_HOME/storages/plaza.json`).
 - **`sidebar.panellist`** — the left-sidebar panel list (icon + label); each id
   addresses the matching `main` panel.
 - **`main`** — the root-scoped central panel slot (keyed by panel id).

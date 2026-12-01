@@ -13,6 +13,15 @@ window.__ModuleLoader__.load({
       closeTab: 'Close tab',
       renameTab: 'Rename tab',
       tabNameLabel: 'Tab Name',
+      snapshot: 'Snapshot',
+      settings: 'Settings',
+      settingsTitle: 'Plaza settings',
+      settingsSubtitle: 'Configure Plaza. New settings can be added here over time.',
+      snapshotsSection: 'Snapshots',
+      outputPathLabel: 'Output path',
+      outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
+      back: 'Back to Plaza',
+      saved: 'Saved',
       noProvidersTitle: 'No data providers',
       noProvidersBody: 'Install a dependent plugin such as dsh-babylon or dsh-kgv to add a data view here.',
       noTabsTitle: 'No tab open',
@@ -69,6 +78,48 @@ window.__ModuleLoader__.load({
       },
         h('line', { x1: 9, y1: 3, x2: 9, y2: 15, stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
         h('line', { x1: 3, y1: 9, x2: 15, y2: 9, stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' }),
+      )
+    }
+
+    /** Snapshot glyph: a camera. */
+    function SnapshotIcon({ size = 16 }) {
+      const s = typeof size === 'number' ? size : 16
+      return h('svg', {
+        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('rect', { x: 2, y: 5, width: 14, height: 10, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
+        h('path', { d: 'M6 5l1.2-2h3.6L12 5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('circle', { cx: 9, cy: 10, r: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
+      )
+    }
+
+    /** Settings glyph: a gear. */
+    function SettingsIcon({ size = 16 }) {
+      const s = typeof size === 'number' ? size : 16
+      const cx = 9
+      const cy = 9
+      const r1 = 5.4
+      const r2 = 7.1
+      const teeth = []
+      for (let i = 0; i < 8; i += 1) {
+        const angle = (Math.PI / 4) * i
+        teeth.push(h('line', {
+          key: i,
+          x1: (cx + Math.cos(angle) * r1).toFixed(2),
+          y1: (cy + Math.sin(angle) * r1).toFixed(2),
+          x2: (cx + Math.cos(angle) * r2).toFixed(2),
+          y2: (cy + Math.sin(angle) * r2).toFixed(2),
+          stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round',
+        }))
+      }
+      return h('svg', {
+        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('circle', { cx, cy, r: r1, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
+        ...teeth,
+        h('circle', { cx, cy, r: 2.6, fill: 'none', stroke: 'currentColor', strokeWidth: 1.2 }),
       )
     }
 
@@ -137,6 +188,22 @@ window.__ModuleLoader__.load({
       .dsw-plaza-editor-rename-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }
       .dsw-plaza-editor-rename-label { font-size: 12px; color: var(--dsw-alias-label-secondary); }
       .dsw-plaza-editor-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+      .dsw-plaza-iconbtn-active { color: var(--dsw-alias-brand-primary); }
+      .dsw-plaza-iconbtn:disabled { opacity: 0.45; cursor: default; }
+      .dsw-plaza-settings { position: absolute; inset: 0; overflow-y: auto; padding: 20px 24px; box-sizing: border-box; }
+      .dsw-plaza-settings-title { font-size: 16px; font-weight: 600; color: var(--dsw-alias-label-primary); margin-bottom: 4px; }
+      .dsw-plaza-settings-subtitle { font-size: 13px; color: var(--dsw-alias-label-secondary); margin-bottom: 20px; max-width: 560px; }
+      .dsw-plaza-settings-section { margin-bottom: 24px; }
+      .dsw-plaza-settings-section-title { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dsw-plaza-setting-field { margin-bottom: 16px; max-width: 640px; }
+      .dsw-plaza-setting-label { display: block; font-size: 12px; color: var(--dsw-alias-label-secondary); margin-bottom: 4px; }
+      .dsw-plaza-setting-input { width: 100%; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; font-size: 13px; line-height: 20px; padding: 6px 10px; }
+      .dsw-plaza-setting-desc { font-size: 12px; color: var(--dsw-alias-label-secondary); margin-top: 4px; }
+      .dsw-plaza-setting-saved { font-size: 12px; color: var(--dsw-alias-state-success-primary); margin-top: 4px; }
+      .dsw-plaza-settings-back { appearance: none; border: 1px solid var(--dsw-alias-border-l1); background: transparent; color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 24px; padding: 2px 12px; border-radius: 6px; cursor: pointer; margin-bottom: 16px; }
+      .dsw-plaza-settings-back:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-toast { position: absolute; top: 12px; right: 12px; max-width: 440px; z-index: 20; font-size: 12px; line-height: 18px; padding: 8px 12px; border-radius: 8px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.18); word-break: break-word; }
+      .dsw-plaza-toast-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
     `)
 
     function nextTabId(providerId, tabs) {
@@ -260,6 +327,76 @@ window.__ModuleLoader__.load({
       })
     }
 
+    // -------------------------------------------------------------------
+    // Settings page — extensible: add sections/fields to SETTINGS_SCHEMA
+    // -------------------------------------------------------------------
+    const SETTINGS_SCHEMA = [
+      {
+        id: 'snapshots',
+        title: en.snapshotsSection,
+        fields: [
+          {
+            key: 'outputPath',
+            label: en.outputPathLabel,
+            description: en.outputPathDesc,
+            kind: 'text',
+            placeholder: '/absolute/path/to/directory',
+          },
+        ],
+      },
+    ]
+
+    function SettingField({ field, value, onSave }) {
+      const [draft, setDraft] = React.useState(value)
+      const [saved, setSaved] = React.useState(false)
+
+      React.useEffect(() => { setDraft(value) }, [value])
+
+      const commit = () => {
+        const next = draft.trim()
+        if (next === '' || next === value) { setDraft(value); return }
+        onSave(next)
+        setSaved(true)
+      }
+
+      return h('div', { className: 'dsw-plaza-setting-field' },
+        h('label', { className: 'dsw-plaza-setting-label' }, field.label),
+        h('input', {
+          type: 'text',
+          className: 'dsw-plaza-setting-input',
+          value: draft,
+          placeholder: field.placeholder,
+          spellCheck: false,
+          onChange: (event) => { setDraft(event.target.value); setSaved(false) },
+          onBlur: commit,
+          onKeyDown: (event) => {
+            if (event.key === 'Enter') event.target.blur()
+            else if (event.key === 'Escape') { setDraft(value); event.target.blur() }
+          },
+        }),
+        field.description ? h('div', { className: 'dsw-plaza-setting-desc' }, field.description) : null,
+        saved ? h('div', { className: 'dsw-plaza-setting-saved' }, en.saved) : null,
+      )
+    }
+
+    function SettingsPage({ settings, onSave, onBack }) {
+      return h('div', { className: 'dsw-plaza-settings' },
+        styles,
+        h('button', { type: 'button', className: 'dsw-plaza-settings-back', onClick: onBack }, `← ${en.back}`),
+        h('div', { className: 'dsw-plaza-settings-title' }, en.settingsTitle),
+        h('div', { className: 'dsw-plaza-settings-subtitle' }, en.settingsSubtitle),
+        SETTINGS_SCHEMA.map((section) => h('div', { className: 'dsw-plaza-settings-section', key: section.id },
+          h('div', { className: 'dsw-plaza-settings-section-title' }, section.title),
+          section.fields.map((field) => h(SettingField, {
+            key: field.key,
+            field,
+            value: settings[field.key] ?? '',
+            onSave: (value) => onSave(field.key, value),
+          })),
+        )),
+      )
+    }
+
     /** Catches any render error in the Plaza body and shows it instead of blanking the panel. */
     class PlazaErrorBoundary extends React.Component {
       constructor(props) {
@@ -297,9 +434,15 @@ window.__ModuleLoader__.load({
       const [editorWidth, setEditorWidth] = React.useState(340)
       const [menuOpen, setMenuOpen] = React.useState(false)
       const [menuPos, setMenuPos] = React.useState(null)
+      const [viewMode, setViewMode] = React.useState('plaza')
+      const [settings, setSettings] = React.useState({ outputPath: '' })
+      const [snapshotBusy, setSnapshotBusy] = React.useState(false)
+      const [snapshotNotice, setSnapshotNotice] = React.useState(null)
       const resizeRef = React.useRef(null)
       const menuRef = React.useRef(null)
       const addButtonRef = React.useRef(null)
+      const canvasRef = React.useRef(null)
+      const captureRef = React.useRef(null)
 
       React.useEffect(() => {
         if (api === null) return
@@ -323,6 +466,23 @@ window.__ModuleLoader__.load({
           })
         return () => { cancelled = true }
       }, [api])
+
+      // Load persisted settings once on mount.
+      React.useEffect(() => {
+        if (api === null) return
+        let cancelled = false
+        api.getSettings()
+          .then((result) => { if (!cancelled) setSettings(result.settings ?? { outputPath: '' }) })
+          .catch(() => undefined)
+        return () => { cancelled = true }
+      }, [api])
+
+      // Auto-dismiss the snapshot toast.
+      React.useEffect(() => {
+        if (snapshotNotice === null) return
+        const timer = setTimeout(() => setSnapshotNotice(null), 5000)
+        return () => clearTimeout(timer)
+      }, [snapshotNotice])
 
       // Menu dismissal on outside pointerdown / Escape / scroll / resize.
       React.useEffect(() => {
@@ -426,6 +586,45 @@ window.__ModuleLoader__.load({
         setMenuOpen(true)
       }
 
+      const registerCapture = React.useCallback((fn) => { captureRef.current = fn }, [])
+
+      const toggleSettings = () => setViewMode((mode) => (mode === 'settings' ? 'plaza' : 'settings'))
+
+      const saveSetting = (key, value) => {
+        const next = { ...settings, [key]: value }
+        setSettings(next)
+        if (api !== null) void api.putSettings(next).catch(() => undefined)
+      }
+
+      const takeSnapshot = () => {
+        if (api === null || snapshotBusy || activeTab === null) return
+        setSnapshotBusy(true)
+        setSnapshotNotice(null)
+        const capture = typeof captureRef.current === 'function' ? captureRef.current : null
+        const source = capture !== null
+          ? Promise.resolve(capture())
+          : Promise.resolve().then(() => {
+              const canvas = canvasRef.current?.querySelector('canvas')
+              if (canvas === null || canvas === undefined) throw new Error('No capturable canvas in the current view')
+              return canvas.toDataURL('image/png')
+            })
+        source
+          .then((dataUrl) => {
+            if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
+              throw new Error('The current view did not produce an image')
+            }
+            return api.saveSnapshot(dataUrl)
+          })
+          .then((result) => {
+            setSnapshotNotice({ kind: 'ok', text: `Snapshot saved to ${result.path}` })
+            setSnapshotBusy(false)
+          })
+          .catch((error) => {
+            setSnapshotNotice({ kind: 'error', text: error instanceof Error ? error.message : String(error) })
+            setSnapshotBusy(false)
+          })
+      }
+
       const onChange = (next) => {
         setRecord(next)
         if (api !== null && displayActiveId !== null) void api.putTab(displayActiveId, next).catch(() => undefined)
@@ -504,6 +703,22 @@ window.__ModuleLoader__.load({
             ),
           ),
           h('button', {
+            type: 'button',
+            className: 'dsw-plaza-iconbtn',
+            'aria-label': en.snapshot,
+            title: en.snapshot,
+            disabled: snapshotBusy || activeTab === null || viewMode === 'settings',
+            onClick: takeSnapshot,
+          }, h(SnapshotIcon)),
+          h('button', {
+            type: 'button',
+            className: cx('dsw-plaza-iconbtn', viewMode === 'settings' && 'dsw-plaza-iconbtn-active'),
+            'aria-label': en.settings,
+            'aria-pressed': viewMode === 'settings' ? 'true' : 'false',
+            title: en.settings,
+            onClick: toggleSettings,
+          }, h(SettingsIcon)),
+          h('button', {
             type: 'button', className: 'dsw-plaza-iconbtn',
             'aria-expanded': editorOpen ? 'true' : 'false',
             'aria-label': editorOpen ? en.fold : en.unfold,
@@ -512,45 +727,56 @@ window.__ModuleLoader__.load({
           }, h(PanelToggleIcon, { open: editorOpen })),
         ),
         h('div', { className: 'dsw-plaza-body' },
-          !booted
-            ? h('div', { className: 'dsw-plaza-empty' }, h('div', { className: 'dsw-plaza-empty-body' }, en.loading))
-            : activeTab === null || activeProvider === null
-              ? h('div', { className: 'dsw-plaza-empty' },
-                  providers.length === 0
-                    ? h('div', { className: 'dsw-plaza-empty-title' }, en.noProvidersTitle)
-                    : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
-                  h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
-              : h('div', { className: 'dsw-plaza-canvas' },
-                  h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
-          h('div', {
-            className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
-            style: { width: `${editorWidth}px` },
-            'aria-hidden': editorOpen ? 'false' : 'true',
-            inert: editorOpen ? undefined : '',
-          },
-            h('div', {
-              className: 'dsw-plaza-resizer',
-              role: 'separator',
-              'aria-orientation': 'vertical',
-              'aria-label': 'Resize editor width',
-              onPointerDown: onResizePointerDown,
-            }),
-            h('div', { className: 'dsw-plaza-editor-head' },
-              activeTab === null
-                ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
-                : h('label', { className: 'dsw-plaza-editor-rename-wrap' },
-                    h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
-                    h(EditorRename, {
-                      value: resolveTabLabel(activeTab, providers),
-                      onRename: (next) => renameTab(activeTab.id, next),
-                    }),
-                  ),
-            ),
-            h('div', { className: 'dsw-plaza-editor-body' },
-              activeTab === null || activeProvider === null
-                ? null
-                : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
-          ),
+          viewMode === 'settings'
+            ? h(SettingsPage, {
+                settings,
+                onSave: saveSetting,
+                onBack: () => setViewMode('plaza'),
+              })
+            : (!booted
+                ? h('div', { className: 'dsw-plaza-empty' }, h('div', { className: 'dsw-plaza-empty-body' }, en.loading))
+                : activeTab === null || activeProvider === null
+                  ? h('div', { className: 'dsw-plaza-empty' },
+                      providers.length === 0
+                        ? h('div', { className: 'dsw-plaza-empty-title' }, en.noProvidersTitle)
+                        : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
+                      h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
+                  : h('div', { className: 'dsw-plaza-canvas', ref: canvasRef },
+                      h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture }))),
+          viewMode === 'plaza'
+            ? h('div', {
+                className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
+                style: { width: `${editorWidth}px` },
+                'aria-hidden': editorOpen ? 'false' : 'true',
+                inert: editorOpen ? undefined : '',
+              },
+                h('div', {
+                  className: 'dsw-plaza-resizer',
+                  role: 'separator',
+                  'aria-orientation': 'vertical',
+                  'aria-label': 'Resize editor width',
+                  onPointerDown: onResizePointerDown,
+                }),
+                h('div', { className: 'dsw-plaza-editor-head' },
+                  activeTab === null
+                    ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
+                    : h('label', { className: 'dsw-plaza-editor-rename-wrap' },
+                        h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
+                        h(EditorRename, {
+                          value: resolveTabLabel(activeTab, providers),
+                          onRename: (next) => renameTab(activeTab.id, next),
+                        }),
+                      ),
+                ),
+                h('div', { className: 'dsw-plaza-editor-body' },
+                  activeTab === null || activeProvider === null
+                    ? null
+                    : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
+              )
+            : null,
+          snapshotNotice !== null
+            ? h('div', { className: cx('dsw-plaza-toast', snapshotNotice.kind === 'error' && 'dsw-plaza-toast-error') }, snapshotNotice.text)
+            : null,
         ),
       )
     }
@@ -616,6 +842,13 @@ window.__ModuleLoader__.load({
           },
           transform(id, record) {
             return fetchJson(`/api/plaza/${encodeURIComponent(id)}/transform`, { method: 'POST', body: { record } })
+          },
+          getSettings() { return fetchJson('/api/plaza/settings') },
+          putSettings(settings) {
+            return enqueue(() => fetchJson('/api/plaza/settings', { method: 'PUT', body: settings }))
+          },
+          saveSnapshot(dataUrl) {
+            return enqueue(() => fetchJson('/api/plaza/snapshot', { method: 'POST', body: { dataUrl } }))
           },
         }
 

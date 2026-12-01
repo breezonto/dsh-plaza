@@ -8,15 +8,17 @@ and a self-contained browser half. Dependent plugins extend it on both sides.
 
 ```
 browser (client.js)                          Host process
-┌──────────────────────────────────┐         ┌──────────────────────────────────┐
-│ sidebar.panellist "plaza"        │         │ plaza Service                     │
-│ main "plaza"                     │         │  ├─ provider registry             │
-│   PlazaPage (React)              │         │  │   registerProvider / transform │
-│   ├─ tabs (one per provider)     │         │  ├─ storage unit ("plaza")        │
-│   ├─ canvas (provider.canvas)    │         │  │   records / meta tables        │
-│   └─ editor (provider.editor)    │── HTTP ─▶│  └─ /api/plaza route (webServer) │
-│   plazaClient registry           │         └──────────────────────────────────┘
-└──────────────────────────────────┘
+┌──────────────────────────────────────┐    ┌──────────────────────────────────────┐
+│ sidebar.panellist "plaza"            │    │ plaza Service                        │
+│ main "plaza"                         │    │  ├─ provider registry                │
+│   PlazaPage (React)                  │    │  │   registerProvider / transform    │
+│   ├─ tab manager (add/close/rename)  │    │  ├─ storage unit ("plaza")           │
+│   ├─ canvas (provider.canvas)        │    │  │   records / meta / state tables   │
+│   ├─ editor (provider.editor)        │HTTP▶│  ├─ /api/plaza route (webServer)    │
+│   ├─ snapshot (camera)               │    │  └─ snapshot writer (fs)             │
+│   └─ settings (gear) page            │    └──────────────────────────────────────┘
+│   plazaClient registry               │
+└──────────────────────────────────────┘
 ```
 
 The Host↔Client data path is a **plain HTTP route**, not a Typert Remote, because
@@ -33,35 +35,52 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      (data → LLM-readable corpora text), implemented by the dependent plugin.
    - `listProviders()` / `transform(id, data)` — registry reads.
    - `open()` — lazily opens the KV unit
-     `{ name: 'plaza', version: 1, tables: ['records', 'meta'], hasGlobal: false }`
-     on `ctx.storage.backend.get('json')`.
-   - `getRecord(id)` / `putRecord(id, record)` / `listRecords()` — persistence.
+     `{ name: 'plaza', version: 1, tables: ['records', 'meta', 'state'],
+     hasGlobal: false }` on `ctx.storage.backend.get('json')`.
+   - Tab manager: `getState()` (sanitizes + bootstraps the default tabs) and
+     `putState(input)`; both persist under `state.tabs`.
+   - Records: `getTabRecord` / `putTabRecord` / `deleteTabRecord`, keyed by
+     tab id in `records`.
+   - Settings: `getSettings()` / `putSettings(input)`, persisted under
+     `state.settings` (`{ outputPath }`, default `$DSH_HOME/plaza-snapshots`).
+   - `saveSnapshot(dataUrl)` — decodes a base64 image data URL and writes a
+     `plaza-<timestamp>.png` under the configured output path (Node
+     `fs/promises`).
    - `route()` — a `webServer` prefix route `/api/plaza` (auth `required`):
-     - `GET /api/plaza` → `{ providers, records }`
-     - `GET /api/plaza/:id` → `{ record }`
-     - `PUT /api/plaza/:id` → persists the JSON body, returns `{ ok, record }`
-     - `POST /api/plaza/:id/transform` → `{ text }`
+     - `GET /api/plaza` → `{ providers, state }`
+     - `PUT /api/plaza/state` → persists the tab state
+     - `GET|PUT|DELETE /api/plaza/tab/:tabId` → read/write/delete a tab record
+     - `POST /api/plaza/:providerId/transform` → `{ text }`
+     - `GET|PUT /api/plaza/settings` → read/write settings
+     - `POST /api/plaza/snapshot` → save a snapshot `{ dataUrl }` → `{ path }`
 
 ### Browser half — `client.js`
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
    - `register({ id, label, canvas, editor })` — dependent Client plugins call
      this; `canvas`/`editor` are React components receiving
-     `{ record, status, onChange, plaza, providerId }`.
+     `{ record, status, onChange, plaza, providerId, registerCapture }`.
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
-   - `get(id)` / `put(id, record)` / `transform(id, record)` — `fetch` wrappers
-     over the Host route. `put` is serialized per provider id (a promise chain)
-     so rapid edits cannot land out of order in the storage backend.
+   - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
+     `getSettings`/`putSettings`, `saveSnapshot` — `fetch` wrappers over the
+     Host route. All mutating requests run through one promise chain so writes
+     cannot interleave in the storage backend.
 3. **`PlazaView`** (registered into `main`, key `plaza`) — owns `providers`
-   (subscribed to `plazaClient`), the active tab id, the editor open state, the
-   editor width, and the loaded `record`. It renders the header (title, tab list,
-   editor toggle icon), the active provider's `canvas`, and the foldable editor
-   overlay that hosts the active provider's `editor`.
-4. **`PlazaErrorBoundary`** — wraps the view so a render error shows a message
+   (subscribed to `plazaClient`), the tab list + active tab id, the loaded
+   `record`, the editor open/width, the view mode (`plaza` | `settings`), the
+   settings, and the snapshot toast. It renders the header (title, tab manager,
+   snapshot/settings/editor icons) and the body (canvas + editor, or the
+   settings page).
+4. **`Tab` / `EditorRename`** — the inline tab (double-click to rename) and the
+   editor-head rename field; both persist the renamed label via `putState`.
+5. **`SettingsPage` / `SettingField`** — driven by the module-level
+   `SETTINGS_SCHEMA` array (sections of fields), so future settings are added as
+   data, not markup.
+6. **`PlazaErrorBoundary`** — wraps the view so a render error shows a message
    instead of a blank (abdicated) panel.
-5. **`PlazaIcon` / `PanelToggleIcon`** — the sidebar glyph and the editor-toggle
-   glyph (inline SVG, theme-token colors).
-6. **Slots registered**:
+7. **Icons** — `PlazaIcon`, `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`,
+   `SettingsIcon` (inline SVG, theme-token/currentColor).
+8. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
 
@@ -70,15 +89,16 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 ```
 dependent plugin (Client)                      dependent plugin (Host)
   plazaClient.register({ canvas, editor })       plaza.registerProvider({ transform })
-        │                                               │
-        ▼                                               ▼
-PlazaView: providers + activeId                 plaza.transform(id, record)
-  ├─ tab click → setActiveId                     └─ provider.transform(record) → text
-  ├─ api.get(activeId) → record
-  ├─ canvas(record, onChange)                   
-  └─ editor(record, onChange)
-        │ onChange(next)
-        └─ api.put(activeId, next) ── PUT /api/plaza/:id ──▶ putRecord → storage
+  (optional) canvas registers capture()          └─ transform(data) → corpora text
+        │
+        ▼
+PlazaView
+  ├─ getState() ──▶ tabs + activeTabId (restored)
+  ├─ getTab(id) ──▶ record
+  ├─ canvas(record, onChange, registerCapture)
+  ├─ editor(record, onChange)
+  ├─ snapshot → capture() | canvas.toDataURL → saveSnapshot(dataUrl) ──▶ host writes PNG
+  └─ settings → getSettings / putSettings
 ```
 
 ## DSH APIs used
@@ -91,6 +111,7 @@ PlazaView: providers + activeId                 plaza.transform(id, record)
 | `ctx.webServer.register(route)` | The `/api/plaza` HTTP route (Host↔Client data). |
 | `ctx.reflect.provide('plazaClient', api)` | Publishes the client registry to dependent plugins. |
 | `ctx.effect(...)` | Registers all resources with cleanup disposers. |
+| `node:fs/promises`, `node:path`, `node:os` | Snapshot writing and default-path resolution. |
 
 ## Service `inject`
 
@@ -102,9 +123,12 @@ PlazaView: providers + activeId                 plaza.transform(id, record)
 - **New dependent plugin (Host):** `inject: ['plaza']`, call
   `ctx.plaza.registerProvider({ id, label, description, transform })`.
 - **New dependent plugin (Client):** `inject: ['plazaClient']`, call
-  `ctx.plazaClient.register({ id, label, canvas, editor })`.
+  `ctx.plazaClient.register({ id, label, canvas, editor })`; optionally register
+  a `capture` function via the `registerCapture` prop for snapshot support.
+- **New settings:** add a section/field to `SETTINGS_SCHEMA` in `client.js` and
+  read/write it in the Host `getSettings`/`putSettings`.
 - **New persistence shape:** add a table to the `UNIT` descriptor in `index.js`
-  and expose it on the route; the storage backend is the only place that changes.
+  and expose it on the route.
 
 ## Constraints and their implications
 
@@ -112,7 +136,10 @@ PlazaView: providers + activeId                 plaza.transform(id, record)
   boundary over a `webServer` HTTP route instead.
 - **Keyed `main` slot crashes abdicate** → the page is wrapped in an error
   boundary.
-- **Storage writes are not internally serialized** → the client serializes
-  `put` per provider id.
+- **Storage writes are not internally serialized** → the client serializes all
+  mutating requests through one promise chain.
 - **Static client module table** → only `require('react')`; all UI is
   `React.createElement` + theme tokens.
+- **WebGL canvas capture** → providers register a `capture` function for a
+  reliable screenshot; Plaza's generic fallback is `canvas.toDataURL` (works
+  with `preserveDrawingBuffer: true`).
