@@ -28,8 +28,8 @@ window.__ModuleLoader__.load({
       noTabsBody: 'Click the add button in the top bar to open a data view tab.',
       menuEmpty: 'No data views are registered.',
       loading: 'Loading…',
-      fold: 'Hide editor',
-      unfold: 'Show editor',
+      fold: 'Hide panel',
+      unfold: 'Show panel',
       editor: 'Editor',
     }
 
@@ -55,17 +55,19 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Editor toggle glyph: a right side-panel mark, filled while the panel is open. */
+    /** Editor toggle glyph: a right side-panel mark; the right half fills when open. */
     function PanelToggleIcon({ open = false, size = 16 }) {
       const s = typeof size === 'number' ? size : 16
-      const color = open ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-label-secondary)'
+      // Always the same neutral color as the other top-bar buttons; the open
+      // state is shown by the filled right half, not by a color change.
+      const color = 'var(--dsw-alias-label-secondary)'
       return h('svg', {
         viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
         style: { display: 'block' },
       },
         h('rect', { x: 2, y: 3, width: 14, height: 12, rx: 2, fill: 'none', stroke: color, strokeWidth: 1.4 }),
         h('line', { x1: 11, y1: 3, x2: 11, y2: 15, stroke: color, strokeWidth: 1.4 }),
-        open ? h('rect', { x: 11, y: 3, width: 5, height: 12, fill: color, opacity: 0.22 }) : null,
+        open ? h('rect', { x: 11, y: 3, width: 5, height: 12, fill: color, opacity: 0.3 }) : null,
       )
     }
 
