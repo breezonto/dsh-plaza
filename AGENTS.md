@@ -11,8 +11,8 @@ external data router and previewer that other plugins register into. It adds a
 tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
 a background **canvas** for previewing and inspecting data, a **foldable,
 resizable right-side editor**, a **snapshot** (camera) button, a **settings**
-(gear) button with an in-viewport settings page, and a **built-in "Infinite
-canvas" data view** (a PureRef-style pan/zoom board with a file explorer in the
+(gear) button with an in-viewport settings page, and a **built-in "PureRef"
+data view** (a PureRef-style pan/zoom board with a file explorer in the
 right-side editor). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
 data views; Plaza persists tabs, records, metadata, and settings across chat
 sessions, and starts with no tab auto-opened.
@@ -88,7 +88,7 @@ sessions, and starts with no tab auto-opened.
 
 ## Extension cheatsheet
 
-- **Built-in data view:** the `canvas` provider (`Infinite canvas`, id `canvas`)
+- **Built-in data view:** the `canvas` provider (`PureRef`, id `canvas`)
   is registered first in `apply`, so it is the default `+` entry; its `canvas`
   is `InfiniteCanvasView` (pan/zoom board) and its `editor` is
   `CanvasFileExplorer` (the file tree). Its record shape is `{ selectedPath }`.

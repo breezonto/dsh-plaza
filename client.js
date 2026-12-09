@@ -827,7 +827,7 @@ window.__ModuleLoader__.load({
     }
 
     // =====================================================================
-    // Built-in "Infinite canvas" data view (PureRef-style) + file explorer.
+    // Built-in "PureRef" data view (PureRef-style pan/zoom canvas) + file explorer.
     // Ported from dsh-library's pan/zoom canvas and terminal-backed file tree.
     // =====================================================================
     const CANVAS_PROVIDER_ID = 'canvas'
@@ -1313,8 +1313,8 @@ window.__ModuleLoader__.load({
 
         plazaApi = plaza
 
-        // Built-in "Infinite canvas" data view — the default tab type.
-        plaza.register({ id: CANVAS_PROVIDER_ID, label: 'Infinite canvas', canvas: InfiniteCanvasView, editor: CanvasFileExplorer })
+        // Built-in "PureRef" data view — the default tab type.
+        plaza.register({ id: CANVAS_PROVIDER_ID, label: 'PureRef', canvas: InfiniteCanvasView, editor: CanvasFileExplorer })
 
         ctx.effect(() => ctx.reflect.provide('plazaClient', plaza), 'plaza: client service')
 

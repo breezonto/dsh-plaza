@@ -17,7 +17,7 @@ file explorer gives it a source of files.
 
 ## Acceptance criteria
 
-- A new built-in provider **`canvas`** (label **Infinite canvas**) is registered
+- A new built-in provider **`canvas`** (label **PureRef**) is registered
   first, so it is the default (first) entry in the `+` tab menu.
 - The canvas renders a selected image on an infinite pan/zoom board: drag empty
   space to pan, drag the image to move it, scroll to zoom around the cursor, and
