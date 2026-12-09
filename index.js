@@ -178,13 +178,7 @@ export default class Plaza extends Service {
     }
 
     let activeTabId = null
-    if (tabs.length === 0) {
-      for (const provider of providers) {
-        tabs.push({ id: provider.id, providerId: provider.id, label: provider.label })
-        seen.add(provider.id)
-      }
-      activeTabId = tabs[0]?.id ?? null
-    } else {
+    if (tabs.length > 0) {
       activeTabId = typeof saved?.activeTabId === 'string' && seen.has(saved.activeTabId)
         ? saved.activeTabId
         : tabs[0].id

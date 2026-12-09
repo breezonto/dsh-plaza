@@ -10,10 +10,12 @@ external data router and previewer that other plugins register into. It adds a
 **Plaza** panel to the left sidebar (between **Corpora** and **Automation
 tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
 a background **canvas** for previewing and inspecting data, a **foldable,
-resizable right-side editor**, a **snapshot** (camera) button, and a
-**settings** (gear) button with an in-viewport settings page. Dependent plugins
-(such as `dsh-babylon`, `dsh-kgv`) register a data view here, and Plaza
-persists tabs, records, metadata, and settings across chat sessions.
+resizable right-side editor**, a **snapshot** (camera) button, a **settings**
+(gear) button with an in-viewport settings page, and a **built-in "Infinite
+canvas" data view** (a PureRef-style pan/zoom board with a file explorer in the
+right-side editor). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
+data views; Plaza persists tabs, records, metadata, and settings across chat
+sessions, and starts with no tab auto-opened.
 
 ## Critical DSH constraints (do not re-learn these the hard way)
 
@@ -51,6 +53,15 @@ persists tabs, records, metadata, and settings across chat sessions.
    layered canvases. Providers can register a `capture` function (see the
    cheatsheet) for a reliable screenshot; Plaza falls back to the first
    `<canvas>` otherwise.
+10. **The built-in file explorer lists folders via a terminal shell.** There is
+    no client API that lists arbitrary folders, so `FileTree` runs
+    `ls -1p --color=never` through `ctx.remote.terminal`, and reads bytes
+    through `ctx.remote.workspaceFiles.readBytes`. Both need the
+    `dsh.client.inject` deps `@deepseek-ai/dsh-api-remotes`,
+    `@deepseek-ai/dsh-api-workspace-files`,
+    `@deepseek-ai/dsh-api-terminal-controller`,
+    `@deepseek-ai/dsh-client-ui-sidebar-right`, and the client `inject` keys
+    `remote`, `remote.workspaceFiles`, `remote.terminal`, `sidebarRight`.
 
 ## Where things live
 
@@ -77,6 +88,10 @@ persists tabs, records, metadata, and settings across chat sessions.
 
 ## Extension cheatsheet
 
+- **Built-in data view:** the `canvas` provider (`Infinite canvas`, id `canvas`)
+  is registered first in `apply`, so it is the default `+` entry; its `canvas`
+  is `InfiniteCanvasView` (pan/zoom board) and its `editor` is
+  `CanvasFileExplorer` (the file tree). Its record shape is `{ selectedPath }`.
 - **Make a plugin depend on Plaza (Host side):** `export const inject =
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
   description, transform(data) })`; return its disposer in `ctx.effect`.

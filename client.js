@@ -22,6 +22,19 @@ window.__ModuleLoader__.load({
       outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
       back: 'Back to Plaza',
       saved: 'Saved',
+      canvasHint: 'Drag to pan · Scroll to zoom',
+      zoomIn: 'Zoom in',
+      zoomOut: 'Zoom out',
+      fitToView: 'Fit to view',
+      fileUp: 'Up',
+      fileHome: 'Home',
+      fileTreeExpand: 'Show file tree',
+      fileTreeCollapse: 'Hide file tree',
+      fileDirError: 'Could not list this folder.',
+      fileEmptyDir: 'No files here.',
+      fileNoSession: 'Open a chat session to browse its files.',
+      canvasEmpty: 'Select an image in the file explorer.',
+      canvasNotImage: 'Select an image file to place it on the canvas.',
       noProvidersTitle: 'No data providers',
       noProvidersBody: 'Install a dependent plugin such as dsh-babylon or dsh-kgv to add a data view here.',
       noTabsTitle: 'No tab open',
@@ -35,6 +48,9 @@ window.__ModuleLoader__.load({
 
     // Module-level handle so the page never depends on slot-level inject.
     let plazaApi = null
+    // Remote + sidebar services backing the built-in infinite-canvas file explorer.
+    let remote = null
+    let sidebarRight = null
 
     function cx(...parts) {
       return parts.filter(Boolean).join(' ')
@@ -206,6 +222,28 @@ window.__ModuleLoader__.load({
       .dsw-plaza-settings-back:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-toast { position: absolute; top: 12px; right: 12px; max-width: 440px; z-index: 20; font-size: 12px; line-height: 18px; padding: 8px 12px; border-radius: 8px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.18); word-break: break-word; }
       .dsw-plaza-toast-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
+      .dsw-plaza-board { position: absolute; inset: 0; overflow: hidden; background: var(--dsw-alias-bg-layer-1); touch-action: none; cursor: grab; user-select: none; }
+      .dsw-plaza-board:active { cursor: grabbing; }
+      .dsw-plaza-board-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+      .dsw-plaza-board-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none; cursor: move; box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 6px 20px rgba(0,0,0,0.25); user-select: none; -webkit-user-drag: none; }
+      .dsw-plaza-board-hint { position: absolute; left: 12px; bottom: 12px; padding: 3px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; pointer-events: none; }
+      .dsw-plaza-board-toolbar { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+      .dsw-plaza-board-btn { width: 26px; height: 26px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-primary); font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+      .dsw-plaza-board-btn:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-board-pct { min-width: 46px; height: 26px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 1; cursor: pointer; }
+      .dsw-plaza-board-pct:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-editor-body-flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .dsw-plaza-fs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+      .dsw-plaza-fs-toolbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dsw-plaza-fs-btn { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 1; cursor: pointer; }
+      .dsw-plaza-fs-btn:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-fs-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary); }
+      .dsw-plaza-fs-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px; }
+      .dsw-plaza-tree-row { display: flex; align-items: center; gap: 6px; box-sizing: border-box; width: 100%; padding: 2px 6px; border: none; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+      .dsw-plaza-tree-row:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-tree-selected { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-tree-caret { flex: none; width: 12px; color: var(--dsw-alias-label-tertiary); font-family: ui-monospace, monospace; font-size: 10px; }
+      .dsw-plaza-tree-note { padding: 2px 6px; color: var(--dsw-alias-label-tertiary); font-size: 12px; }
     `)
 
     function nextTabId(providerId, tabs) {
@@ -424,7 +462,7 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function PlazaView() {
+    function PlazaView({ useSessions }) {
       const api = plazaApi
       const [providers, setProviders] = React.useState(() => (api === null ? [] : api.getSnapshot()))
       const [tabs, setTabs] = React.useState([])
@@ -514,6 +552,11 @@ window.__ModuleLoader__.load({
         : (validTabs[0]?.id ?? null)
       const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
       const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
+      const mountedSession = useCurrentSession()
+      const fallbackSession = typeof useSessions === 'function'
+        ? useSessions((s) => (s != null && s.ids != null && s.ids.length > 0 ? s.ids[0] : undefined))
+        : undefined
+      const sessionId = mountedSession ?? fallbackSession
 
       React.useEffect(() => {
         if (api === null || displayActiveId === null) {
@@ -744,7 +787,7 @@ window.__ModuleLoader__.load({
                         : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
                       h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
                   : h('div', { className: 'dsw-plaza-canvas', ref: canvasRef },
-                      h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture }))),
+                      h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture, sessionId }))),
           viewMode === 'plaza'
             ? h('div', {
                 className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
@@ -770,10 +813,10 @@ window.__ModuleLoader__.load({
                         }),
                       ),
                 ),
-                h('div', { className: 'dsw-plaza-editor-body' },
+                h('div', { className: cx('dsw-plaza-editor-body', activeProvider?.id === CANVAS_PROVIDER_ID && 'dsw-plaza-editor-body-flush') },
                   activeTab === null || activeProvider === null
                     ? null
-                    : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId })),
+                    : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId, sessionId })),
               )
             : null,
           snapshotNotice !== null
@@ -783,8 +826,420 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function PlazaPage() {
-      return h(PlazaErrorBoundary, null, h(PlazaView, null))
+    // =====================================================================
+    // Built-in "Infinite canvas" data view (PureRef-style) + file explorer.
+    // Ported from dsh-library's pan/zoom canvas and terminal-backed file tree.
+    // =====================================================================
+    const CANVAS_PROVIDER_ID = 'canvas'
+    const CANVAS_MIN_SCALE = 0.05
+    const CANVAS_MAX_SCALE = 32
+    const CANVAS_GRID = 24
+    const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
+    const IMAGE_MIMES = {
+      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+      webp: 'image/webp', bmp: 'image/bmp', ico: 'image/x-icon', avif: 'image/avif',
+    }
+
+    function shellQuote(value) {
+      return "'" + String(value).replace(/'/g, "'\\''") + "'"
+    }
+    function basename(path) {
+      const parts = String(path).split('/')
+      return parts[parts.length - 1] || path
+    }
+    function genId() {
+      return 'plaza-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
+    }
+    function joinAbs(dir, name) {
+      return dir.endsWith('/') ? dir + name : dir + '/' + name
+    }
+    function parentDir(path) {
+      const trimmed = String(path).replace(/\/+$/, '')
+      const idx = trimmed.lastIndexOf('/')
+      return idx <= 0 ? '/' : trimmed.slice(0, idx)
+    }
+    function clampScale(s) {
+      return Math.min(CANVAS_MAX_SCALE, Math.max(CANVAS_MIN_SCALE, s))
+    }
+    function imageMimeFor(name) {
+      const m = /\.([a-z0-9]+)$/i.exec(String(name || ''))
+      return (m != null && IMAGE_MIMES[m[1].toLowerCase()]) || 'application/octet-stream'
+    }
+
+    // ---- Terminal shell (directory listing via ls) ----
+    let shellSession = null
+    let shellHandle = null
+    let shellIterator = null
+    let shellInfoId = null
+    let shellSeq = 0
+    let shellQueue = Promise.resolve()
+
+    function readShellOutput(iterator, marker, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        let buffer = ''
+        let settled = false
+        let timer
+        const settle = (fn, value) => { if (settled) return; settled = true; clearTimeout(timer); fn(value) }
+        timer = setTimeout(() => { settle(reject, new Error('shell timed out')) }, timeoutMs)
+        ;(async () => {
+          try {
+            for (;;) {
+              const { value, done } = await iterator.next()
+              if (done) { settle(resolve, buffer); return }
+              if (settled) return
+              if (value != null && value.type === 'output' && typeof value.data === 'string') {
+                buffer += value.data
+                if (buffer.indexOf(marker) >= 0) { settle(resolve, buffer); return }
+              }
+            }
+          } catch (error) { settle(reject, error) }
+        })()
+      })
+    }
+
+    async function ensureShell(sessionId) {
+      if (shellIterator != null && shellSession === sessionId) return shellIterator
+      await closeShell()
+      const created = await remote.terminal.create(sessionId, { id: 'plaza-shell-' + genId(), cols: 120, rows: 30 }, undefined)
+      if (!created.ok) throw new Error((created.error && created.error.message) || 'could not start shell')
+      if (created.value.state !== 'running') throw new Error(created.value.error || 'shell failed to start')
+      shellSession = sessionId
+      shellInfoId = created.value.id
+      shellHandle = remote.terminal.attach(sessionId, created.value.id, undefined)
+      shellIterator = shellHandle[Symbol.asyncIterator]()
+      shellSeq = 0
+      return shellIterator
+    }
+
+    async function closeShell() {
+      if (shellHandle == null) return
+      try { await remote.terminal.close(shellSession, shellInfoId) } catch { /* noop */ }
+      if (typeof shellHandle.dispose === 'function') { try { shellHandle.dispose() } catch { /* noop */ } }
+      shellHandle = null; shellIterator = null; shellSession = null; shellInfoId = null
+    }
+
+    function runShell(sessionId, command) {
+      const run = shellQueue.then(async () => {
+        const iterator = await ensureShell(sessionId)
+        const s = 'S' + Math.random().toString(36).slice(2)
+        const e = 'E' + Math.random().toString(36).slice(2)
+        const hs = Math.ceil(s.length / 2)
+        const he = Math.ceil(e.length / 2)
+        const full = 'printf "' + s.slice(0, hs) + '" ; printf "' + s.slice(hs) + '" ; '
+          + command + ' ; printf "' + e.slice(0, he) + '" ; printf "' + e.slice(he) + '"\n'
+        shellHandle.send({ type: 'write', sequence: ++shellSeq, data: full })
+        const output = await readShellOutput(iterator, e, 15000)
+        const si = output.indexOf(s)
+        const ei = output.indexOf(e, si >= 0 ? si : 0)
+        if (si < 0 || ei < 0) return ''
+        return output.slice(si + s.length, ei)
+      })
+      shellQueue = run.catch(() => {})
+      return run
+    }
+
+    // ---- Current (mounted) session ----
+    function useCurrentSession() {
+      return React.useSyncExternalStore(
+        (listener) => (sidebarRight == null ? (() => {}) : sidebarRight.mounted.subscribe(listener)),
+        () => (sidebarRight == null ? undefined : sidebarRight.mounted.getSnapshot()),
+      )
+    }
+
+    // ---- Last working directory (localStorage, best-effort) ----
+    const CWD_KEY = 'dsh-plaza.lastCwd'
+    const FOLD_KEY = 'dsh-plaza.fileTreeFolded'
+    function readLastCwd() {
+      try {
+        const value = window.localStorage.getItem(CWD_KEY)
+        return (typeof value === 'string' && value.length > 0) ? value : null
+      } catch { return null }
+    }
+    function writeLastCwd(path) {
+      try { if (typeof path === 'string' && path.length > 0) window.localStorage.setItem(CWD_KEY, path) } catch { /* noop */ }
+    }
+
+    // ---- Read one file's bytes ----
+    function useFileText(sessionId, path) {
+      const [state, setState] = React.useState({ status: 'idle', text: '', data: null, absolutePath: null })
+      React.useEffect(() => {
+        if (path == null || remote == null || sessionId == null) {
+          setState({ status: 'idle', text: '', data: null, absolutePath: null })
+          return undefined
+        }
+        let cancelled = false
+        const controller = new AbortController()
+        setState({ status: 'loading', text: '', data: null, absolutePath: null })
+        remote.workspaceFiles.readBytes(sessionId, path, {}, controller.signal)
+          .then((result) => {
+            if (cancelled) return
+            if (!result.ok) { setState({ status: 'error', text: '', data: null, absolutePath: null }); return }
+            const data = result.value.data
+            let text = ''
+            try { text = new TextDecoder('utf-8', { fatal: false }).decode(data) }
+            catch { setState({ status: 'error', text: '', data: null, absolutePath: null }); return }
+            setState({ status: 'ready', text, data, absolutePath: result.value.absolutePath })
+          })
+          .catch(() => { if (!cancelled) setState({ status: 'error', text: '', data: null, absolutePath: null }) })
+        return () => { cancelled = true; controller.abort() }
+      }, [sessionId, path])
+      return state
+    }
+
+    // ---- Blob URL for image previews ----
+    function useObjectUrl(data, mime) {
+      const [url, setUrl] = React.useState(null)
+      React.useEffect(() => {
+        if (data == null || mime == null) { setUrl(null); return undefined }
+        let objectUrl = null
+        try { objectUrl = URL.createObjectURL(new Blob([data], { type: mime })) } catch { setUrl(null); return undefined }
+        setUrl(objectUrl)
+        return () => { URL.revokeObjectURL(objectUrl) }
+      }, [data, mime])
+      return url
+    }
+
+    // ---- File explorer (rendered in the right-side editor panel) ----
+    function FileTree({ sessionId, selectedPath, onSelect }) {
+      const [cwd, setCwd] = React.useState(null)
+      const [homePath, setHomePath] = React.useState(null)
+      const [entries, setEntries] = React.useState({ status: 'loading', dirs: [], files: [] })
+      const mounted = React.useRef(true)
+      const restoredRef = React.useRef(false)
+      const [folded, setFolded] = React.useState(() => {
+        try { return window.localStorage.getItem(FOLD_KEY) === '1' } catch { return false }
+      })
+      const toggleFold = () => setFolded((prev) => {
+        const next = !prev
+        try { window.localStorage.setItem(FOLD_KEY, next ? '1' : '0') } catch { /* noop */ }
+        return next
+      })
+
+      React.useEffect(() => {
+        mounted.current = true
+        ;(async () => {
+          if (sessionId == null || remote == null) return
+          try {
+            const home = (await runShell(sessionId, 'echo "$HOME"')).trim()
+            if (!mounted.current) return
+            const homeDir = home || '/'
+            const saved = readLastCwd()
+            setHomePath(homeDir)
+            restoredRef.current = saved != null
+            setCwd(saved != null ? saved : homeDir)
+          } catch (error) {
+            if (mounted.current) setEntries({ status: 'error', dirs: [], files: [], message: (error && error.message) || String(error) })
+          }
+        })()
+        return () => {
+          mounted.current = false
+          void closeShell()
+        }
+      }, [sessionId])
+
+      React.useEffect(() => { if (cwd != null) writeLastCwd(cwd) }, [cwd])
+
+      React.useEffect(() => {
+        if (folded || cwd == null || sessionId == null || remote == null) return
+        let cancelled = false
+        setEntries({ status: 'loading', dirs: [], files: [] })
+        runShell(sessionId, 'ls -1p --color=never -- ' + shellQuote(cwd))
+          .then((out) => {
+            if (cancelled) return
+            restoredRef.current = false
+            const dirs = []
+            const files = []
+            for (const raw of out.split('\n')) {
+              const line = raw.trim()
+              if (line === '' || line === '.' || line === '..') continue
+              if (line.endsWith('/')) {
+                const name = line.slice(0, -1)
+                if (name !== '') dirs.push({ name, path: joinAbs(cwd, name) })
+              } else {
+                files.push({ name: line, path: joinAbs(cwd, line) })
+              }
+            }
+            dirs.sort((a, b) => a.name.localeCompare(b.name))
+            files.sort((a, b) => a.name.localeCompare(b.name))
+            setEntries({ status: 'ready', dirs, files })
+          })
+          .catch((error) => {
+            if (cancelled) return
+            if (restoredRef.current && homePath != null && cwd !== homePath) {
+              restoredRef.current = false
+              setCwd(homePath)
+            } else {
+              setEntries({ status: 'error', dirs: [], files: [], message: (error && error.message) || String(error) })
+            }
+          })
+        return () => { cancelled = true }
+      }, [cwd, sessionId, folded])
+
+      if (sessionId == null) {
+        return h('div', { className: 'dsw-plaza-fs' },
+          h('div', { className: 'dsw-plaza-tree-note' }, en.fileNoSession))
+      }
+
+      const goUp = () => { if (cwd != null) setCwd(parentDir(cwd)) }
+      const goHome = () => { if (homePath != null) setCwd(homePath) }
+
+      if (folded) {
+        return h('div', { className: 'dsw-plaza-fs' },
+          h('div', { className: 'dsw-plaza-fs-toolbar' },
+            h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: toggleFold, title: en.fileTreeExpand, 'aria-label': en.fileTreeExpand }, '«')))
+      }
+
+      return h('div', { className: 'dsw-plaza-fs' },
+        h('div', { className: 'dsw-plaza-fs-toolbar' },
+          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goUp, title: en.fileUp, 'aria-label': en.fileUp }, '↑'),
+          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goHome, title: en.fileHome, 'aria-label': en.fileHome }, '⌂'),
+          h('span', { className: 'dsw-plaza-fs-path', title: cwd ?? '' }, cwd ?? ''),
+          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: toggleFold, title: en.fileTreeCollapse, 'aria-label': en.fileTreeCollapse }, '»')),
+        h('div', { className: 'dsw-plaza-fs-list' },
+          entries.status === 'loading'
+            ? h('div', { className: 'dsw-plaza-tree-note' }, '…')
+            : entries.status === 'error'
+              ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileDirError + (entries.message != null ? ': ' + entries.message : ''))
+              : h('div', null,
+                  entries.dirs.map((d) => h('button', { type: 'button', key: d.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(d.path) },
+                    h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
+                    h('span', null, d.name))),
+                  entries.files.map((f) => h('button', { type: 'button', key: f.path, className: 'dsw-plaza-tree-row' + (selectedPath === f.path ? ' dsw-plaza-tree-selected' : ''), onClick: () => onSelect(f.path) },
+                    h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, ' '),
+                    h('span', null, f.name))),
+                  entries.dirs.length === 0 && entries.files.length === 0
+                    ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileEmptyDir)
+                    : null)))
+    }
+
+    // ---- PureRef-style infinite pan/zoom canvas ----
+    function ImageCanvas({ src, alt }) {
+      const viewportRef = React.useRef(null)
+      const imageRef = React.useRef(null)
+      const dragRef = React.useRef(null)
+      const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0, ix: 0, iy: 0 })
+      const viewRef = React.useRef(view)
+      const commit = (next) => { viewRef.current = next; setView(next) }
+
+      const fitToView = () => {
+        const vp = viewportRef.current
+        const img = imageRef.current
+        if (vp == null || img == null) return
+        const iw = (img.naturalWidth || img.width) || 1
+        const ih = (img.naturalHeight || img.height) || 1
+        const vw = vp.clientWidth
+        const vh = vp.clientHeight
+        if (vw === 0 || vh === 0) return
+        const margin = 48
+        const scale = clampScale(Math.min((vw - margin * 2) / iw, (vh - margin * 2) / ih))
+        commit({ scale, ox: (vw - iw * scale) / 2, oy: (vh - ih * scale) / 2, ix: 0, iy: 0 })
+      }
+
+      React.useEffect(() => {
+        const vp = viewportRef.current
+        if (vp == null) return undefined
+        const onWheel = (event) => {
+          event.preventDefault()
+          const rect = vp.getBoundingClientRect()
+          const cx = event.clientX - rect.left
+          const cy = event.clientY - rect.top
+          const v = viewRef.current
+          let delta = event.deltaY
+          if (event.deltaMode === 1) delta *= 33.33
+          else if (event.deltaMode === 2) delta *= 300
+          const scale = clampScale(v.scale * Math.exp(-delta * 0.002))
+          const wx = (cx - v.ox) / v.scale
+          const wy = (cy - v.oy) / v.scale
+          commit({ ...v, scale, ox: cx - wx * scale, oy: cy - wy * scale })
+        }
+        vp.addEventListener('wheel', onWheel, { passive: false })
+        return () => vp.removeEventListener('wheel', onWheel)
+      }, [])
+
+      const onPointerDown = (event) => {
+        if (event.button !== 0) return
+        if (event.target != null && typeof event.target.closest === 'function' && event.target.closest('.dsw-plaza-board-toolbar') != null) return
+        const mode = event.target === imageRef.current ? 'image' : 'pan'
+        dragRef.current = { mode, sx: event.clientX, sy: event.clientY, view: { ...viewRef.current } }
+        if (typeof viewportRef.current.setPointerCapture === 'function') viewportRef.current.setPointerCapture(event.pointerId)
+      }
+      const onPointerMove = (event) => {
+        const drag = dragRef.current
+        if (drag == null) return
+        const dx = event.clientX - drag.sx
+        const dy = event.clientY - drag.sy
+        if (drag.mode === 'image') {
+          commit({ ...drag.view, ix: drag.view.ix + dx / drag.view.scale, iy: drag.view.iy + dy / drag.view.scale })
+        } else {
+          commit({ ...drag.view, ox: drag.view.ox + dx, oy: drag.view.oy + dy })
+        }
+      }
+      const endDrag = () => { dragRef.current = null }
+
+      const zoomBy = (factor) => {
+        const vp = viewportRef.current
+        if (vp == null) return
+        const v = viewRef.current
+        const cx = vp.clientWidth / 2
+        const cy = vp.clientHeight / 2
+        const scale = clampScale(v.scale * factor)
+        const wx = (cx - v.ox) / v.scale
+        const wy = (cy - v.oy) / v.scale
+        commit({ ...v, scale, ox: cx - wx * scale, oy: cy - wy * scale })
+      }
+
+      const grid = CANVAS_GRID * view.scale
+
+      return h('div', {
+        className: 'dsw-plaza-board',
+        ref: viewportRef,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp: endDrag,
+        onPointerLeave: endDrag,
+        style: {
+          backgroundImage: 'radial-gradient(circle, var(--dsw-alias-border-l2) 1px, transparent 1px)',
+          backgroundSize: grid + 'px ' + grid + 'px',
+          backgroundPosition: view.ox + 'px ' + view.oy + 'px',
+        },
+      },
+        h('div', { className: 'dsw-plaza-board-world', style: { transform: 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')' } },
+          h('img', { ref: imageRef, className: 'dsw-plaza-board-img', src, alt, draggable: false, onLoad: fitToView, style: { transform: 'translate(' + view.ix + 'px,' + view.iy + 'px)' } })),
+        h('div', { className: 'dsw-plaza-board-hint' }, en.canvasHint),
+        h('div', { className: 'dsw-plaza-board-toolbar' },
+          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomOut, 'aria-label': en.zoomOut, onClick: () => zoomBy(1 / 1.25) }, '−'),
+          h('button', { type: 'button', className: 'dsw-plaza-board-pct', title: en.fitToView, 'aria-label': en.fitToView, onClick: fitToView }, Math.round(view.scale * 100) + '%'),
+          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomIn, 'aria-label': en.zoomIn, onClick: () => zoomBy(1.25) }, '+')))
+    }
+
+    // ---- Provider: infinite canvas (canvas) + file explorer (editor) ----
+    function CanvasFileExplorer({ record, onChange, sessionId }) {
+      return h('div', { className: 'dsw-plaza-fs' },
+        h(FileTree, {
+          sessionId,
+          selectedPath: typeof record?.selectedPath === 'string' ? record.selectedPath : null,
+          onSelect: (path) => onChange({ ...(record ?? {}), selectedPath: path }),
+        }))
+    }
+
+    function InfiniteCanvasView({ record, sessionId }) {
+      const selectedPath = typeof record?.selectedPath === 'string' && record.selectedPath !== '' ? record.selectedPath : null
+      const isImage = selectedPath !== null && IMAGE_EXT_RE.test(selectedPath)
+      const file = useFileText(sessionId, isImage ? selectedPath : null)
+      const url = useObjectUrl(file.data, isImage ? imageMimeFor(selectedPath) : null)
+
+      const empty = (text) => h('div', { className: 'dsw-plaza-empty' },
+        h('div', { className: 'dsw-plaza-empty-body' }, text))
+
+      if (selectedPath === null) return empty(en.canvasEmpty)
+      if (!isImage) return empty(en.canvasNotImage)
+      if (file.status === 'loading' || url === null) return empty(en.loading)
+      if (file.status === 'error') return empty(en.fileDirError)
+      return h(ImageCanvas, { src: url, alt: basename(selectedPath) })
+    }
+
+    function PlazaPage(props) {
+      return h(PlazaErrorBoundary, null, h(PlazaView, { useSessions: props?.useSessions }))
     }
 
     async function fetchJson(url, options = {}) {
@@ -800,8 +1255,10 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots'],
+      inject: ['slots', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight'],
       apply(ctx) {
+        remote = ctx.remote
+        sidebarRight = ctx.sidebarRight
         const listeners = new Set()
         const providers = new Map()
         let snapshot = []
@@ -855,6 +1312,9 @@ window.__ModuleLoader__.load({
         }
 
         plazaApi = plaza
+
+        // Built-in "Infinite canvas" data view — the default tab type.
+        plaza.register({ id: CANVAS_PROVIDER_ID, label: 'Infinite canvas', canvas: InfiniteCanvasView, editor: CanvasFileExplorer })
 
         ctx.effect(() => ctx.reflect.provide('plazaClient', plaza), 'plaza: client service')
 

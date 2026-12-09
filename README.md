@@ -31,6 +31,9 @@ records, metadata, and settings across chat sessions.
   persist across sessions.
 - **Preview canvas** — a full-bleed area each provider renders its own preview
   into (e.g. a 3D viewport or a graph).
+- **Infinite canvas (built-in)** — a PureRef-style pan/zoom board that is the
+  default `+` tab entry; its right-side editor is a file explorer, and selecting
+  an image places it on the board. Tabs are not auto-opened on first launch.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editing tools; toggle it with the panel icon, resize by dragging
   its left edge.
