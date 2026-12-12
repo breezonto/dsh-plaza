@@ -22,7 +22,8 @@ window.__ModuleLoader__.load({
       outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
       back: 'Back to Plaza',
       saved: 'Saved',
-      canvasHint: 'Drag to pan · Scroll to zoom',
+      canvasHint: 'Drag to pan · Scroll to zoom · Drop files to add',
+      deleteImage: 'Delete image',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       fitToView: 'Fit to view',
@@ -33,8 +34,7 @@ window.__ModuleLoader__.load({
       fileDirError: 'Could not list this folder.',
       fileEmptyDir: 'No files here.',
       fileNoSession: 'Open a chat session to browse its files.',
-      canvasEmpty: 'Select an image in the file explorer.',
-      canvasNotImage: 'Select an image file to place it on the canvas.',
+      canvasEmpty: 'Click or drag images from the file explorer to add them to the board.',
       noProvidersTitle: 'No data providers',
       noProvidersBody: 'Install a dependent plugin such as dsh-babylon or dsh-kgv to add a data view here.',
       noTabsTitle: 'No tab open',
@@ -232,6 +232,9 @@ window.__ModuleLoader__.load({
       .dsw-plaza-board-btn:hover { background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-board-pct { min-width: 46px; height: 26px; padding: 0 8px; border: none; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; line-height: 1; cursor: pointer; }
       .dsw-plaza-board-pct:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-board-img-selected { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+      .dsw-plaza-board-img-loading { min-width: 84px; min-height: 60px; background: var(--dsw-alias-bg-layer-2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dsw-alias-label-tertiary); padding: 6px 10px; box-sizing: border-box; }
+      .dsw-plaza-board-btn-danger:hover { background: var(--dsw-alias-state-error-primary); color: #fff; }
       .dsw-plaza-editor-body-flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
       .dsw-plaza-fs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       .dsw-plaza-fs-toolbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
@@ -1000,7 +1003,7 @@ window.__ModuleLoader__.load({
     }
 
     // ---- File explorer (rendered in the right-side editor panel) ----
-    function FileTree({ sessionId, selectedPath, onSelect }) {
+    function FileTree({ sessionId, onAddFile }) {
       const [cwd, setCwd] = React.useState(null)
       const [homePath, setHomePath] = React.useState(null)
       const [entries, setEntries] = React.useState({ status: 'loading', dirs: [], files: [] })
@@ -1104,7 +1107,16 @@ window.__ModuleLoader__.load({
                   entries.dirs.map((d) => h('button', { type: 'button', key: d.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(d.path) },
                     h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
                     h('span', null, d.name))),
-                  entries.files.map((f) => h('button', { type: 'button', key: f.path, className: 'dsw-plaza-tree-row' + (selectedPath === f.path ? ' dsw-plaza-tree-selected' : ''), onClick: () => onSelect(f.path) },
+                  entries.files.map((f) => h('button', {
+                    type: 'button', key: f.path, className: 'dsw-plaza-tree-row',
+                    draggable: true,
+                    title: f.name,
+                    onDragStart: (event) => {
+                      event.dataTransfer.setData('text/plain', f.path)
+                      event.dataTransfer.effectAllowed = 'copy'
+                    },
+                    onClick: () => onAddFile(f.path),
+                  },
                     h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, ' '),
                     h('span', null, f.name))),
                   entries.dirs.length === 0 && entries.files.length === 0
@@ -1112,29 +1124,62 @@ window.__ModuleLoader__.load({
                     : null)))
     }
 
-    // ---- PureRef-style infinite pan/zoom canvas ----
-    function ImageCanvas({ src, alt }) {
-      const viewportRef = React.useRef(null)
-      const imageRef = React.useRef(null)
-      const dragRef = React.useRef(null)
-      const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0, ix: 0, iy: 0 })
-      const viewRef = React.useRef(view)
-      const commit = (next) => { viewRef.current = next; setView(next) }
+    // ---- PureRef-style infinite pan/zoom board (multiple images) ----
+    function makeImage(path, index) {
+      const col = index % 6
+      const row = Math.floor(index / 6)
+      return { id: genId(), path, name: basename(path), x: 60 + col * 48, y: 60 + row * 48, scale: 1 }
+    }
 
-      const fitToView = () => {
-        const vp = viewportRef.current
-        const img = imageRef.current
-        if (vp == null || img == null) return
-        const iw = (img.naturalWidth || img.width) || 1
-        const ih = (img.naturalHeight || img.height) || 1
-        const vw = vp.clientWidth
-        const vh = vp.clientHeight
-        if (vw === 0 || vh === 0) return
-        const margin = 48
-        const scale = clampScale(Math.min((vw - margin * 2) / iw, (vh - margin * 2) / ih))
-        commit({ scale, ox: (vw - iw * scale) / 2, oy: (vh - ih * scale) / 2, ix: 0, iy: 0 })
+    function BoardImage({ image, sessionId, selected }) {
+      const file = useFileText(sessionId, image.path)
+      const url = useObjectUrl(file.data, imageMimeFor(image.path))
+      const ready = file.status === 'ready' && url != null
+      return h(ready ? 'img' : 'div', {
+        className: cx('dsw-plaza-board-img', !ready && 'dsw-plaza-board-img-loading', selected && 'dsw-plaza-board-img-selected'),
+        'data-image-id': image.id,
+        ...(ready ? { src: url, alt: image.name, draggable: false } : {}),
+        style: { transform: 'translate(' + image.x + 'px,' + image.y + 'px) scale(' + image.scale + ')' },
+      }, ready ? null : image.name)
+    }
+
+    // ---- Provider: pure-ref board (canvas) + file explorer (editor) ----
+    function CanvasFileExplorer({ record, onChange, sessionId }) {
+      return h('div', { className: 'dsw-plaza-fs' },
+        h(FileTree, {
+          sessionId,
+          onAddFile: (path) => {
+            const images = Array.isArray(record?.images) ? record.images : []
+            onChange({ ...(record ?? {}), images: [...images, makeImage(path, images.length)] })
+          },
+        }))
+    }
+
+    function InfiniteCanvasView({ record, sessionId, onChange }) {
+      const viewportRef = React.useRef(null)
+      const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0 })
+      const viewRef = React.useRef(view)
+      const [selectedId, setSelectedId] = React.useState(null)
+      const [drag, setDrag] = React.useState(null)
+      const dragRef = React.useRef(null)
+
+      const rawImages = record?.images
+      const images = Array.isArray(rawImages)
+        ? rawImages
+        : (typeof record?.selectedPath === 'string' && record.selectedPath !== ''
+            ? [{ id: 'legacy', path: record.selectedPath, name: basename(record.selectedPath), x: 0, y: 0, scale: 1 }]
+            : [])
+
+      const commit = (next) => { viewRef.current = next; setView(next) }
+      const patchImages = (next) => onChange({ ...(record ?? {}), images: next })
+
+      const removeSelected = () => {
+        if (selectedId == null) return
+        patchImages(images.filter((img) => img.id !== selectedId))
+        setSelectedId(null)
       }
 
+      // Wheel zoom (non-passive so preventDefault stops page zoom).
       React.useEffect(() => {
         const vp = viewportRef.current
         if (vp == null) return undefined
@@ -1156,25 +1201,60 @@ window.__ModuleLoader__.load({
         return () => vp.removeEventListener('wheel', onWheel)
       }, [])
 
+      // Delete / Backspace removes the selected image.
+      React.useEffect(() => {
+        if (selectedId == null) return
+        const onKey = (event) => {
+          if (event.key === 'Delete' || event.key === 'Backspace') {
+            event.preventDefault()
+            patchImages(images.filter((img) => img.id !== selectedId))
+            setSelectedId(null)
+          }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [selectedId, images])
+
       const onPointerDown = (event) => {
         if (event.button !== 0) return
         if (event.target != null && typeof event.target.closest === 'function' && event.target.closest('.dsw-plaza-board-toolbar') != null) return
-        const mode = event.target === imageRef.current ? 'image' : 'pan'
-        dragRef.current = { mode, sx: event.clientX, sy: event.clientY, view: { ...viewRef.current } }
+        const imgEl = typeof event.target.closest === 'function' ? event.target.closest('[data-image-id]') : null
+        if (imgEl != null) {
+          const imageId = imgEl.getAttribute('data-image-id')
+          const image = images.find((img) => img.id === imageId)
+          if (image != null) {
+            setSelectedId(imageId)
+            dragRef.current = { mode: 'image', imageId, sx: event.clientX, sy: event.clientY, base: { x: image.x, y: image.y }, view: { ...viewRef.current }, live: null }
+          }
+        } else {
+          setSelectedId(null)
+          dragRef.current = { mode: 'pan', sx: event.clientX, sy: event.clientY, view: { ...viewRef.current } }
+        }
         if (typeof viewportRef.current.setPointerCapture === 'function') viewportRef.current.setPointerCapture(event.pointerId)
       }
+
       const onPointerMove = (event) => {
-        const drag = dragRef.current
-        if (drag == null) return
-        const dx = event.clientX - drag.sx
-        const dy = event.clientY - drag.sy
-        if (drag.mode === 'image') {
-          commit({ ...drag.view, ix: drag.view.ix + dx / drag.view.scale, iy: drag.view.iy + dy / drag.view.scale })
+        const d = dragRef.current
+        if (d == null) return
+        const dx = event.clientX - d.sx
+        const dy = event.clientY - d.sy
+        if (d.mode === 'pan') {
+          commit({ ...d.view, ox: d.view.ox + dx, oy: d.view.oy + dy })
         } else {
-          commit({ ...drag.view, ox: drag.view.ox + dx, oy: drag.view.oy + dy })
+          const live = { x: d.base.x + dx / d.view.scale, y: d.base.y + dy / d.view.scale }
+          d.live = live
+          setDrag({ imageId: d.imageId, x: live.x, y: live.y })
         }
       }
-      const endDrag = () => { dragRef.current = null }
+
+      const endDrag = () => {
+        const d = dragRef.current
+        dragRef.current = null
+        if (d != null && d.mode === 'image' && d.live != null) {
+          patchImages(images.map((img) => (img.id === d.imageId ? { ...img, x: d.live.x, y: d.live.y } : img)))
+        }
+        setDrag(null)
+      }
 
       const zoomBy = (factor) => {
         const vp = viewportRef.current
@@ -1188,7 +1268,27 @@ window.__ModuleLoader__.load({
         commit({ ...v, scale, ox: cx - wx * scale, oy: cy - wy * scale })
       }
 
+      const resetView = () => commit({ scale: 1, ox: 0, oy: 0 })
+
+      const onDragOver = (event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }
+      const onDrop = (event) => {
+        event.preventDefault()
+        const path = event.dataTransfer.getData('text/plain')
+        if (path === '') return
+        const rect = viewportRef.current.getBoundingClientRect()
+        const v = viewRef.current
+        const wx = (event.clientX - rect.left - v.ox) / v.scale
+        const wy = (event.clientY - rect.top - v.oy) / v.scale
+        patchImages([...images, { id: genId(), path, name: basename(path), x: wx, y: wy, scale: 1 }])
+      }
+
       const grid = CANVAS_GRID * view.scale
+
+      if (images.length === 0) {
+        return h('div', { className: 'dsw-plaza-board', ref: viewportRef, onDragOver, onDrop },
+          h('div', { className: 'dsw-plaza-empty' },
+            h('div', { className: 'dsw-plaza-empty-body' }, en.canvasEmpty)))
+      }
 
       return h('div', {
         className: 'dsw-plaza-board',
@@ -1197,6 +1297,8 @@ window.__ModuleLoader__.load({
         onPointerMove,
         onPointerUp: endDrag,
         onPointerLeave: endDrag,
+        onDragOver,
+        onDrop,
         style: {
           backgroundImage: 'radial-gradient(circle, var(--dsw-alias-border-l2) 1px, transparent 1px)',
           backgroundSize: grid + 'px ' + grid + 'px',
@@ -1204,38 +1306,18 @@ window.__ModuleLoader__.load({
         },
       },
         h('div', { className: 'dsw-plaza-board-world', style: { transform: 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')' } },
-          h('img', { ref: imageRef, className: 'dsw-plaza-board-img', src, alt, draggable: false, onLoad: fitToView, style: { transform: 'translate(' + view.ix + 'px,' + view.iy + 'px)' } })),
+          images.map((img) => h(BoardImage, {
+            key: img.id,
+            image: (drag != null && drag.imageId === img.id ? { ...img, x: drag.x, y: drag.y } : img),
+            sessionId,
+            selected: img.id === selectedId,
+          }))),
         h('div', { className: 'dsw-plaza-board-hint' }, en.canvasHint),
         h('div', { className: 'dsw-plaza-board-toolbar' },
           h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomOut, 'aria-label': en.zoomOut, onClick: () => zoomBy(1 / 1.25) }, '−'),
-          h('button', { type: 'button', className: 'dsw-plaza-board-pct', title: en.fitToView, 'aria-label': en.fitToView, onClick: fitToView }, Math.round(view.scale * 100) + '%'),
-          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomIn, 'aria-label': en.zoomIn, onClick: () => zoomBy(1.25) }, '+')))
-    }
-
-    // ---- Provider: infinite canvas (canvas) + file explorer (editor) ----
-    function CanvasFileExplorer({ record, onChange, sessionId }) {
-      return h('div', { className: 'dsw-plaza-fs' },
-        h(FileTree, {
-          sessionId,
-          selectedPath: typeof record?.selectedPath === 'string' ? record.selectedPath : null,
-          onSelect: (path) => onChange({ ...(record ?? {}), selectedPath: path }),
-        }))
-    }
-
-    function InfiniteCanvasView({ record, sessionId }) {
-      const selectedPath = typeof record?.selectedPath === 'string' && record.selectedPath !== '' ? record.selectedPath : null
-      const isImage = selectedPath !== null && IMAGE_EXT_RE.test(selectedPath)
-      const file = useFileText(sessionId, isImage ? selectedPath : null)
-      const url = useObjectUrl(file.data, isImage ? imageMimeFor(selectedPath) : null)
-
-      const empty = (text) => h('div', { className: 'dsw-plaza-empty' },
-        h('div', { className: 'dsw-plaza-empty-body' }, text))
-
-      if (selectedPath === null) return empty(en.canvasEmpty)
-      if (!isImage) return empty(en.canvasNotImage)
-      if (file.status === 'loading' || url === null) return empty(en.loading)
-      if (file.status === 'error') return empty(en.fileDirError)
-      return h(ImageCanvas, { src: url, alt: basename(selectedPath) })
+          h('button', { type: 'button', className: 'dsw-plaza-board-pct', title: en.fitToView, 'aria-label': en.fitToView, onClick: resetView }, Math.round(view.scale * 100) + '%'),
+          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomIn, 'aria-label': en.zoomIn, onClick: () => zoomBy(1.25) }, '+'),
+          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.deleteImage, 'aria-label': en.deleteImage, disabled: selectedId == null, onClick: removeSelected }, '🗑')))
     }
 
     function PlazaPage(props) {
