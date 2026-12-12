@@ -46,6 +46,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    - `saveSnapshot(dataUrl)` — decodes a base64 image data URL and writes a
      `plaza-<timestamp>.png` under the configured output path (Node
      `fs/promises`).
+   - `saveConfig(input)` — writes a tab's configuration as pretty-printed JSON
+     (to a directory or a `*.json` file path), records it as the tab's config
+     pointer under `state.configPaths`, and refreshes `tabs.json`.
+   - `writeTabsJson()` — writes `$DSH_HOME/plaza-tabs.json`, the shared mirror
+     of the Tab Manager state (active-tab pointer + one entry per open tab with
+     its last config pointer). Called after every state/config change.
    - `route()` — a `webServer` prefix route `/api/plaza` (auth `required`):
      - `GET /api/plaza` → `{ providers, state }`
      - `PUT /api/plaza/state` → persists the tab state
@@ -53,24 +59,31 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      - `POST /api/plaza/:providerId/transform` → `{ text }`
      - `GET|PUT /api/plaza/settings` → read/write settings
      - `POST /api/plaza/snapshot` → save a snapshot `{ dataUrl }` → `{ path }`
+     - `GET /api/plaza/config` → `{ defaultDir, tabsJsonPath }`
+     - `POST /api/plaza/config` → save a configuration `{ path, config }` → `{ path }`
 
 ### Browser half — `client.js`
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
    - `register({ id, label, canvas, editor })` — dependent Client plugins call
      this; `canvas`/`editor` are React components receiving
-     `{ record, status, onChange, plaza, providerId, registerCapture }`.
+     `{ record, status, onChange, plaza, providerId, registerCapture,
+     registerSerialize }`.
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
    - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
-     `getSettings`/`putSettings`, `saveSnapshot` — `fetch` wrappers over the
-     Host route. All mutating requests run through one promise chain so writes
-     cannot interleave in the storage backend.
+     `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
+     `fetch` wrappers over the Host route. All mutating requests run through one
+     promise chain so writes cannot interleave in the storage backend.
 3. **`PlazaView`** (registered into `main`, key `plaza`) — owns `providers`
    (subscribed to `plazaClient`), the tab list + active tab id, the loaded
    `record`, the editor open/width, the view mode (`plaza` | `settings`), the
    settings, and the snapshot toast. It renders the header (title, tab manager,
    snapshot/settings/editor icons) and the body (canvas + editor, or the
-   settings page).
+   settings page). The editor head carries the tab-name box and, on the row
+   below it, the **Save configuration** row (`Input Box | Browse Path | Save
+   Button`), which calls the provider's registered `serialize` (or falls back to
+   the record), merges common metadata (provider/tab ids, label, saved time, and
+   the editor `open`/`width` settings), and POSTs it to `/api/plaza/config`.
 4. **`Tab` / `EditorRename`** — the inline tab (double-click to rename) and the
    editor-head rename field; both persist the renamed label via `putState`.
 5. **`SettingsPage` / `SettingField`** — driven by the module-level
@@ -78,9 +91,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    data, not markup.
 6. **`PlazaErrorBoundary`** — wraps the view so a render error shows a message
    instead of a blank (abdicated) panel.
-7. **Icons** — `PlazaIcon`, `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`,
+7. **`PathBrowser`** — an in-panel directory picker behind the **Browse** button
+   that lists folders via the terminal-backed `ls` helper (reused from
+   `FileTree`) and fills the save-path input with the chosen folder.
+8. **Icons** — `PlazaIcon`, `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`,
    `SettingsIcon` (inline SVG, theme-token/currentColor).
-8. **Slots registered**:
+9. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
 
@@ -98,6 +114,7 @@ PlazaView
   ├─ canvas(record, onChange, registerCapture)
   ├─ editor(record, onChange)
   ├─ snapshot → capture() | canvas.toDataURL → saveSnapshot(dataUrl) ──▶ host writes PNG
+  ├─ save config → serialize() | record → saveConfig({ path, config }) ──▶ host writes JSON + tabs.json
   └─ settings → getSettings / putSettings
 ```
 
@@ -124,7 +141,10 @@ PlazaView
   `ctx.plaza.registerProvider({ id, label, description, transform })`.
 - **New dependent plugin (Client):** `inject: ['plazaClient']`, call
   `ctx.plazaClient.register({ id, label, canvas, editor })`; optionally register
-  a `capture` function via the `registerCapture` prop for snapshot support.
+  a `capture` function via the `registerCapture` prop for snapshot support, and
+  a `serialize` function via the `registerSerialize` prop so the "Save
+  configuration" button captures the plugin's full current state (not just the
+  persisted record).
 - **New settings:** add a section/field to `SETTINGS_SCHEMA` in `client.js` and
   read/write it in the Host `getSettings`/`putSettings`.
 - **New persistence shape:** add a table to the `UNIT` descriptor in `index.js`

@@ -44,6 +44,17 @@ window.__ModuleLoader__.load({
       fold: 'Hide panel',
       unfold: 'Show panel',
       editor: 'Editor',
+      saveConfig: 'Save',
+      saveConfigTitle: 'Save configuration',
+      saveConfigPathLabel: 'Save path',
+      saveConfigPathPlaceholder: '/absolute/path/to/directory',
+      browsePath: 'Browse',
+      configSaved: 'Configuration saved',
+      configSaveError: 'Could not save configuration',
+      browserUseFolder: 'Use this folder',
+      browserEmpty: 'No folders here.',
+      browserError: 'Could not list this folder.',
+      browserClose: 'Close',
     }
 
     // Module-level handle so the page never depends on slot-level inject.
@@ -236,6 +247,24 @@ window.__ModuleLoader__.load({
       .dsw-plaza-board-img-loading { min-width: 84px; min-height: 60px; background: var(--dsw-alias-bg-layer-2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dsw-alias-label-tertiary); padding: 6px 10px; box-sizing: border-box; }
       .dsw-plaza-board-btn-danger:hover { background: var(--dsw-alias-state-error-primary); color: #fff; }
       .dsw-plaza-editor-body-flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+      .dsw-plaza-editor-head-col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+      .dsw-plaza-savecfg { display: flex; align-items: center; gap: 6px; width: 100%; }
+      .dsw-plaza-savecfg-input { flex: 1; min-width: 0; box-sizing: border-box; background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
+        font-size: 12px; line-height: 20px; padding: 2px 6px; }
+      .dsw-plaza-savecfg-btn { appearance: none; border: 1px solid var(--dsw-alias-border-l1); background: transparent;
+        color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 20px; padding: 2px 10px;
+        border-radius: 6px; cursor: pointer; white-space: nowrap; }
+      .dsw-plaza-savecfg-btn:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-savecfg-save { appearance: none; border: 1px solid var(--dsw-alias-brand-primary);
+        background: var(--dsw-alias-brand-primary); color: #fff; font-size: 12px; line-height: 20px;
+        padding: 2px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+      .dsw-plaza-savecfg-save:hover { filter: brightness(1.06); }
+      .dsw-plaza-savecfg-save:disabled { opacity: 0.55; cursor: default; }
+      .dsw-plaza-picker { display: flex; flex-direction: column; gap: 4px; width: 100%; max-height: 220px;
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); overflow: hidden; }
+      .dsw-plaza-picker-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding: 4px 6px; border-top: 1px solid var(--dsw-alias-border-l1); }
       .dsw-plaza-fs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       .dsw-plaza-fs-toolbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
       .dsw-plaza-fs-btn { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 1; cursor: pointer; }
@@ -480,12 +509,16 @@ window.__ModuleLoader__.load({
       const [viewMode, setViewMode] = React.useState('plaza')
       const [settings, setSettings] = React.useState({ outputPath: '' })
       const [snapshotBusy, setSnapshotBusy] = React.useState(false)
-      const [snapshotNotice, setSnapshotNotice] = React.useState(null)
+      const [notice, setNotice] = React.useState(null)
+      const [configPath, setConfigPath] = React.useState('')
+      const [configBusy, setConfigBusy] = React.useState(false)
+      const [browserOpen, setBrowserOpen] = React.useState(false)
       const resizeRef = React.useRef(null)
       const menuRef = React.useRef(null)
       const addButtonRef = React.useRef(null)
       const canvasRef = React.useRef(null)
       const captureRef = React.useRef(null)
+      const serializeRef = React.useRef(null)
 
       React.useEffect(() => {
         if (api === null) return
@@ -520,12 +553,22 @@ window.__ModuleLoader__.load({
         return () => { cancelled = true }
       }, [api])
 
-      // Auto-dismiss the snapshot toast.
+      // Load the default configuration save path once on mount.
       React.useEffect(() => {
-        if (snapshotNotice === null) return
-        const timer = setTimeout(() => setSnapshotNotice(null), 5000)
+        if (api === null) return
+        let cancelled = false
+        api.getConfigInfo()
+          .then((result) => { if (!cancelled && typeof result.defaultDir === 'string') setConfigPath(result.defaultDir) })
+          .catch(() => undefined)
+        return () => { cancelled = true }
+      }, [api])
+
+      // Auto-dismiss the toast (snapshot + configuration notices).
+      React.useEffect(() => {
+        if (notice === null) return
+        const timer = setTimeout(() => setNotice(null), 5000)
         return () => clearTimeout(timer)
-      }, [snapshotNotice])
+      }, [notice])
 
       // Menu dismissal on outside pointerdown / Escape / scroll / resize.
       React.useEffect(() => {
@@ -635,6 +678,7 @@ window.__ModuleLoader__.load({
       }
 
       const registerCapture = React.useCallback((fn) => { captureRef.current = fn }, [])
+      const registerSerialize = React.useCallback((fn) => { serializeRef.current = fn }, [])
 
       const toggleSettings = () => setViewMode((mode) => (mode === 'settings' ? 'plaza' : 'settings'))
 
@@ -647,7 +691,7 @@ window.__ModuleLoader__.load({
       const takeSnapshot = () => {
         if (api === null || snapshotBusy || activeTab === null) return
         setSnapshotBusy(true)
-        setSnapshotNotice(null)
+        setNotice(null)
         const capture = typeof captureRef.current === 'function' ? captureRef.current : null
         const source = capture !== null
           ? Promise.resolve(capture())
@@ -664,12 +708,41 @@ window.__ModuleLoader__.load({
             return api.saveSnapshot(dataUrl)
           })
           .then((result) => {
-            setSnapshotNotice({ kind: 'ok', text: `Snapshot saved to ${result.path}` })
+            setNotice({ kind: 'ok', text: `Snapshot saved to ${result.path}` })
             setSnapshotBusy(false)
           })
           .catch((error) => {
-            setSnapshotNotice({ kind: 'error', text: error instanceof Error ? error.message : String(error) })
+            setNotice({ kind: 'error', text: error instanceof Error ? error.message : String(error) })
             setSnapshotBusy(false)
+          })
+      }
+
+      const saveConfig = () => {
+        if (api === null || configBusy || activeTab === null) return
+        setConfigBusy(true)
+        setNotice(null)
+        const serialize = typeof serializeRef.current === 'function' ? serializeRef.current : null
+        const source = serialize !== null ? Promise.resolve(serialize()) : Promise.resolve(record)
+        source
+          .then((providerData) => {
+            const config = {
+              schemaVersion: 1,
+              savedAt: new Date().toISOString(),
+              providerId: activeTab.providerId,
+              tabId: activeTab.id,
+              tabLabel: resolveTabLabel(activeTab, providers),
+              editor: { open: editorOpen, width: editorWidth },
+              data: providerData ?? record,
+            }
+            return api.saveConfig({ path: configPath, config })
+          })
+          .then((result) => {
+            setNotice({ kind: 'ok', text: `${en.configSaved} to ${result.path}` })
+            setConfigBusy(false)
+          })
+          .catch((error) => {
+            setNotice({ kind: 'error', text: `${en.configSaveError}: ${error instanceof Error ? error.message : String(error)}` })
+            setConfigBusy(false)
           })
       }
 
@@ -790,7 +863,7 @@ window.__ModuleLoader__.load({
                         : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
                       h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
                   : h('div', { className: 'dsw-plaza-canvas', ref: canvasRef },
-                      h(activeProvider.canvas, { record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture, sessionId }))),
+                      h(activeProvider.canvas, { key: activeTab.id, record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture, registerSerialize, sessionId }))),
           viewMode === 'plaza'
             ? h('div', {
                 className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
@@ -808,12 +881,47 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsw-plaza-editor-head' },
                   activeTab === null
                     ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
-                    : h('label', { className: 'dsw-plaza-editor-rename-wrap' },
-                        h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
-                        h(EditorRename, {
-                          value: resolveTabLabel(activeTab, providers),
-                          onRename: (next) => renameTab(activeTab.id, next),
-                        }),
+                    : h('div', { className: 'dsw-plaza-editor-head-col' },
+                        h('label', { className: 'dsw-plaza-editor-rename-wrap' },
+                          h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
+                          h(EditorRename, {
+                            value: resolveTabLabel(activeTab, providers),
+                            onRename: (next) => renameTab(activeTab.id, next),
+                          }),
+                        ),
+                        h('div', { className: 'dsw-plaza-savecfg' },
+                          h('input', {
+                            type: 'text',
+                            className: 'dsw-plaza-savecfg-input',
+                            value: configPath,
+                            placeholder: en.saveConfigPathPlaceholder,
+                            title: en.saveConfigPathLabel,
+                            'aria-label': en.saveConfigPathLabel,
+                            spellCheck: false,
+                            onChange: (event) => setConfigPath(event.target.value),
+                          }),
+                          h('button', {
+                            type: 'button',
+                            className: 'dsw-plaza-savecfg-btn',
+                            title: en.browsePath,
+                            onClick: () => setBrowserOpen((value) => !value),
+                          }, en.browsePath),
+                          h('button', {
+                            type: 'button',
+                            className: 'dsw-plaza-savecfg-save',
+                            title: en.saveConfigTitle,
+                            disabled: configBusy,
+                            onClick: saveConfig,
+                          }, en.saveConfig),
+                        ),
+                        browserOpen
+                          ? h(PathBrowser, {
+                              sessionId,
+                              initial: configPath,
+                              onSelect: (dir) => { setConfigPath(dir); setBrowserOpen(false) },
+                              onClose: () => setBrowserOpen(false),
+                            })
+                          : null,
                       ),
                 ),
                 h('div', { className: cx('dsw-plaza-editor-body', activeProvider?.id === CANVAS_PROVIDER_ID && 'dsw-plaza-editor-body-flush') },
@@ -822,8 +930,8 @@ window.__ModuleLoader__.load({
                     : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId, sessionId })),
               )
             : null,
-          snapshotNotice !== null
-            ? h('div', { className: cx('dsw-plaza-toast', snapshotNotice.kind === 'error' && 'dsw-plaza-toast-error') }, snapshotNotice.text)
+          notice !== null
+            ? h('div', { className: cx('dsw-plaza-toast', notice.kind === 'error' && 'dsw-plaza-toast-error') }, notice.text)
             : null,
         ),
       )
@@ -1124,6 +1232,76 @@ window.__ModuleLoader__.load({
                     : null)))
     }
 
+    // ---- Directory picker for the configuration save path ----
+    function PathBrowser({ sessionId, initial, onSelect, onClose }) {
+      const [cwd, setCwd] = React.useState(initial || '/')
+      const [homePath, setHomePath] = React.useState(null)
+      const [entries, setEntries] = React.useState({ status: 'loading', dirs: [] })
+      const mounted = React.useRef(true)
+
+      React.useEffect(() => {
+        mounted.current = true
+        if (sessionId == null || remote == null) return () => { mounted.current = false }
+        ;(async () => {
+          try {
+            const home = (await runShell(sessionId, 'echo "$HOME"')).trim()
+            if (!mounted.current) return
+            setHomePath(home || '/')
+            if (initial == null || initial === '') setCwd(home || '/')
+          } catch { /* keep the current cwd */ }
+        })()
+        return () => { mounted.current = false }
+      }, [sessionId])
+
+      React.useEffect(() => {
+        if (cwd == null || sessionId == null || remote == null) return
+        let cancelled = false
+        setEntries({ status: 'loading', dirs: [] })
+        runShell(sessionId, 'ls -1p --color=never -- ' + shellQuote(cwd))
+          .then((out) => {
+            if (cancelled) return
+            const dirs = []
+            for (const raw of out.split('\n')) {
+              const line = raw.trim()
+              if (line === '' || line === '.' || line === '..' || !line.endsWith('/')) continue
+              const name = line.slice(0, -1)
+              dirs.push({ name, path: joinAbs(cwd, name) })
+            }
+            dirs.sort((a, b) => a.name.localeCompare(b.name))
+            setEntries({ status: 'ready', dirs })
+          })
+          .catch(() => { if (!cancelled) setEntries({ status: 'error', dirs: [] }) })
+        return () => { cancelled = true }
+      }, [cwd, sessionId])
+
+      const goUp = () => { if (cwd != null) setCwd(parentDir(cwd)) }
+      const goHome = () => { if (homePath != null) setCwd(homePath) }
+
+      if (sessionId == null) {
+        return h('div', { className: 'dsw-plaza-picker' },
+          h('div', { className: 'dsw-plaza-tree-note' }, en.fileNoSession))
+      }
+
+      return h('div', { className: 'dsw-plaza-picker' },
+        h('div', { className: 'dsw-plaza-fs-toolbar' },
+          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goUp, title: en.fileUp, 'aria-label': en.fileUp }, '↑'),
+          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goHome, title: en.fileHome, 'aria-label': en.fileHome }, '⌂'),
+          h('span', { className: 'dsw-plaza-fs-path', title: cwd ?? '' }, cwd ?? '')),
+        h('div', { className: 'dsw-plaza-fs-list' },
+          entries.status === 'loading'
+            ? h('div', { className: 'dsw-plaza-tree-note' }, '…')
+            : entries.status === 'error'
+              ? h('div', { className: 'dsw-plaza-tree-note' }, en.browserError)
+              : entries.dirs.length === 0
+                ? h('div', { className: 'dsw-plaza-tree-note' }, en.browserEmpty)
+                : entries.dirs.map((d) => h('button', { type: 'button', key: d.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(d.path) },
+                    h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
+                    h('span', null, d.name)))),
+        h('div', { className: 'dsw-plaza-picker-foot' },
+          h('button', { type: 'button', className: 'dsw-plaza-savecfg-save', onClick: () => onSelect(cwd ?? '/') }, en.browserUseFolder),
+          h('button', { type: 'button', className: 'dsw-plaza-savecfg-btn', title: en.browserClose, onClick: onClose }, '×')))
+    }
+
     // ---- PureRef-style infinite pan/zoom board (multiple images) ----
     function makeImage(path, index) {
       const col = index % 6
@@ -1155,13 +1333,15 @@ window.__ModuleLoader__.load({
         }))
     }
 
-    function InfiniteCanvasView({ record, sessionId, onChange }) {
+    function InfiniteCanvasView({ record, status, sessionId, onChange, registerSerialize }) {
       const viewportRef = React.useRef(null)
       const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0 })
       const viewRef = React.useRef(view)
       const [selectedId, setSelectedId] = React.useState(null)
       const [drag, setDrag] = React.useState(null)
       const dragRef = React.useRef(null)
+      const recordRef = React.useRef(record)
+      recordRef.current = record
 
       const rawImages = record?.images
       const images = Array.isArray(rawImages)
@@ -1171,7 +1351,40 @@ window.__ModuleLoader__.load({
             : [])
 
       const commit = (next) => { viewRef.current = next; setView(next) }
-      const patchImages = (next) => onChange({ ...(record ?? {}), images: next })
+      const patchImages = (next) => onChange({ ...(recordRef.current ?? {}), images: next })
+
+      // Restore the persisted viewport (zoom/pan) once the tab's record is ready.
+      const restoredRef = React.useRef(false)
+      React.useEffect(() => {
+        if (status !== 'ready' || restoredRef.current) return
+        restoredRef.current = true
+        const saved = record?.view
+        if (saved !== null && typeof saved === 'object'
+          && Number.isFinite(saved.scale) && Number.isFinite(saved.ox) && Number.isFinite(saved.oy)) {
+          const next = { scale: clampScale(saved.scale), ox: saved.ox, oy: saved.oy }
+          viewRef.current = next
+          setView(next)
+        }
+      }, [status, record])
+
+      // Persist the viewport (debounced) so it survives a page reload.
+      React.useEffect(() => {
+        if (status !== 'ready') return
+        const timer = setTimeout(() => {
+          if (typeof onChange === 'function') onChange({ ...(recordRef.current ?? {}), view: viewRef.current })
+        }, 400)
+        return () => clearTimeout(timer)
+      }, [view, status])
+
+      // Expose the current configuration (image paths + positions + viewport
+      // zoom/pan) to Plaza's "Save configuration" button.
+      const serializeRef = React.useRef(null)
+      serializeRef.current = () => ({ images, view: viewRef.current })
+      React.useEffect(() => {
+        if (typeof registerSerialize !== 'function') return
+        registerSerialize(() => serializeRef.current())
+        return () => registerSerialize(null)
+      }, [registerSerialize])
 
       const removeSelected = () => {
         if (selectedId == null) return
@@ -1390,6 +1603,10 @@ window.__ModuleLoader__.load({
           },
           saveSnapshot(dataUrl) {
             return enqueue(() => fetchJson('/api/plaza/snapshot', { method: 'POST', body: { dataUrl } }))
+          },
+          getConfigInfo() { return fetchJson('/api/plaza/config') },
+          saveConfig(config) {
+            return enqueue(() => fetchJson('/api/plaza/config', { method: 'POST', body: config }))
           },
         }
 

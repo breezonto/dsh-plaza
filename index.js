@@ -14,7 +14,7 @@
  */
 import { Service } from '@deepseek-ai/cordis'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 
 /**
@@ -33,6 +33,18 @@ const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value
 function defaultOutputPath() {
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
   return join(home, 'plaza-snapshots')
+}
+
+/** Where saved tab configurations land unless the user specifies a path. */
+function defaultConfigPath() {
+  const home = process.env.DSH_HOME || join(homedir(), '.dsh')
+  return join(home, 'plaza-configs')
+}
+
+/** The shared `tabs.json` mirroring the Tab Manager state. */
+function tabsJsonPath() {
+  const home = process.env.DSH_HOME || join(homedir(), '.dsh')
+  return join(home, 'plaza-tabs.json')
 }
 
 function json(res, status, body) {
@@ -191,6 +203,7 @@ export default class Plaza extends Service {
     if (savedKey === null || savedKey !== JSON.stringify(state)) {
       await unit.putRecord('state', 'tabs', state)
     }
+    await this.writeTabsJson().catch((error) => this.ctx.logger.warn(`plaza: could not write tabs.json: ${String(error)}`))
     return state
   }
 
@@ -216,6 +229,7 @@ export default class Plaza extends Service {
     }
     const state = { tabs, activeTabId }
     await unit.putRecord('state', 'tabs', state)
+    await this.writeTabsJson().catch((error) => this.ctx.logger.warn(`plaza: could not write tabs.json: ${String(error)}`))
     return state
   }
 
@@ -269,6 +283,67 @@ export default class Plaza extends Service {
     return filePath
   }
 
+  /**
+   * Write the shared `tabs.json` mirroring the current Tab Manager state. It
+   * records the active-tab pointer and one entry per open tab, each carrying a
+   * pointer to the tab's last saved configuration (when one was saved), so the
+   * open-tabs state stays observable and stable across service re-launch and
+   * page reload. Plaza owns this file; dependent plugins never write it.
+   */
+  async writeTabsJson() {
+    const unit = await this.open()
+    const snapshot = await unit.loadAll()
+    const state = snapshot.tables.state?.tabs ?? null
+    const configPaths = snapshot.tables.state?.configPaths ?? null
+    const tabs = []
+    if (state !== null && typeof state === 'object' && Array.isArray(state.tabs)) {
+      for (const tab of state.tabs) {
+        if (tab === null || typeof tab !== 'object' || typeof tab.id !== 'string') continue
+        const pointer = configPaths !== null && typeof configPaths === 'object' && typeof configPaths[tab.id] === 'string'
+          ? configPaths[tab.id]
+          : null
+        tabs.push({ id: tab.id, providerId: tab.providerId, label: tab.label, config: pointer })
+      }
+    }
+    const doc = {
+      activeTabId: state !== null && typeof state === 'object' && typeof state.activeTabId === 'string' ? state.activeTabId : null,
+      tabs,
+      updatedAt: new Date().toISOString(),
+    }
+    await writeFile(tabsJsonPath(), `${JSON.stringify(doc, null, 2)}\n`)
+    return tabsJsonPath()
+  }
+
+  /**
+   * Save a tab's configuration as a JSON file. `input.config` is the (already
+   * merged by the client) configuration object; `input.path` is a directory or
+   * a `*.json` file path. Writes the file, records it as the tab's config
+   * pointer (so `tabs.json` keeps pointing at it), and refreshes `tabs.json`.
+   * Returns the written file path.
+   */
+  async saveConfig(input) {
+    const config = input !== null && typeof input === 'object' ? input.config : null
+    if (config === null || typeof config !== 'object') throw new Error('plaza: a configuration object is required')
+    const requested = input !== null && typeof input === 'object' && typeof input.path === 'string' ? input.path.trim() : ''
+    const target = requested === '' ? defaultConfigPath() : requested
+    const tabId = typeof config.tabId === 'string' && isSafeKey(config.tabId) ? config.tabId : null
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-')
+    const base = tabId !== null ? `plaza-config-${tabId}` : 'plaza-config'
+    const filePath = target.endsWith('.json') ? resolve(target) : join(resolve(target), `${base}-${stamp}.json`)
+    await mkdir(dirname(filePath), { recursive: true })
+    await writeFile(filePath, `${JSON.stringify(config, null, 2)}\n`)
+    if (tabId !== null) {
+      const unit = await this.open()
+      const snapshot = await unit.loadAll()
+      const current = snapshot.tables.state?.configPaths ?? null
+      const next = current !== null && typeof current === 'object' ? { ...current } : {}
+      next[tabId] = filePath
+      await unit.putRecord('state', 'configPaths', next)
+    }
+    await this.writeTabsJson().catch((error) => this.ctx.logger.warn(`plaza: could not write tabs.json: ${String(error)}`))
+    return filePath
+  }
+
   route() {
     return {
       kind: 'prefix',
@@ -308,6 +383,18 @@ export default class Plaza extends Service {
           if (method === 'POST' && segments.length === 1 && segments[0] === 'snapshot') {
             const body = JSON.parse((await readBody(req)) || '{}')
             const savedPath = await this.saveSnapshot(body?.dataUrl)
+            json(res, 200, { ok: true, path: savedPath })
+            return
+          }
+
+          if (method === 'GET' && segments.length === 1 && segments[0] === 'config') {
+            json(res, 200, { defaultDir: defaultConfigPath(), tabsJsonPath: tabsJsonPath() })
+            return
+          }
+
+          if (method === 'POST' && segments.length === 1 && segments[0] === 'config') {
+            const body = JSON.parse((await readBody(req)) || '{}')
+            const savedPath = await this.saveConfig(body)
             json(res, 200, { ok: true, path: savedPath })
             return
           }

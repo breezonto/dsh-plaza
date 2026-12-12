@@ -1,39 +1,60 @@
-# REQ-1 — Resizable right-side editor
+# REQ-1 — Save the active tab's configuration (Plaza)
 
 ## Summary
 
-Make the Plaza right-side editor width adjustable: it must fit its widgets
-without horizontal overflow, and the user can drag its left edge to resize it.
+Add a "Save configuration" action to Plaza that writes the current configuration
+of the active tab to a JSON file, and maintain a shared `tabs.json` that records
+the open tabs and the active-tab pointer across service re-launch and page reload.
 
 ## Motivation
 
-The editor was a fixed `320px` overlay. The position/rotation/scale vector
-inputs (three number fields side by side) overflowed that fixed width, forcing a
-horizontal scroll. A fixed width also did not adapt to wider panels or narrower
-windows.
+A tab's data view holds more than its persisted record — e.g. the PureRef board
+remembers image file paths, their positions, and the pan/zoom viewport, and the
+Knowledge Graph remembers its last navigation. Users want to capture that state
+to a durable JSON file (and later restore it), and external tools want a single
+source of truth for "which tabs are open and which is active".
 
 ## Acceptance criteria
 
-- The editor's controls never overflow horizontally: the three-across vector
-  grids shrink to fit the sidebar.
-- Dragging the editor's left edge resizes it (clamped between 240 px and
-  720 px, capped at 92% of the panel width).
-- The drag handle shows a hover accent and uses `col-resize`/`touch-action: none`.
-- The fold (toggle) behavior is unchanged.
+1. Plaza provides a unified interface for dependent plugins to contribute their
+   current configuration: a `registerSerialize` prop is passed to the canvas
+   component (mirroring `registerCapture`), and Plaza falls back to the tab's
+   persisted `record` when a plugin does not register one.
+2. The saved JSON includes common metadata Plaza owns — the tab's provider id,
+   tab id, label, the saved timestamp, and the right-side editor panel settings
+   (`open`/`width`) — alongside the plugin's `data`.
+3. The save UI sits in the right-side editor head, on the row below the tab-name
+   box, laid out horizontally as **Input Box | Browse Path | Save Button**.
+4. The path input accepts a directory or a `*.json` file path; empty falls back
+   to `$DSH_HOME/plaza-configs`. "Browse" opens an in-panel directory picker that
+   fills the input with the chosen folder.
+5. A saved configuration is written as pretty-printed JSON; the written path is
+   recorded as the tab's config pointer.
+6. Plaza maintains `$DSH_HOME/plaza-tabs.json`, a common JSON file with the
+   active-tab pointer and one entry per open tab (each with its last config
+   pointer). It is rewritten whenever the tab state changes or a config is saved,
+   so it stays correct across re-launch and reload.
+7. Transient view state is also auto-persisted into the tab record and restored
+   on reload: the PureRef board stores `{ scale, ox, oy }` (zoom/pan) in
+   `record.view`, and dsh-kgv stores its navigation in `record.viewState` (tagged
+   with `viewStateSource` so a source change does not restore stale navigation).
+   The canvas is keyed by tab id so each tab restores its own view.
 
 ## Design notes / constraints
 
-- **Grid overflow fix:** the vector grids use
-  `grid-template-columns: repeat(3, minmax(0, 1fr))` and the inputs use
-  `width: 100%; min-width: 0`, so `1fr` columns can shrink below their
-  min-content (the `auto` minimum of a plain `1fr` was the overflow cause).
-- **Width is React state** (`editorWidth`), defaulting to 340 px; the editor div
-  uses `style={{ width }}` and CSS `max-width: 92%` as a guard.
-- **Drag is pointer-based:** `pointerdown` on a `.dsw-plaza-resizer` handle
-  records the start X/width, `pointermove` updates `editorWidth` by `startWidth - dx`,
-  and `pointerup` removes the listeners.
-- **Not persisted:** the width resets on view re-entry (component state only).
+- Host side (`index.js`): new `saveConfig(input)` and `writeTabsJson()` methods,
+  plus `GET /api/plaza/config` (defaults) and `POST /api/plaza/config` routes.
+  Config pointers are persisted under `state.configPaths` in the storage unit.
+- Client side (`client.js`): new `api.getConfigInfo` / `api.saveConfig` methods,
+  the save-config row, and a `PathBrowser` directory picker reusing the existing
+  terminal-backed `ls` helper (so it needs a mounted chat session).
+- The built-in `canvas` (PureRef) provider registers a serialize returning
+  `{ images, view }` so image paths, positions, and the zoom/pan viewport are
+  all captured; `dsh-kgv` registers one returning the record plus its live
+  `viewState` (last graph navigation).
+- No Typert Remote; data crosses the Host↔Client boundary over `/api/plaza`,
+  as with snapshots.
 
 ## Status
 
-done
+- done

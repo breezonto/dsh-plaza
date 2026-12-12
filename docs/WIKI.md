@@ -35,6 +35,22 @@ function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to
 `POST /api/plaza/snapshot`, and the Host writes a PNG under the configured
 output path (default `$DSH_HOME/plaza-snapshots`).
 
+**How do I save a tab's configuration?**
+In the right-side editor head, the row below the **Tab Name** box is the save
+row: an input for the save path, a **Browse** button (an in-panel folder
+picker), and a **Save** button. The active tab's provider supplies its current
+state via `registerSerialize` (falling back to the persisted record); Plaza
+merges common metadata (provider/tab ids, label, saved time, and the editor
+panel `open`/`width`) and POSTs it to `POST /api/plaza/config`, which writes
+pretty-printed JSON. An empty path falls back to `$DSH_HOME/plaza-configs`.
+
+**What is `tabs.json`?**
+`$DSH_HOME/plaza-tabs.json` is a common JSON file Plaza maintains itself. It
+mirrors the Tab Manager state: the `activeTabId` pointer and one entry per open
+tab, each with its last saved `config` pointer. It is rewritten whenever tabs
+change or a configuration is saved, so it stays correct across service re-launch
+and page reload.
+
 **Where are settings stored?**
 Settings (`{ outputPath }`) are stored in the storage unit (`state.settings`),
 not in Config, so they can be changed from the in-viewport settings page and
@@ -81,6 +97,11 @@ it only answers the authenticated page; unauthenticated requests get 401.
 - **`transform`** — the abstract data→corpora contract implemented by providers.
 - **`capture`** — an optional provider-registered function that returns a PNG
   data URL, used by the snapshot button for reliable WebGL screenshots.
+- **`serialize`** — an optional provider-registered function (via the
+  `registerSerialize` prop) that returns the tab's full current configuration,
+  used by the "Save configuration" button.
+- **`tabs.json`** — `$DSH_HOME/plaza-tabs.json`, the common JSON mirror of the
+  Tab Manager state (open tabs + active-tab pointer) that Plaza maintains.
 - **Storage unit** — the `plaza` KV unit (`records`, `meta`, `state` tables)
   under the JSON backend (`$DSH_HOME/storages/plaza.json`).
 - **`sidebar.panellist`** — the left-sidebar panel list (icon + label); each id

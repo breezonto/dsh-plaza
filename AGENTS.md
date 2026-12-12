@@ -84,7 +84,12 @@ sessions, and starts with no tab auto-opened.
   provider reuses the provider id, so legacy records keep binding).
 - `meta` — provider metadata, keyed by provider id.
 - `state` — the tab-manager state (`tabs`, `activeTabId` under key `tabs`) and
-  the settings (`{ outputPath }` under key `settings`).
+  the settings (`{ outputPath }` under key `settings`), and per-tab config
+  pointers (`{ [tabId]: filePath }` under key `configPaths`).
+
+Plaza also maintains `$DSH_HOME/plaza-tabs.json`, a common JSON mirror of the
+tab state (active-tab pointer + one entry per open tab with its last config
+pointer), rewritten on every state/config change.
 
 ## Extension cheatsheet
 
@@ -98,14 +103,19 @@ sessions, and starts with no tab auto-opened.
 - **Register a data view (Client side):** `inject: ['plazaClient']`, then
   `ctx.plazaClient.register({ id, label, canvas, editor })`. `canvas`/`editor`
   are React components receiving `{ record, status, onChange, plaza,
-  providerId, registerCapture }`.
+  providerId, registerCapture, registerSerialize }`.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can
   capture a reliable image (WebGL layers, render targets, etc.).
+- **Optional serialize:** in the canvas component, call
+  `registerSerialize(() => configObjectOrPromise)` in an effect and
+  `registerSerialize(null)` in its cleanup, so Plaza's "Save configuration"
+  button captures the tab's full current state (not just the persisted record).
 - **Read / write / extract (client api):** `getState`/`putState`,
   `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
-  `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`.
+  `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`,
+  `getConfigInfo`/`saveConfig({ path, config })`.
 - **After any `client.js`/`package.json`/`index.js` change:** `plugin_manager`
   `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
   verify with `cordis_inspect` `Slots.listSubTree` `{ root: 'main' }` (expect an

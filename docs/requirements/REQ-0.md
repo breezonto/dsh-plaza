@@ -16,6 +16,8 @@
 | 5 | Persist each provider's data and metadata, accessible across multiple chat sessions (DSH storage backend). | ✅ |
 | 6 | Docs in `docs/` plus this `requirements/` folder. | ✅ |
 | 7 | Resizable editor: the right sidebar resizes to fit its widgets (no horizontal overflow) and can be dragged by its left edge. | ✅ |
+| 8 | Save the active tab's configuration to a JSON file (Input Box | Browse Path | Save Button below the tab-name box), with a unified `registerSerialize` interface for dependent plugins. | ✅ |
+| 9 | Maintain a shared `tabs.json` recording the open tabs and the active-tab pointer across re-launch and reload. | ✅ |
 
 ## Non-functional requirements
 

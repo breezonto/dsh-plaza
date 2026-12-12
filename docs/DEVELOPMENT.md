@@ -48,6 +48,14 @@ only rebuilds while the dev watcher runs).
    it persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
+9. Open a **PureRef** tab, add/move/zoom images, then in the editor head use the
+   **Save configuration** row (Input Box | Browse | Save) to write a JSON file;
+   confirm the toast reports the path and the file contains `images`, `view`,
+   and the `editor` `{ open, width }` metadata. The **Browse** button lists
+   folders and fills the input.
+10. After saving (and after adding/closing tabs), inspect
+    `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
+    pointer, and each tab's last `config` pointer.
 
 ## Making a plugin depend on Plaza
 
@@ -78,13 +86,20 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const h = React.createElement
 
-    function MyCanvas({ record, status, onChange, plaza, providerId, registerCapture }) {
+    function MyCanvas({ record, status, onChange, plaza, providerId, registerCapture, registerSerialize }) {
       // Optional: register a reliable capture for Plaza's snapshot button.
       React.useEffect(() => {
         if (typeof registerCapture !== 'function') return
         registerCapture(() => Promise.resolve('data:image/png;base64,...'))
         return () => registerCapture(null)
       }, [registerCapture])
+      // Optional: register a serializer so Plaza's "Save configuration" button
+      // captures the full current state (not just the persisted record).
+      React.useEffect(() => {
+        if (typeof registerSerialize !== 'function') return
+        registerSerialize(() => ({ ...record, liveView: '...' }))
+        return () => registerSerialize(null)
+      }, [registerSerialize, record])
       return h('div', null, 'canvas preview of', record)
     }
     function MyEditor({ record, status, onChange, plaza, providerId }) {
@@ -130,3 +145,5 @@ And in `package.json`, add `"@local/dsh-plaza"` to `dsh.client.inject`.
 - `cordis_inspect` (Client) `Theme.listTokens` → theme token names.
 - Storage unit on disk: `$DSH_HOME/storages/plaza.json`.
 - Default snapshot output: `$DSH_HOME/plaza-snapshots`.
+- Default configuration output: `$DSH_HOME/plaza-configs`.
+- Shared tab-state mirror: `$DSH_HOME/plaza-tabs.json`.
