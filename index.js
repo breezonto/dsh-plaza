@@ -29,6 +29,27 @@ const UNIT = { name: 'plaza', version: 1, tables: ['records', 'meta', 'state'], 
 const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/
 const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value)
 
+/**
+ * The built-in "PureRef" data view. Its tab carries `providerId: 'canvas'`, so
+ * the Host must also know this provider id — otherwise `sanitizeTab` (which
+ * validates tab `providerId`s against the Host provider registry) drops every
+ * PureRef tab and `getState` re-persists the loss across sessions.
+ */
+const CANVAS_PROVIDER_ID = 'canvas'
+
+/** The PureRef board's `transform(data) -> corpora` summary (images on the board). */
+function canvasTransform(record) {
+  const data = record ?? {}
+  const images = Array.isArray(data.images) ? data.images : []
+  const names = images
+    .map((img) => (img !== null && typeof img === 'object' && typeof img.name === 'string' && img.name !== ''
+      ? img.name
+      : (img !== null && typeof img === 'object' && typeof img.path === 'string' ? img.path : '')))
+    .filter((name) => name !== '')
+  if (names.length === 0) return 'PureRef board (no images)'
+  return `PureRef board with ${names.length} image(s):\n${names.join('\n')}`
+}
+
 /** Where snapshots land unless the user configures another directory. */
 function defaultOutputPath() {
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
@@ -86,6 +107,16 @@ export default class Plaza extends Service {
     super(ctx, 'plaza')
     this.providers = new Map()
     this.unit = null
+    // The built-in PureRef view must exist on the Host side too (see
+    // `CANVAS_PROVIDER_ID`): `sanitizeTab` validates tab `providerId`s against
+    // this registry, so without this the PureRef tab is dropped on every
+    // getState/putState round-trip and the loss is then persisted.
+    this.registerProvider({
+      id: CANVAS_PROVIDER_ID,
+      label: 'PureRef',
+      description: 'A PureRef-style infinite pan/zoom board for reviewing images.',
+      transform: canvasTransform,
+    })
     ctx.effect(() => ctx.webServer.register(this.route()), 'plaza: http route')
     ctx.effect(() => () => {
       if (this.unit !== null) void this.unit.then((unit) => unit.close())
