@@ -233,7 +233,7 @@ window.__ModuleLoader__.load({
       .dsw-plaza-settings-back:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-toast { position: absolute; top: 12px; right: 12px; max-width: 440px; z-index: 20; font-size: 12px; line-height: 18px; padding: 8px 12px; border-radius: 8px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.18); word-break: break-word; }
       .dsw-plaza-toast-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
-      .dsw-plaza-board { position: absolute; inset: 0; overflow: hidden; background: var(--dsw-alias-bg-layer-1); touch-action: none; cursor: grab; user-select: none; }
+      .dsw-plaza-board { position: absolute; inset: 0; overflow: hidden; background-color: var(--dsw-alias-bg-base); touch-action: none; cursor: grab; user-select: none; }
       .dsw-plaza-board:active { cursor: grabbing; }
       .dsw-plaza-board-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
       .dsw-plaza-board-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none; cursor: move; box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 6px 20px rgba(0,0,0,0.25); user-select: none; -webkit-user-drag: none; }
@@ -500,8 +500,11 @@ window.__ModuleLoader__.load({
       const [tabs, setTabs] = React.useState([])
       const [activeTabId, setActiveTabId] = React.useState(null)
       const [booted, setBooted] = React.useState(false)
-      const [record, setRecord] = React.useState(null)
-      const [status, setStatus] = React.useState('idle')
+      // The tab record/status are tagged with the tab id they were loaded for.
+      // This lets us derive a *per-active-tab* view below so provider views never
+      // observe a stale record (from the previously active tab) during the one
+      // render before the new tab's record has finished loading.
+      const [tabRecord, setTabRecord] = React.useState({ tabId: null, status: 'idle', record: null })
       const [editorOpen, setEditorOpen] = React.useState(true)
       const [editorWidth, setEditorWidth] = React.useState(340)
       const [menuOpen, setMenuOpen] = React.useState(false)
@@ -604,18 +607,25 @@ window.__ModuleLoader__.load({
         : undefined
       const sessionId = mountedSession ?? fallbackSession
 
+      // The record/status the active tab actually sees. When the loaded record
+      // belongs to a different tab (e.g. right after switching tabs, before the
+      // new tab's record arrives), present a null record and a 'loading' status
+      // so dependent views don't fall back to a default/demo source.
+      const record = tabRecord.tabId === displayActiveId ? tabRecord.record : null
+      const status = tabRecord.tabId === displayActiveId ? tabRecord.status : 'loading'
+
       React.useEffect(() => {
         if (api === null || displayActiveId === null) {
-          setRecord(null)
+          setTabRecord({ tabId: null, status: 'idle', record: null })
           return
         }
         let cancelled = false
-        setStatus('loading')
+        setTabRecord({ tabId: displayActiveId, status: 'loading', record: null })
         api.getTab(displayActiveId)
           .then((result) => {
-            if (!cancelled) { setRecord(result.record ?? null); setStatus('ready') }
+            if (!cancelled) { setTabRecord({ tabId: displayActiveId, status: 'ready', record: result.record ?? null }) }
           })
-          .catch(() => { if (!cancelled) { setRecord(null); setStatus('error') } })
+          .catch(() => { if (!cancelled) { setTabRecord({ tabId: displayActiveId, status: 'error', record: null }) } })
         return () => { cancelled = true }
       }, [api, displayActiveId])
 
@@ -747,7 +757,7 @@ window.__ModuleLoader__.load({
       }
 
       const onChange = (next) => {
-        setRecord(next)
+        setTabRecord((prev) => ({ ...prev, record: next }))
         if (api !== null && displayActiveId !== null) void api.putTab(displayActiveId, next).catch(() => undefined)
       }
 
@@ -944,7 +954,6 @@ window.__ModuleLoader__.load({
     const CANVAS_PROVIDER_ID = 'canvas'
     const CANVAS_MIN_SCALE = 0.05
     const CANVAS_MAX_SCALE = 32
-    const CANVAS_GRID = 24
     const IMAGE_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|ico|avif)$/i
     const IMAGE_MIMES = {
       png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
@@ -1495,8 +1504,6 @@ window.__ModuleLoader__.load({
         patchImages([...images, { id: genId(), path, name: basename(path), x: wx, y: wy, scale: 1 }])
       }
 
-      const grid = CANVAS_GRID * view.scale
-
       if (images.length === 0) {
         return h('div', { className: 'dsw-plaza-board', ref: viewportRef, onDragOver, onDrop },
           h('div', { className: 'dsw-plaza-empty' },
@@ -1512,11 +1519,6 @@ window.__ModuleLoader__.load({
         onPointerLeave: endDrag,
         onDragOver,
         onDrop,
-        style: {
-          backgroundImage: 'radial-gradient(circle, var(--dsw-alias-border-l2) 1px, transparent 1px)',
-          backgroundSize: grid + 'px ' + grid + 'px',
-          backgroundPosition: view.ox + 'px ' + view.oy + 'px',
-        },
       },
         h('div', { className: 'dsw-plaza-board-world', style: { transform: 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')' } },
           images.map((img) => h(BoardImage, {
