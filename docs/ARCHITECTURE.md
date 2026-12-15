@@ -104,8 +104,8 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     dropping a `cards.json` in the `CanvasFileExplorer` reads the album through
     `workspaceFiles.readBytes` (module cache `albumCache`), adds one `CardBox`
     per card at grid positions, and persists only
-    `{ id, albumPath, cardId, page, classification, imageWidth, imageHeight,
-    x, y, scale }`. `CardBox` draws the page image plus overlay rectangles
+    `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
+    imageHeight, x, y, scale }`. `CardBox` draws the page image plus overlay rectangles
     derived from `text_blocks[].bbox_px` / `pictures[].bbox_px`; the `T` board
     toggle hides/shows them. Picture-card albums (`classification: "picture"`)
     render the crop as the card image and typically have no overlays; the

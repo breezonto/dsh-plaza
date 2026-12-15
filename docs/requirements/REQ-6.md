@@ -33,7 +33,9 @@ apply to those cards, and the fixed one-line caption clipped longer captions.
   regenerated as picture cards) replaces the old boxes for that album instead
   of leaving stale ids on the board. The replacement grid reuses the album's
   previous origin, and an explicit import bypasses the module album cache so a
-  freshly regenerated `cards.json` is read.
+  freshly regenerated `cards.json` is read. Re-importing also reloads when a
+  card's image path/size or classification changed, so a revised crop format
+  (for example PNG alpha cutouts replaced by JPEG mask-bbox crops) is picked up.
 
 ## Design notes / constraints
 

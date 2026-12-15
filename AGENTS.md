@@ -102,8 +102,8 @@ pointer), rewritten on every state/config change.
 - **Card-model albums:** clicking or dropping a card-model JSON (`kind:
   "artbook-cards"`, see `/home/breezonto/workspace/ocr/docs/CARD_MODEL.md`)
   adds one isolated `CardBox` per card. The record stores only
-  `{ id, albumPath, cardId, page, classification, imageWidth, imageHeight, x,
-  y, scale }` per card; the album JSON and image bytes are read on demand
+  `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
+  imageHeight, x, y, scale }` per card; the album JSON and image bytes are read on demand
   through `workspaceFiles.readBytes` (module cache `albumCache`). OCR/picture
   overlays are aligned from `bbox_px` percentages and toggled by the board's
   `T` toolbar button. Picture-card albums (`pocr album --cards picture`,

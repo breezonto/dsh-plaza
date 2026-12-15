@@ -54,8 +54,8 @@ the file explorer tried to display it as an image.
   `page`, `classification`, and `text`. Image paths are resolved relative to
   the directory containing `cards.json` (per §4.2 of the card model).
 - **No card data duplication:** `record.cards[]` holds
-  `{ id, albumPath, cardId, page, classification, imageWidth, imageHeight,
-  x, y, scale }`. The image bytes and album JSON are read on demand through the
+  `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
+  imageHeight, x, y, scale }`. The image bytes and album JSON are read on demand through the
   existing `workspaceFiles.readBytes` Remote, with a module-level album cache.
 - **Rendering:** `CardBox` uses CSS aspect ratio derived from
   `image.width/height`, so overlay percentages from `bbox_px` stay aligned

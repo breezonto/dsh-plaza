@@ -1105,6 +1105,7 @@ window.__ModuleLoader__.load({
           cardId: card.id,
           page: Number.isFinite(card.page) ? card.page : null,
           classification: typeof card.classification === 'string' ? card.classification : null,
+          imagePath: typeof image.path === 'string' ? image.path : null,
           imageWidth: Number.isFinite(image.width) && image.width > 0 ? image.width : null,
           imageHeight: Number.isFinite(image.height) && image.height > 0 ? image.height : null,
           x: startX + col * (CARD_BOX_WIDTH + CARD_BOX_GAP),
@@ -1153,7 +1154,24 @@ window.__ModuleLoader__.load({
           .map((card) => card?.id)
           .filter((id) => typeof id === 'string' && id !== ''),
       )
-      const same = existing.length === nextIds.size && existing.every((box) => nextIds.has(box.cardId))
+      const byId = new Map(
+        (Array.isArray(doc?.cards) ? doc.cards : [])
+          .filter((card) => card !== null && typeof card === 'object' && typeof card.id === 'string')
+          .map((card) => [card.id, card]),
+      )
+      const same = existing.length === nextIds.size && existing.every((box) => {
+        const card = byId.get(box.cardId)
+        if (card === undefined) return false
+        const image = card.image !== null && typeof card.image === 'object' ? card.image : {}
+        const imagePath = typeof image.path === 'string' ? image.path : null
+        const imageWidth = Number.isFinite(image.width) && image.width > 0 ? image.width : null
+        const imageHeight = Number.isFinite(image.height) && image.height > 0 ? image.height : null
+        const classification = typeof card.classification === 'string' ? card.classification : null
+        return box.imagePath === imagePath
+          && box.imageWidth === imageWidth
+          && box.imageHeight === imageHeight
+          && box.classification === classification
+      })
       if (same) return { cards, replaced: false }
       const positioned = existing.filter((box) => Number.isFinite(box?.x) && Number.isFinite(box?.y))
       const origin = positioned.length > 0
