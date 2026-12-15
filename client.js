@@ -1623,7 +1623,7 @@ window.__ModuleLoader__.load({
       const [textOpen, setTextOpen] = React.useState(false)
       const album = useCardAlbum(sessionId, cardBox.albumPath)
       const card = album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
-        ? album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId)
+        ? (album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId) ?? null)
         : null
       const relativeImage = card !== null && card.image !== null && typeof card.image === 'object'
         && typeof card.image.path === 'string' && card.image.path !== ''
