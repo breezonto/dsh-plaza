@@ -38,8 +38,18 @@ toggle the overlays; drag a box to move it and Delete/Backspace to remove it.
 Albums generated with `pocr album --cards picture` have one card per cropped
 illustration: the crop is the box image and the footer caret expands/collapses
 its text. Selecting a node shows its metadata, preview, and full text in the
-right-side panel; the file tree is no longer in that panel—it lives in the
+right-side panel; the metadata fields live in a foldable **Metadata** section;
+the file tree is no longer in that panel—it lives in the
 top-bar **Open** dialog.
+
+**How do I change the language of the card text?**
+In the Workbench detail panel's **Text** section, use the language selector.
+It offers exactly English (US), Simplified Chinese, Japanese, and Spanish
+(Spain), and the choice is global across cards and tabs (persisted in the
+browser; default `en-US`). The panel reads
+`card.translations[locale]`; when that locale is absent it shows
+`The language selected not available now`. Card footers always remain in the
+original OCR language.
 
 **How do I select multiple Workbench nodes?**
 Shift/Ctrl-click (Cmd-click on macOS) toggles a node in the selection, or hold

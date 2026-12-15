@@ -114,7 +114,10 @@ pointer), rewritten on every state/config change.
   `text_blocks` means no overlays. The footer is a disclosure button that
   expands/collapses the card text. Re-importing an album whose card-id set
   changed replaces its old boxes (call it a reload); unchanged albums are
-  deduplicated as before.
+  deduplicated as before. The detail panel's text area has the global
+  `en-US`/`zh-Hans`/`ja-JP`/`es-ES` selector (no Original option; default
+  `en-US`); missing translations show the unavailable message while the card
+  footer keeps the original text.
 - **Make a plugin depend on Plaza (Host side):** `export const inject =
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
   description, transform(data) })`; return its disposer in `ctx.effect`.
@@ -123,7 +126,11 @@ pointer), rewritten on every state/config change.
   `canvas` receives `{ record, status, onChange, plaza, providerId,
   registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor`
   receives `{ record, status, onChange, plaza, providerId, sessionId,
-  focusedId }`. Set `openable: true` to enable the top-bar Open button.
+  focusedId, detailLanguage, onDetailLanguageChange }`. Set `openable: true` to
+  enable the top-bar Open button. The global detail language selector
+  (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
+  `localStorage`; each selected locale reads `card.translations[locale]`, and
+  missing translations show the exact unavailable message.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can

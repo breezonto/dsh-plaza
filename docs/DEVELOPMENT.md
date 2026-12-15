@@ -74,6 +74,15 @@ only rebuilds while the dev watcher runs).
     right mouse button and drag a marquee over nodes to select them. Left-drag
     empty canvas to pan: the details panel must stay populated; a plain click on
     empty canvas clears it.
+14. Select a card: the right panel shows its preview, a **Metadata** section
+    containing all fields, and the text. Click **Metadata** to collapse/expand
+    it; the same section exists for selected board images.
+15. In the **Text** section of a card's details, choose a language from the
+    selector (only the four supported locales: `en-US`, `zh-Hans`, `ja-JP`,
+    `es-ES`; default `en-US`). Focus another card: the same language remains
+    selected. If that card has no translation for the language, the panel shows
+    `The language selected not available now`; card footers remain in the
+    original language. Refresh to confirm the selection persists.
 
 ## Making a plugin depend on Plaza
 

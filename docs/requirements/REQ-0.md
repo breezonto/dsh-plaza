@@ -21,6 +21,8 @@
 | 10 | Render OCR card-model albums (`cards.json`) on the Workbench board, one isolated box per card, with image, OCR text-block overlays, sub-picture overlays, and caption. | ✅ |
 | 11 | Reorder Plaza tabs by dragging a tab label left or right; the new order persists. | ✅ |
 | 12 | Multi-select Workbench nodes with Shift/Ctrl-click or a right-drag marquee, move or delete them together, preserve selection while panning (clear on empty click), and keep the top-bar Open control icon-only with a tooltip. | ✅ |
+| 13 | Group all Workbench detail-panel node fields into a foldable **Metadata** section. | ✅ |
+| 14 | Workbench detail panel offers a global language selector with exactly four card-model locales (no Original option), persisting the choice and showing the unavailable message for missing translations. | ✅ |
 
 ## Non-functional requirements
 

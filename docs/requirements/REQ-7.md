@@ -18,8 +18,8 @@ as a focused detail inspector.
 
 ### Open button and searchable file dialog
 
-- A top-bar **Open** button (folder glyph + label) sits immediately left of
-  the snapshot button. It is enabled for providers that expose an opener
+- A top-bar **Open** icon button (folder glyph, tooltip "Open file") sits
+  immediately left of the snapshot button. It is enabled for providers that expose an opener
   (`openable: true`); the built-in Workbench view does.
 - Clicking it opens a modal file explorer with:
   - a search field for recursive **filename** matching under the current

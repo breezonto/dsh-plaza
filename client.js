@@ -16,7 +16,6 @@ window.__ModuleLoader__.load({
       tabMoved: 'Moved tab to position',
       tabNameLabel: 'Tab Name',
       snapshot: 'Snapshot',
-      open: 'Open',
       openFile: 'Open file',
       openSearchPlaceholder: 'Search files in this folder…',
       openSearching: 'Searching…',
@@ -55,6 +54,7 @@ window.__ModuleLoader__.load({
       cardTextShow: 'Show card text',
       cardTextHide: 'Hide card text',
       detailTitle: 'Details',
+      detailMetadata: 'Metadata',
       detailSelect: 'Select a node to see its details.',
       detailNotFound: 'Node not found.',
       detailType: 'Type',
@@ -75,6 +75,8 @@ window.__ModuleLoader__.load({
       detailSourcePage: 'Source page',
       detailBBox: 'BBox (page px)',
       detailImageSize: 'Image size',
+      detailLanguage: 'Language',
+      detailLanguageUnavailable: 'The language selected not available now',
       detailText: 'Text',
       fileUp: 'Up',
       fileHome: 'Home',
@@ -102,6 +104,24 @@ window.__ModuleLoader__.load({
       browserEmpty: 'No folders here.',
       browserError: 'Could not list this folder.',
       browserClose: 'Close',
+    }
+
+    const DETAIL_LANGUAGE_KEY = 'dsh-plaza.detailLanguage'
+    const DETAIL_DEFAULT_LANGUAGE = 'en-US'
+    const DETAIL_LANGUAGES = [
+      { value: 'en-US', label: 'English (US)' },
+      { value: 'zh-Hans', label: 'Simplified Chinese' },
+      { value: 'ja-JP', label: 'Japanese' },
+      { value: 'es-ES', label: 'Spanish (Spain)' },
+    ]
+    function readDetailLanguage() {
+      try {
+        const value = window.localStorage.getItem(DETAIL_LANGUAGE_KEY)
+        return DETAIL_LANGUAGES.some((language) => language.value === value) ? value : DETAIL_DEFAULT_LANGUAGE
+      } catch { return DETAIL_DEFAULT_LANGUAGE }
+    }
+    function writeDetailLanguage(value) {
+      try { window.localStorage.setItem(DETAIL_LANGUAGE_KEY, String(value)) } catch { /* noop */ }
     }
 
     // Module-level handle so the page never depends on slot-level inject.
@@ -322,6 +342,17 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-tertiary); text-align: center; }
       .dsw-plaza-detail-section { display: flex; flex-direction: column; gap: 6px; }
       .dsw-plaza-detail-title { font-size: 12px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-detail-texthead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .dsw-plaza-detail-langselect { max-width: 58%; background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
+        font: inherit; font-size: 11px; line-height: 16px; padding: 2px 4px; }
+      .dsw-plaza-detail-disclosure { appearance: none; border: 0; background: transparent; color: var(--dsw-alias-label-primary);
+        display: flex; align-items: center; gap: 4px; width: 100%; padding: 2px 0; font: inherit; font-size: 12px;
+        font-weight: 600; text-align: left; cursor: pointer; }
+      .dsw-plaza-detail-disclosure:hover { color: var(--dsw-alias-brand-primary); }
+      .dsw-plaza-detail-disclosure:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; border-radius: 4px; }
+      .dsw-plaza-detail-disclosure-caret { flex: none; width: 12px; color: var(--dsw-alias-label-secondary); font-size: 10px; }
+      .dsw-plaza-detail-disclosure-body { display: flex; flex-direction: column; gap: 6px; }
       .dsw-plaza-detail-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 6px;
         font-size: 12px; line-height: 17px; }
       .dsw-plaza-detail-label { color: var(--dsw-alias-label-secondary); }
@@ -726,6 +757,7 @@ window.__ModuleLoader__.load({
       const [notice, setNotice] = React.useState(null)
       const [focusedId, setFocusedId] = React.useState(null)
       const [openDialog, setOpenDialog] = React.useState(false)
+      const [detailLanguage, setDetailLanguage] = React.useState(() => readDetailLanguage())
       const [configPath, setConfigPath] = React.useState('')
       const [configBusy, setConfigBusy] = React.useState(false)
       const [browserOpen, setBrowserOpen] = React.useState(false)
@@ -736,6 +768,10 @@ window.__ModuleLoader__.load({
       const captureRef = React.useRef(null)
       const serializeRef = React.useRef(null)
       const openFileRef = React.useRef(null)
+
+      React.useEffect(() => {
+        writeDetailLanguage(detailLanguage)
+      }, [detailLanguage])
 
       React.useEffect(() => {
         if (api === null) return
@@ -1249,6 +1285,8 @@ window.__ModuleLoader__.load({
                         providerId: activeTab.providerId,
                         sessionId,
                         focusedId,
+                        detailLanguage,
+                        onDetailLanguageChange: setDetailLanguage,
                       })),
               )
             : null,
@@ -2156,7 +2194,21 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsw-plaza-detail-value' }, value))
     }
 
-    function PureRefDetails({ record, sessionId, focusedId }) {
+    function CollapsibleDetailSection({ title, children }) {
+      const [open, setOpen] = React.useState(true)
+      return h('div', { className: 'dsw-plaza-detail-section' },
+        h('button', {
+          type: 'button',
+          className: 'dsw-plaza-detail-disclosure',
+          'aria-expanded': open ? 'true' : 'false',
+          onClick: () => setOpen((value) => !value),
+        },
+          h('span', { className: 'dsw-plaza-detail-disclosure-caret', 'aria-hidden': true }, open ? '▾' : '▸'),
+          title),
+        open ? h('div', { className: 'dsw-plaza-detail-disclosure-body' }, children) : null)
+    }
+
+    function PureRefDetails({ record, sessionId, focusedId, detailLanguage, onDetailLanguageChange }) {
       const cards = Array.isArray(record?.cards) ? record.cards : []
       const images = recordImages(record)
       const cardBox = cards.find((item) => item !== null && typeof item === 'object' && item.id === focusedId) ?? null
@@ -2203,7 +2255,7 @@ window.__ModuleLoader__.load({
         return h('div', { className: 'dsw-plaza-detail' },
           h('div', { className: 'dsw-plaza-detail-heading' }, en.detailImage),
           preview !== null ? h('div', { className: 'dsw-plaza-detail-section' }, preview) : null,
-          h('div', { className: 'dsw-plaza-detail-section' },
+          h(CollapsibleDetailSection, { title: en.detailMetadata },
             h(DetailRow, { label: en.detailType, value: en.detailImage }),
             h(DetailRow, { label: en.detailName, value: image.name }),
             h(DetailRow, { label: en.detailPath, value: image.path }),
@@ -2222,20 +2274,36 @@ window.__ModuleLoader__.load({
       const imageHeight = card !== null && card.image !== null && typeof card.image === 'object'
         ? card.image.height
         : cardBox.imageHeight
-      const text = card !== null && typeof card.text === 'string' ? card.text : ''
+      const language = DETAIL_LANGUAGES.some((item) => item.value === detailLanguage)
+        ? detailLanguage
+        : DETAIL_DEFAULT_LANGUAGE
+      const translations = card !== null && card.translations !== null && typeof card.translations === 'object'
+        ? card.translations
+        : null
+      let shownText = ''
+      let showText = false
       let textNote = ''
       if (card === null) {
         if (album.status === 'error') textNote = en.cardAlbumError
         else if (album.status === 'ready') textNote = en.cardNotFound
         else textNote = en.loading
-      } else if (text === '') {
-        textNote = en.cardNoText
+      } else {
+        const candidate = translations != null && typeof translations[language] === 'string'
+          ? translations[language]
+          : null
+        const translated = candidate !== null && candidate.trim() !== '' ? candidate : null
+        if (translated === null) {
+          textNote = en.detailLanguageUnavailable
+        } else {
+          shownText = translated
+          showText = true
+        }
       }
 
       return h('div', { className: 'dsw-plaza-detail' },
         h('div', { className: 'dsw-plaza-detail-heading' }, en.detailCard),
         preview !== null ? h('div', { className: 'dsw-plaza-detail-section' }, preview) : null,
-        h('div', { className: 'dsw-plaza-detail-section' },
+        h(CollapsibleDetailSection, { title: en.detailMetadata },
           h(DetailRow, { label: en.detailType, value: en.detailCard }),
           h(DetailRow, { label: en.detailId, value: cardBox.cardId }),
           h(DetailRow, { label: en.detailPage, value: page != null ? String(page) : null }),
@@ -2258,10 +2326,21 @@ window.__ModuleLoader__.load({
           h(DetailRow, { label: en.detailPosition, value: `${cardBox.x}, ${cardBox.y}` }),
           h(DetailRow, { label: en.detailScale, value: String(cardBox.scale ?? 1) })),
         h('div', { className: 'dsw-plaza-detail-section' },
-          h('div', { className: 'dsw-plaza-detail-title' }, en.detailText),
-          text !== ''
-            ? h('div', { className: 'dsw-plaza-detail-text' }, text)
-            : h('div', { className: 'dsw-plaza-detail-note' }, textNote)))
+          h('div', { className: 'dsw-plaza-detail-texthead' },
+            h('div', { className: 'dsw-plaza-detail-title' }, en.detailText),
+            h('select', {
+              className: 'dsw-plaza-detail-langselect',
+              value: language,
+              'aria-label': en.detailLanguage,
+              title: en.detailLanguage,
+              onChange: (event) => {
+                if (typeof onDetailLanguageChange === 'function') onDetailLanguageChange(event.target.value)
+              },
+            }, DETAIL_LANGUAGES.map((item) => h('option', { key: item.value, value: item.value }, item.label)))),
+          h('div', { 'aria-live': 'polite' },
+            showText
+              ? h('div', { className: 'dsw-plaza-detail-text' }, shownText)
+              : h('div', { className: 'dsw-plaza-detail-note' }, textNote))))
     }
 
     function InfiniteCanvasView({

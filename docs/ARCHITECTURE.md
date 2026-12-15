@@ -69,7 +69,8 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      plugins call this; `canvas`/`editor` are React components. `canvas`
      receives `{ record, status, onChange, plaza, providerId, registerCapture,
      registerSerialize, registerOpenFile, onFocus }`; `editor` receives
-     `{ record, status, onChange, plaza, providerId, sessionId, focusedId }`.
+     `{ record, status, onChange, plaza, providerId, sessionId, focusedId,
+     detailLanguage, onDetailLanguageChange }`.
      `openable: true` enables the top-bar **Open** file picker.
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
    - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
@@ -124,7 +125,11 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     provider's `serialize` returns `{ images, cards, view }`. The canvas
     registers `registerOpenFile` for the Open dialog and calls `onFocus` with
     the focused node id; the `PureRefDetails` editor panel (replacing the old
-    file tree) shows that node's metadata, preview, and full text. Selection is
+    file tree) shows the preview, a foldable **Metadata** section (all node
+    fields), and the card text. The text area has a global language selector
+    with exactly `en-US`, `zh-Hans`, `ja-JP`, and `es-ES` (default `en-US`)
+    that follows the selected card; missing translations show the unavailable
+    message. Card footers always show the original OCR text. Selection is
     a multi-select set (Shift/Ctrl/Cmd-click toggles, right-drag marquee selects
     intersecting nodes); dragging a selected node moves every selected node, and
     Delete/Backspace or the toolbar trash acts on the whole set. A pan on empty
@@ -142,7 +147,7 @@ PlazaView
   ├─ getState() ──▶ tabs + activeTabId (restored)
   ├─ getTab(id) ──▶ record
   ├─ canvas(record, onChange, registerCapture, registerSerialize, registerOpenFile, onFocus)
-  ├─ editor(record, onChange, focusedId)
+  ├─ editor(record, onChange, focusedId, detailLanguage, onDetailLanguageChange)
   ├─ Open dialog ──▶ active canvas's openFile(path)
   ├─ snapshot → capture() | canvas.toDataURL → saveSnapshot(dataUrl) ──▶ host writes PNG
   ├─ save config → serialize() | record → saveConfig({ path, config }) ──▶ host writes JSON + tabs.json
