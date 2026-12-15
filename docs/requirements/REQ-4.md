@@ -3,6 +3,9 @@
 > **UI note:** [REQ-7](REQ-7.md) moved the file explorer out of the right-side
 > panel and into the top-bar **Open** dialog; the right panel is now the
 > selected-node detail panel. The canvas behavior below is unchanged.
+>
+> **Rename note:** [REQ-8](REQ-8.md) renamed this provider's display label from
+> **PureRef** to **Workbench**.
 
 ## Summary
 
@@ -21,7 +24,7 @@ file explorer gives it a source of files.
 
 ## Acceptance criteria
 
-- A new built-in provider **`canvas`** (label **PureRef**) is registered
+- A new built-in provider **`canvas`** (label **Workbench**) is registered
   first, so it is the default (first) entry in the `+` tab menu.
 - The canvas renders a selected image on an infinite pan/zoom board: drag empty
   space to pan, drag the image to move it, scroll to zoom around the cursor, and

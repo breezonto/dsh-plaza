@@ -48,7 +48,7 @@ only rebuilds while the dev watcher runs).
    it persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
-9. Open a **PureRef** tab, use the top-bar **Open** button to add/move/zoom
+9. Open a **Workbench** tab, use the top-bar **Open** button to add/move/zoom
    images, then in the editor head use the **Save configuration** row (Input
    Box | Browse | Save) to write a JSON file;
    confirm the toast reports the path and the file contains `images`, `view`,
@@ -57,7 +57,7 @@ only rebuilds while the dev watcher runs).
 10. After saving (and after adding/closing tabs), inspect
     `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
     pointer, and each tab's last `config` pointer.
-11. In a PureRef tab, click **Open** in the top bar, search for a `cards.json`
+11. In a Workbench tab, click **Open** in the top bar, search for a `cards.json`
     card-model album, and open it (drag/drop still works): every card appears as its own box
     with the page image, OCR text-block overlays, dashed sub-picture boxes,
     and caption. With `pocr album --cards picture`, boxes show the cropped

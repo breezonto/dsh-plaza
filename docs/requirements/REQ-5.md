@@ -1,4 +1,4 @@
-# REQ-5 — Render OCR card-model albums on the PureRef board
+# REQ-5 — Render OCR card-model albums on the Workbench board
 
 > **UI note:** the file explorer referenced below was moved out of the
 > right-side panel into the top-bar **Open** dialog by [REQ-7](REQ-7.md). The
@@ -8,21 +8,21 @@
 
 Load a `cards.json` album produced by `pocr album` (the **card model**,
 schema v1, documented in `/home/breezonto/workspace/ocr/docs/CARD_MODEL.md`)
-into Plaza's built-in PureRef board and render each card as an isolated box
+into Plaza's built-in Workbench board and render each card as an isolated box
 containing its page image, OCR text-block boxes, sub-picture boxes, and caption.
 
 ## Motivation
 
 The card model is shaped for a canvas: each card has an image, normalised
 `anchor`/`bbox_px` text geometry, optional `pictures[]`, and classification
-metadata. PureRef is Plaza's pan/zoom board, so visualizing an album there turns
+metadata. Workbench is Plaza's pan/zoom board, so visualizing an album there turns
 `cards.json` into a browsable contact sheet instead of raw JSON. The previous
 board could only place individual raster images, and clicking a JSON file in
 the file explorer tried to display it as an image.
 
 ## Acceptance criteria
 
-- Clicking a card-model JSON file (for example `cards.json`) in the PureRef
+- Clicking a card-model JSON file (for example `cards.json`) in the Workbench
   file explorer loads the album and places **one isolated box per card** on the
   board. Dragging a card-model JSON file onto the board does the same at the
   drop position.
@@ -46,7 +46,7 @@ the file explorer tried to display it as an image.
   changed replaces that album's old boxes (a reload), so stale ids do not
   linger with "card not found"; importing another album starts a new grid to
   the right of the existing card boxes.
-- The PureRef `registerSerialize` output and the Host `canvas` transform
+- The Workbench `registerSerialize` output and the Host `canvas` transform
   include card boxes, so Save configuration and corpora exposure cover them.
 - A non-card JSON file produces a clear notice instead of being added as a
   broken image.

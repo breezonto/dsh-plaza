@@ -29,8 +29,8 @@ dependent plugin implements. It turns the plugin's data into LLM-readable text
 (e.g. a 3D model record into "3D asset …"). It is exposed via
 `POST /api/plaza/:providerId/transform` and the client `plaza.transform(id, record)`.
 
-**How do I view an OCR card-model album on the PureRef board?**
-In a PureRef tab, click **Open** in the top bar next to the camera, search for
+**How do I view an OCR card-model album on the Workbench board?**
+In a Workbench tab, click **Open** in the top bar next to the camera, search for
 `cards.json`, and open it (dragging it onto the board also works). Each card
 becomes its own box showing the page image, OCR text-block overlays, dashed
 sub-picture overlays, and the card caption. Use the `T` toolbar button to

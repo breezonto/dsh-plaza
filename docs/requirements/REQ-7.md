@@ -3,7 +3,7 @@
 ## Summary
 
 Move file opening out of the right-side panel into a top-bar **Open** button
-with a searchable file dialog, and turn the right-side PureRef panel into a
+with a searchable file dialog, and turn the right-side Workbench panel into a
 detail view for the selected node.
 
 ## Motivation
@@ -20,7 +20,7 @@ as a focused detail inspector.
 
 - A top-bar **Open** button (folder glyph + label) sits immediately left of
   the snapshot button. It is enabled for providers that expose an opener
-  (`openable: true`); the built-in PureRef view does.
+  (`openable: true`); the built-in Workbench view does.
 - Clicking it opens a modal file explorer with:
   - a search field for recursive **filename** matching under the current
     folder (files only, case-insensitive, pruned heavy directories, sorted,
@@ -28,7 +28,7 @@ as a focused detail inspector.
   - Up/Home folder navigation and an `ls`-based directory listing,
   - click-to-open file rows and `Escape`/backdrop/close dismissal.
 - Selecting a file calls the active canvas's registered `openFile(path)`
-  handler. In PureRef:
+  handler. In Workbench:
   - `*.json` is read as a card-model album and imported/reloaded on the board
     using the existing dedupe/reload rules;
   - supported image extensions are added to the board at the current view
@@ -37,7 +37,7 @@ as a focused detail inspector.
 
 ### Right-side detail panel
 
-- The PureRef file tree is removed from the right-side panel. The panel
+- The Workbench file tree is removed from the right-side panel. The panel
   (fold, resize, header, Save configuration) remains.
 - Selecting a board image or card calls `onFocus(id)` from the canvas; the
   `PureRefDetails` editor shows that node's preview, type, id/path, position,
@@ -58,7 +58,7 @@ as a focused detail inspector.
 ## Acceptance criteria
 
 - [x] Top-bar Open button exists next to the snapshot button and opens the
-  dialog for PureRef.
+  dialog for Workbench.
 - [x] The dialog lists directories, supports Up/Home, and searches recursively
   for files by name.
 - [x] Opening `cards.json` imports/reloads the album; opening an image adds it.

@@ -107,7 +107,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 10. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
-11. **PureRef card-model boxes** — `InfiniteCanvasView` renders `record.images`
+11. **Workbench card-model boxes** — `InfiniteCanvasView` renders `record.images`
     (plain board images) and `record.cards` (card-model boxes). Opening a
     `cards.json` (via the top-bar **Open** dialog or drag/drop) reads the album
     through `workspaceFiles.readBytes` (module cache `albumCache`), adds one

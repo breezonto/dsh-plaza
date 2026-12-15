@@ -2,13 +2,13 @@
 
 ## Summary
 
-Render `pocr album --cards picture` albums as one PureRef node per cropped
+Render `pocr album --cards picture` albums as one Workbench node per cropped
 illustration, and make each card's caption footer a disclosure that expands or
 collapses its text.
 
 ## Motivation
 
-`pocr` page cards are right for reviewing a scan in context, but a PureRef board
+`pocr` page cards are right for reviewing a scan in context, but a Workbench board
 of artbook illustrations wants one node per illustration. The card model now
 emits picture cards (`classification: "picture"`) whose `image` is the crop and
 whose `text` is the associated caption. Page-mode annotation overlays do not

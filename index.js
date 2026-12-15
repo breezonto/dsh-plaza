@@ -30,14 +30,17 @@ const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/
 const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value)
 
 /**
- * The built-in "PureRef" data view. Its tab carries `providerId: 'canvas'`, so
+ * The built-in "Workbench" data view. Its tab carries `providerId: 'canvas'`, so
  * the Host must also know this provider id — otherwise `sanitizeTab` (which
  * validates tab `providerId`s against the Host provider registry) drops every
- * PureRef tab and `getState` re-persists the loss across sessions.
+ * Workbench tab and `getState` re-persists the loss across sessions.
  */
 const CANVAS_PROVIDER_ID = 'canvas'
 
-/** The PureRef board's `transform(data) -> corpora` summary (images and card boxes). */
+/** One-time migration marker for tabs persisted under the former "PureRef" label. */
+const LEGACY_LABEL_MIGRATION = 'workbench-label-v1'
+
+/** The Workbench board's `transform(data) -> corpora` summary (images and card boxes). */
 function canvasTransform(record) {
   const data = record ?? {}
   const images = Array.isArray(data.images) ? data.images : []
@@ -55,11 +58,23 @@ function canvasTransform(record) {
         : card.cardId
     })
     .filter((name) => name !== '')
-  if (names.length === 0 && cardNames.length === 0) return 'PureRef board (no images or cards)'
+  if (names.length === 0 && cardNames.length === 0) return 'Workbench board (no images or cards)'
   const parts = []
   if (names.length > 0) parts.push(`${names.length} image(s)`)
   if (cardNames.length > 0) parts.push(`${cardNames.length} card(s)`)
-  return `PureRef board with ${parts.join(' and ')}:\n${[...names, ...cardNames].join('\n')}`
+  return `Workbench board with ${parts.join(' and ')}:\n${[...names, ...cardNames].join('\n')}`
+}
+
+/**
+ * Migrate a tab label persisted while the built-in canvas provider was called
+ * "PureRef". Only exact auto-generated labels are migrated, so a user's custom
+ * tab name is preserved. Applied once via LEGACY_LABEL_MIGRATION, so a later
+ * user-chosen "PureRef" name is not rewritten again.
+ */
+function migrateLegacyLabel(providerId, label) {
+  if (providerId !== CANVAS_PROVIDER_ID || typeof label !== 'string') return label
+  const match = /^PureRef( \d+)?$/.exec(label)
+  return match === null ? label : `Workbench${match[1] ?? ''}`
 }
 
 /** Where snapshots land unless the user configures another directory. */
@@ -119,13 +134,13 @@ export default class Plaza extends Service {
     super(ctx, 'plaza')
     this.providers = new Map()
     this.unit = null
-    // The built-in PureRef view must exist on the Host side too (see
+    // The built-in Workbench view must exist on the Host side too (see
     // `CANVAS_PROVIDER_ID`): `sanitizeTab` validates tab `providerId`s against
-    // this registry, so without this the PureRef tab is dropped on every
+    // this registry, so without this the Workbench tab is dropped on every
     // getState/putState round-trip and the loss is then persisted.
     this.registerProvider({
       id: CANVAS_PROVIDER_ID,
-      label: 'PureRef',
+      label: 'Workbench',
       description: 'A PureRef-style infinite pan/zoom board for reviewing images.',
       transform: canvasTransform,
     })
@@ -195,16 +210,17 @@ export default class Plaza extends Service {
   }
 
   /** Sanitize a raw tab object against the registered providers. */
-  sanitizeTab(tab, byId) {
+  sanitizeTab(tab, byId, migrateLabels = false) {
     if (tab === null || typeof tab !== 'object') return null
     if (typeof tab.id !== 'string' || typeof tab.providerId !== 'string') return null
     if (!isSafeKey(tab.id)) return null
     const provider = byId.get(tab.providerId)
     if (provider === undefined) return null
+    const label = typeof tab.label === 'string' && tab.label !== '' ? tab.label : provider.label
     return {
       id: tab.id,
       providerId: tab.providerId,
-      label: typeof tab.label === 'string' && tab.label !== '' ? tab.label : provider.label,
+      label: migrateLabels ? migrateLegacyLabel(tab.providerId, label) : label,
     }
   }
 
@@ -218,6 +234,9 @@ export default class Plaza extends Service {
     const unit = await this.open()
     const snapshot = await unit.loadAll()
     const saved = snapshot.tables.state?.tabs ?? null
+    const migrations = snapshot.tables.state?.migrations
+    const labelsMigrated = migrations !== null && typeof migrations === 'object'
+      && migrations[LEGACY_LABEL_MIGRATION] === true
     const providers = this.listProviders()
     const byId = new Map(providers.map((provider) => [provider.id, provider]))
     const seen = new Set()
@@ -225,7 +244,7 @@ export default class Plaza extends Service {
 
     if (saved !== null && typeof saved === 'object' && Array.isArray(saved.tabs)) {
       for (const tab of saved.tabs) {
-        const clean = this.sanitizeTab(tab, byId)
+        const clean = this.sanitizeTab(tab, byId, !labelsMigrated)
         if (clean === null || seen.has(clean.id)) continue
         seen.add(clean.id)
         tabs.push(clean)
@@ -245,6 +264,12 @@ export default class Plaza extends Service {
       : JSON.stringify({ tabs: saved.tabs ?? [], activeTabId: saved.activeTabId ?? null })
     if (savedKey === null || savedKey !== JSON.stringify(state)) {
       await unit.putRecord('state', 'tabs', state)
+    }
+    if (!labelsMigrated) {
+      await unit.putRecord('state', 'migrations', {
+        ...(migrations !== null && typeof migrations === 'object' ? migrations : {}),
+        [LEGACY_LABEL_MIGRATION]: true,
+      })
     }
     await this.writeTabsJson().catch((error) => this.ctx.logger.warn(`plaza: could not write tabs.json: ${String(error)}`))
     return state

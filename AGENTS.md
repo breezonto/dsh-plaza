@@ -11,7 +11,7 @@ external data router and previewer that other plugins register into. It adds a
 tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
 a background **canvas** for previewing and inspecting data, a **foldable,
 resizable right-side editor**, a **snapshot** (camera) button, a **settings**
-(gear) button with an in-viewport settings page, and a **built-in "PureRef"
+(gear) button with an in-viewport settings page, and a **built-in "Workbench"
 data view** (a PureRef-style pan/zoom board; a top-bar **Open** button opens a
 searchable file picker, and the right-side editor is the selected-node detail
 panel). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
@@ -95,7 +95,7 @@ pointer), rewritten on every state/config change.
 
 ## Extension cheatsheet
 
-- **Built-in data view:** the `canvas` provider (`PureRef`, id `canvas`)
+- **Built-in data view:** the `canvas` provider (`Workbench`, id `canvas`)
   is registered first in `apply`, so it is the default `+` entry; its `canvas`
   is `InfiniteCanvasView` (pan/zoom board) and its `editor` is
   `PureRefDetails` (the selected-node detail panel). `openable: true` enables

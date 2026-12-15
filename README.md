@@ -31,7 +31,7 @@ records, metadata, and settings across chat sessions.
   persist across sessions.
 - **Preview canvas** — a full-bleed area each provider renders its own preview
   into (e.g. a 3D viewport or a graph).
-- **PureRef (built-in)** — a PureRef-style pan/zoom board that is the
+- **Workbench (built-in)** — a PureRef-style pan/zoom board that is the
   default `+` tab entry. The top-bar **Open** button opens a searchable file
   explorer: opening a `cards.json` **card-model** album imports its cards, and
   opening an image places it on the board (dragging works too). Each card is an
@@ -43,7 +43,7 @@ records, metadata, and settings across chat sessions.
   with directory browsing and recursive filename search; selecting a file
   routes it to the active view's opener.
 - **Foldable, resizable editor** — a right-side overlay holding the active
-  provider's editor (for PureRef, the selected-node details); toggle it with
+  provider's editor (for Workbench, the selected-node details); toggle it with
   the panel icon, resize by dragging its left edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
@@ -77,9 +77,9 @@ this directory (`install_bundle`).
 2. Click `+` in the top bar to open a data view (e.g. **3D models** or
    **Knowledge Graph**); use `×` to close a tab, and double-click a tab to
    rename it.
-3. Use the right-side panel for the active provider's editor (or, in PureRef,
+3. Use the right-side panel for the active provider's editor (or, in Workbench,
    details for the selected node).
-4. In a **PureRef** tab, click **Open** next to the camera and search for a
+4. In a **Workbench** tab, click **Open** next to the camera and search for a
    `cards.json` album to import it (or open a board image). Select a node on the
    board to see its details in the right panel.
 5. Click the **camera** to snapshot the current view; the saved path is shown in

@@ -1137,7 +1137,7 @@ window.__ModuleLoader__.load({
     }
 
     // =====================================================================
-    // Built-in "PureRef" data view: pan/zoom canvas, searchable file picker,
+    // Built-in "Workbench" data view: pan/zoom canvas, searchable file picker,
     // and a selected-node detail panel. Ported from dsh-library's canvas.
     // =====================================================================
     const CANVAS_PROVIDER_ID = 'canvas'
@@ -2014,7 +2014,7 @@ window.__ModuleLoader__.load({
             : h('div', { className: 'dsw-plaza-card-foot-empty' }, card !== null ? en.cardNoText : '')))
     }
 
-    // ---- PureRef selected-node detail panel (the right-side panel body) ----
+    // ---- Workbench selected-node detail panel (the right-side panel body) ----
     function DetailRow({ label, value }) {
       if (value === null || value === undefined || value === '') return null
       return h('div', { className: 'dsw-plaza-detail-row' },
@@ -2568,10 +2568,10 @@ window.__ModuleLoader__.load({
 
         plazaApi = plaza
 
-        // Built-in "PureRef" data view — the default tab type.
+        // Built-in "Workbench" data view — the default tab type.
         plaza.register({
           id: CANVAS_PROVIDER_ID,
-          label: 'PureRef',
+          label: 'Workbench',
           canvas: InfiniteCanvasView,
           editor: PureRefDetails,
           openable: true,
