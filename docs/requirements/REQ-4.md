@@ -1,5 +1,9 @@
 # REQ-4 — Built-in infinite canvas (PureRef-style) + file explorer
 
+> **UI note:** [REQ-7](REQ-7.md) moved the file explorer out of the right-side
+> panel and into the top-bar **Open** dialog; the right panel is now the
+> selected-node detail panel. The canvas behavior below is unchanged.
+
 ## Summary
 
 Port dsh-library's PureRef-like **infinite canvas** (a pan/zoom image board)

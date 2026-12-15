@@ -30,13 +30,16 @@ dependent plugin implements. It turns the plugin's data into LLM-readable text
 `POST /api/plaza/:providerId/transform` and the client `plaza.transform(id, record)`.
 
 **How do I view an OCR card-model album on the PureRef board?**
-In a PureRef tab, click `cards.json` in the right-side file explorer (or drag
-it onto the board). Each card becomes its own box showing the page image, OCR
-text-block overlays, dashed sub-picture overlays, and the card caption. Use the
-`T` toolbar button to toggle the overlays; drag a box to move it and
-Delete/Backspace to remove it. Albums generated with `pocr album --cards
-picture` have one card per cropped illustration: the crop is the box image and
-the footer caret expands/collapses its text.
+In a PureRef tab, click **Open** in the top bar next to the camera, search for
+`cards.json`, and open it (dragging it onto the board also works). Each card
+becomes its own box showing the page image, OCR text-block overlays, dashed
+sub-picture overlays, and the card caption. Use the `T` toolbar button to
+toggle the overlays; drag a box to move it and Delete/Backspace to remove it.
+Albums generated with `pocr album --cards picture` have one card per cropped
+illustration: the crop is the box image and the footer caret expands/collapses
+its text. Selecting a node shows its metadata, preview, and full text in the
+right-side panel; the file tree is no longer in that panel—it lives in the
+top-bar **Open** dialog.
 
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`

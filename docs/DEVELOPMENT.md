@@ -48,22 +48,26 @@ only rebuilds while the dev watcher runs).
    it persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
-9. Open a **PureRef** tab, add/move/zoom images, then in the editor head use the
-   **Save configuration** row (Input Box | Browse | Save) to write a JSON file;
+9. Open a **PureRef** tab, use the top-bar **Open** button to add/move/zoom
+   images, then in the editor head use the **Save configuration** row (Input
+   Box | Browse | Save) to write a JSON file;
    confirm the toast reports the path and the file contains `images`, `view`,
    and the `editor` `{ open, width }` metadata. The **Browse** button lists
    folders and fills the input.
 10. After saving (and after adding/closing tabs), inspect
     `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
     pointer, and each tab's last `config` pointer.
-11. In a PureRef tab, click a `cards.json` card-model album from the file
-    explorer (or drag it onto the board): every card appears as its own box
+11. In a PureRef tab, click **Open** in the top bar, search for a `cards.json`
+    card-model album, and open it (drag/drop still works): every card appears as its own box
     with the page image, OCR text-block overlays, dashed sub-picture boxes,
     and caption. With `pocr album --cards picture`, boxes show the cropped
     illustration itself; click the footer to expand/collapse its text. Drag a
     box to move it, use the `T` toolbar button to toggle annotations, and
     Delete/Backspace (or the trash button) to remove the selected box. Reload
     the page to confirm the boxes and positions restore.
+12. Select a board image or card: the right-side panel shows its details and
+    preview. The panel no longer contains a file tree; the file picker lives in
+    the top-bar **Open** dialog.
 
 ## Making a plugin depend on Plaza
 

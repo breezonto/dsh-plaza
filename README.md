@@ -5,7 +5,7 @@ previewer that other plugins register into. It adds a **Plaza** panel to the
 left sidebar (between **Corpora** and **Automation tasks**) whose view is a
 data browser: a **tab manager**, a background **canvas** for previewing and
 inspecting data, a **foldable, resizable right-side editor**, a **snapshot**
-button, and a **settings** page.
+button, a **searchable Open file picker**, and a **settings** page.
 
 Plaza itself renders no data. It provides the **abstract contract** that
 dependent plugins (such as `dsh-babylon` and `dsh-kgv`) implement: a data view
@@ -32,16 +32,19 @@ records, metadata, and settings across chat sessions.
 - **Preview canvas** — a full-bleed area each provider renders its own preview
   into (e.g. a 3D viewport or a graph).
 - **PureRef (built-in)** — a PureRef-style pan/zoom board that is the
-  default `+` tab entry; its right-side editor is a file explorer, and selecting
-  an image places it on the board. Selecting (or dropping) an OCR
-  **card-model** `cards.json` album renders each card as an isolated box with
-  its page image, OCR text-block boxes, sub-picture boxes, and caption.
-  Picture-card albums (one cropped illustration per card) render the crop
-  itself; the text footer expands/collapses. Tabs are not auto-opened on first
-  launch.
+  default `+` tab entry. The top-bar **Open** button opens a searchable file
+  explorer: opening a `cards.json` **card-model** album imports its cards, and
+  opening an image places it on the board (dragging works too). Each card is an
+  isolated box with its image, OCR/picture overlays, and caption; picture-card
+  albums render the crop itself and the footer expands/collapses. The
+  right-side panel shows details for the selected node. Tabs are not
+  auto-opened on first launch.
+- **Open file picker** — the top-bar folder button opens a modal file explorer
+  with directory browsing and recursive filename search; selecting a file
+  routes it to the active view's opener.
 - **Foldable, resizable editor** — a right-side overlay holding the active
-  provider's editing tools; toggle it with the panel icon, resize by dragging
-  its left edge.
+  provider's editor (for PureRef, the selected-node details); toggle it with
+  the panel icon, resize by dragging its left edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
 - **Settings** — the gear button opens an in-viewport settings page; currently
@@ -74,10 +77,14 @@ this directory (`install_bundle`).
 2. Click `+` in the top bar to open a data view (e.g. **3D models** or
    **Knowledge Graph**); use `×` to close a tab, and double-click a tab to
    rename it.
-3. Use the editor on the right to change the data (it saves automatically).
-4. Click the **camera** to snapshot the current view; the saved path is shown in
+3. Use the right-side panel for the active provider's editor (or, in PureRef,
+   details for the selected node).
+4. In a **PureRef** tab, click **Open** next to the camera and search for a
+   `cards.json` album to import it (or open a board image). Select a node on the
+   board to see its details in the right panel.
+5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
-5. Click the **gear** to open settings and set the snapshot **Output path**.
+6. Click the **gear** to open settings and set the snapshot **Output path**.
 
 ## Architecture
 

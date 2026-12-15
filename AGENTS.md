@@ -12,8 +12,9 @@ tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
 a background **canvas** for previewing and inspecting data, a **foldable,
 resizable right-side editor**, a **snapshot** (camera) button, a **settings**
 (gear) button with an in-viewport settings page, and a **built-in "PureRef"
-data view** (a PureRef-style pan/zoom board with a file explorer in the
-right-side editor). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
+data view** (a PureRef-style pan/zoom board; a top-bar **Open** button opens a
+searchable file picker, and the right-side editor is the selected-node detail
+panel). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
 data views; Plaza persists tabs, records, metadata, and settings across chat
 sessions, and starts with no tab auto-opened.
 
@@ -53,10 +54,11 @@ sessions, and starts with no tab auto-opened.
    layered canvases. Providers can register a `capture` function (see the
    cheatsheet) for a reliable screenshot; Plaza falls back to the first
    `<canvas>` otherwise.
-10. **The built-in file explorer lists folders via a terminal shell.** There is
-    no client API that lists arbitrary folders, so `FileTree` runs
-    `ls -1p --color=never` through `ctx.remote.terminal`, and reads bytes
-    through `ctx.remote.workspaceFiles.readBytes`. Both need the
+10. **The Open file picker lists/searches files via a terminal shell.** There
+    is no client API that lists arbitrary folders, so `FileOpenDialog` runs
+    `ls -1p --color=never` and a pruned `find | grep` through
+    `ctx.remote.terminal`, and reads bytes through
+    `ctx.remote.workspaceFiles.readBytes`. Both need the
     `dsh.client.inject` deps `@deepseek-ai/dsh-api-remotes`,
     `@deepseek-ai/dsh-api-workspace-files`,
     `@deepseek-ai/dsh-api-terminal-controller`,
@@ -96,10 +98,11 @@ pointer), rewritten on every state/config change.
 - **Built-in data view:** the `canvas` provider (`PureRef`, id `canvas`)
   is registered first in `apply`, so it is the default `+` entry; its `canvas`
   is `InfiniteCanvasView` (pan/zoom board) and its `editor` is
-  `CanvasFileExplorer` (the file tree). Its record shape is
+  `PureRefDetails` (the selected-node detail panel). `openable: true` enables
+  the top-bar **Open** file picker. Its record shape is
   `{ images, cards, view }` (`cards` holds card-model album boxes; a legacy
   `{ selectedPath }` still hydrates an image).
-- **Card-model albums:** clicking or dropping a card-model JSON (`kind:
+- **Card-model albums:** opening (top-bar **Open** or drop) a card-model JSON (`kind:
   "artbook-cards"`, see `/home/breezonto/workspace/ocr/docs/CARD_MODEL.md`)
   adds one isolated `CardBox` per card. The record stores only
   `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
@@ -116,9 +119,11 @@ pointer), rewritten on every state/config change.
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
   description, transform(data) })`; return its disposer in `ctx.effect`.
 - **Register a data view (Client side):** `inject: ['plazaClient']`, then
-  `ctx.plazaClient.register({ id, label, canvas, editor })`. `canvas`/`editor`
-  are React components receiving `{ record, status, onChange, plaza,
-  providerId, registerCapture, registerSerialize }`.
+  `ctx.plazaClient.register({ id, label, canvas, editor, openable })`.
+  `canvas` receives `{ record, status, onChange, plaza, providerId,
+  registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor`
+  receives `{ record, status, onChange, plaza, providerId, sessionId,
+  focusedId }`. Set `openable: true` to enable the top-bar Open button.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can
@@ -127,6 +132,11 @@ pointer), rewritten on every state/config change.
   `registerSerialize(() => configObjectOrPromise)` in an effect and
   `registerSerialize(null)` in its cleanup, so Plaza's "Save configuration"
   button captures the tab's full current state (not just the persisted record).
+- **Optional open-file:** in the canvas component, call
+  `registerOpenFile((path) => Promise)` in an effect and
+  `registerOpenFile(null)` in its cleanup; the top-bar Open picker calls it
+  with the chosen path. Call `onFocus(id)` (or `onFocus(null)`) when the
+  selected node changes so the editor can show its details.
 - **Read / write / extract (client api):** `getState`/`putState`,
   `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
   `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`,

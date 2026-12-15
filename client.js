@@ -14,6 +14,15 @@ window.__ModuleLoader__.load({
       renameTab: 'Rename tab',
       tabNameLabel: 'Tab Name',
       snapshot: 'Snapshot',
+      open: 'Open',
+      openFile: 'Open file',
+      openSearchPlaceholder: 'Search files in this folder…',
+      openSearching: 'Searching…',
+      openNoMatch: 'No matching files.',
+      openResultLimit: 'Showing the first 200 matches.',
+      openOpening: 'Opening…',
+      openUnsupported: 'The active view cannot open files.',
+      openUnsupportedFile: 'This file type cannot be opened here',
       settings: 'Settings',
       settingsTitle: 'Plaza settings',
       settingsSubtitle: 'Configure Plaza. New settings can be added here over time.',
@@ -22,7 +31,7 @@ window.__ModuleLoader__.load({
       outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
       back: 'Back to Plaza',
       saved: 'Saved',
-      canvasHint: 'Drag to pan · Scroll to zoom · Drop files or cards.json to add',
+      canvasHint: 'Drag to pan · Scroll to zoom · Open or drop files/cards.json to add',
       deleteImage: 'Delete selected',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
@@ -34,6 +43,7 @@ window.__ModuleLoader__.load({
       cardImportNone: 'All cards from this album are already on the board.',
       cardImportDone: 'card(s) added',
       cardImportReloaded: 'card(s) reloaded (album changed; layout reset)',
+      imageAdded: 'Image added',
       cardHint: 'Click cards.json to load one node per card (picture albums show cropped illustrations).',
       cardLoadError: 'Could not read card image',
       cardAlbumError: 'Could not load card album',
@@ -42,14 +52,34 @@ window.__ModuleLoader__.load({
       cardNoText: 'No text',
       cardTextShow: 'Show card text',
       cardTextHide: 'Hide card text',
+      detailTitle: 'Details',
+      detailSelect: 'Select a node to see its details.',
+      detailNotFound: 'Node not found.',
+      detailType: 'Type',
+      detailImage: 'Image',
+      detailCard: 'Card',
+      detailId: 'ID',
+      detailName: 'Name',
+      detailPath: 'Path',
+      detailPosition: 'Position',
+      detailScale: 'Scale',
+      detailPage: 'Page',
+      detailClassification: 'Classification',
+      detailAlbum: 'Album',
+      detailLabel: 'Label',
+      detailMode: 'Mode',
+      detailScore: 'Score',
+      detailSamScore: 'SAM score',
+      detailSourcePage: 'Source page',
+      detailBBox: 'BBox (page px)',
+      detailImageSize: 'Image size',
+      detailText: 'Text',
       fileUp: 'Up',
       fileHome: 'Home',
-      fileTreeExpand: 'Show file tree',
-      fileTreeCollapse: 'Hide file tree',
       fileDirError: 'Could not list this folder.',
       fileEmptyDir: 'No files here.',
       fileNoSession: 'Open a chat session to browse its files.',
-      canvasEmpty: 'Click or drag images from the file explorer to add them to the board.',
+      canvasEmpty: 'Use Open to search for files, or drag images and cards.json onto the board.',
       noProvidersTitle: 'No data providers',
       noProvidersBody: 'Install a dependent plugin such as dsh-babylon or dsh-kgv to add a data view here.',
       noTabsTitle: 'No tab open',
@@ -135,6 +165,21 @@ window.__ModuleLoader__.load({
         h('rect', { x: 2, y: 5, width: 14, height: 10, rx: 2, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
         h('path', { d: 'M6 5l1.2-2h3.6L12 5', fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
         h('circle', { cx: 9, cy: 10, r: 3, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4 }),
+      )
+    }
+
+    /** Open glyph: a folder, for opening a searchable file explorer. */
+    function OpenIcon({ size = 16 }) {
+      const s = typeof size === 'number' ? size : 16
+      return h('svg', {
+        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('path', {
+          d: 'M2 5.2h4.5l1.3 1.6H16v7.2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z',
+          fill: 'none', stroke: 'currentColor', strokeWidth: 1.4,
+          strokeLinejoin: 'round', strokeLinecap: 'round',
+        }),
       )
     }
 
@@ -234,6 +279,44 @@ window.__ModuleLoader__.load({
       .dsw-plaza-editor-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
       .dsw-plaza-iconbtn-active { color: var(--dsw-alias-brand-primary); }
       .dsw-plaza-iconbtn:disabled { opacity: 0.45; cursor: default; }
+      .dsw-plaza-openbtn { appearance: none; border: 1px solid transparent; background: transparent;
+        color: var(--dsw-alias-label-secondary); height: 28px; padding: 0 8px; display: inline-flex;
+        align-items: center; justify-content: center; gap: 4px; border-radius: 6px; cursor: pointer;
+        font: inherit; font-size: 12px; flex: none; }
+      .dsw-plaza-openbtn:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-openbtn:disabled { opacity: 0.45; cursor: default; }
+      .dsw-plaza-modal-backdrop { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center;
+        justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0,0,0,0.35); }
+      .dsw-plaza-open-dialog { width: min(720px, 92%); height: min(72vh, 600px); max-height: 92%; display: flex;
+        flex-direction: column; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1);
+        border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,0.3); overflow: hidden; }
+      .dsw-plaza-open-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
+      .dsw-plaza-open-title { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-open-searchrow { flex: none; padding: 10px 12px 6px; }
+      .dsw-plaza-open-search { width: 100%; box-sizing: border-box; background: var(--dsw-alias-bg-base);
+        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
+        font: inherit; font-size: 13px; line-height: 20px; padding: 6px 10px; }
+      .dsw-plaza-open-search:focus { outline: none; border-color: var(--dsw-alias-brand-primary); }
+      .dsw-plaza-detail { display: flex; flex-direction: column; gap: 12px; }
+      .dsw-plaza-detail-heading { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-detail-note { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-detail-preview { display: block; width: 100%; max-height: 220px; object-fit: contain;
+        background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; }
+      .dsw-plaza-detail-preview-note { display: flex; align-items: center; justify-content: center; min-height: 100px;
+        padding: 8px; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2);
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; font-size: 11px;
+        color: var(--dsw-alias-label-tertiary); text-align: center; }
+      .dsw-plaza-detail-section { display: flex; flex-direction: column; gap: 6px; }
+      .dsw-plaza-detail-title { font-size: 12px; font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-detail-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 6px;
+        font-size: 12px; line-height: 17px; }
+      .dsw-plaza-detail-label { color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-detail-value { color: var(--dsw-alias-label-primary); word-break: break-word; white-space: pre-wrap; }
+      .dsw-plaza-detail-text { max-height: 220px; overflow: auto; padding: 8px; box-sizing: border-box;
+        border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-2);
+        color: var(--dsw-alias-label-primary); font-size: 12px; line-height: 17px;
+        white-space: pre-wrap; word-break: break-word; }
       .dsw-plaza-settings { position: absolute; inset: 0; overflow-y: auto; padding: 20px 24px; box-sizing: border-box; }
       .dsw-plaza-settings-title { font-size: 16px; font-weight: 600; color: var(--dsw-alias-label-primary); margin-bottom: 4px; }
       .dsw-plaza-settings-subtitle { font-size: 13px; color: var(--dsw-alias-label-secondary); margin-bottom: 20px; max-width: 560px; }
@@ -300,7 +383,6 @@ window.__ModuleLoader__.load({
       .dsw-plaza-card-foot-empty { padding: 3px 8px; font-size: 10px; line-height: 14px; color: var(--dsw-alias-label-tertiary); }
       .dsw-plaza-card-notice { flex: none; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); white-space: pre-wrap; word-break: break-word; }
       .dsw-plaza-card-notice-error { color: var(--dsw-alias-state-error-primary); }
-      .dsw-plaza-editor-body-flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
       .dsw-plaza-editor-head-col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
       .dsw-plaza-savecfg { display: flex; align-items: center; gap: 6px; width: 100%; }
       .dsw-plaza-savecfg-input { flex: 1; min-width: 0; box-sizing: border-box; background: var(--dsw-alias-bg-base);
@@ -567,6 +649,8 @@ window.__ModuleLoader__.load({
       const [settings, setSettings] = React.useState({ outputPath: '' })
       const [snapshotBusy, setSnapshotBusy] = React.useState(false)
       const [notice, setNotice] = React.useState(null)
+      const [focusedId, setFocusedId] = React.useState(null)
+      const [openDialog, setOpenDialog] = React.useState(false)
       const [configPath, setConfigPath] = React.useState('')
       const [configBusy, setConfigBusy] = React.useState(false)
       const [browserOpen, setBrowserOpen] = React.useState(false)
@@ -576,6 +660,7 @@ window.__ModuleLoader__.load({
       const canvasRef = React.useRef(null)
       const captureRef = React.useRef(null)
       const serializeRef = React.useRef(null)
+      const openFileRef = React.useRef(null)
 
       React.useEffect(() => {
         if (api === null) return
@@ -669,6 +754,11 @@ window.__ModuleLoader__.load({
       const status = tabRecord.tabId === displayActiveId ? tabRecord.status : 'loading'
 
       React.useEffect(() => {
+        setFocusedId(null)
+        setOpenDialog(false)
+      }, [displayActiveId])
+
+      React.useEffect(() => {
         if (api === null || displayActiveId === null) {
           setTabRecord({ tabId: null, status: 'idle', record: null })
           return
@@ -743,8 +833,14 @@ window.__ModuleLoader__.load({
 
       const registerCapture = React.useCallback((fn) => { captureRef.current = fn }, [])
       const registerSerialize = React.useCallback((fn) => { serializeRef.current = fn }, [])
+      const registerOpenFile = React.useCallback((fn) => {
+        openFileRef.current = typeof fn === 'function' ? fn : null
+      }, [])
 
-      const toggleSettings = () => setViewMode((mode) => (mode === 'settings' ? 'plaza' : 'settings'))
+      const toggleSettings = () => {
+        setOpenDialog(false)
+        setViewMode((mode) => (mode === 'settings' ? 'plaza' : 'settings'))
+      }
 
       const saveSetting = (key, value) => {
         const next = { ...settings, [key]: value }
@@ -889,6 +985,14 @@ window.__ModuleLoader__.load({
           ),
           h('button', {
             type: 'button',
+            className: 'dsw-plaza-openbtn',
+            'aria-label': en.openFile,
+            title: en.openFile,
+            disabled: activeTab === null || activeProvider === null || !activeProvider.openable || viewMode === 'settings',
+            onClick: () => setOpenDialog(true),
+          }, h(OpenIcon), h('span', null, en.open)),
+          h('button', {
+            type: 'button',
             className: 'dsw-plaza-iconbtn',
             'aria-label': en.snapshot,
             title: en.snapshot,
@@ -927,7 +1031,19 @@ window.__ModuleLoader__.load({
                         : h('div', { className: 'dsw-plaza-empty-title' }, en.noTabsTitle),
                       h('div', { className: 'dsw-plaza-empty-body' }, providers.length === 0 ? en.noProvidersBody : en.noTabsBody))
                   : h('div', { className: 'dsw-plaza-canvas', ref: canvasRef },
-                      h(activeProvider.canvas, { key: activeTab.id, record, status, onChange, plaza: api, providerId: activeTab.providerId, registerCapture, registerSerialize, sessionId }))),
+                      h(activeProvider.canvas, {
+                        key: activeTab.id,
+                        record,
+                        status,
+                        onChange,
+                        plaza: api,
+                        providerId: activeTab.providerId,
+                        registerCapture,
+                        registerSerialize,
+                        registerOpenFile,
+                        onFocus: setFocusedId,
+                        sessionId,
+                      }))),
           viewMode === 'plaza'
             ? h('div', {
                 className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
@@ -988,22 +1104,41 @@ window.__ModuleLoader__.load({
                           : null,
                       ),
                 ),
-                h('div', { className: cx('dsw-plaza-editor-body', activeProvider?.id === CANVAS_PROVIDER_ID && 'dsw-plaza-editor-body-flush') },
+                h('div', { className: 'dsw-plaza-editor-body' },
                   activeTab === null || activeProvider === null
                     ? null
-                    : h(activeProvider.editor, { record, status, onChange, plaza: api, providerId: activeTab.providerId, sessionId })),
+                    : h(activeProvider.editor, {
+                        record,
+                        status,
+                        onChange,
+                        plaza: api,
+                        providerId: activeTab.providerId,
+                        sessionId,
+                        focusedId,
+                      })),
               )
             : null,
           notice !== null
             ? h('div', { className: cx('dsw-plaza-toast', notice.kind === 'error' && 'dsw-plaza-toast-error') }, notice.text)
+            : null,
+          openDialog
+            ? h(FileOpenDialog, {
+                sessionId,
+                onOpen: async (path) => {
+                  const opener = openFileRef.current
+                  if (typeof opener !== 'function') throw new Error(en.openUnsupported)
+                  await opener(path)
+                },
+                onClose: () => setOpenDialog(false),
+              })
             : null,
         ),
       )
     }
 
     // =====================================================================
-    // Built-in "PureRef" data view (PureRef-style pan/zoom canvas) + file explorer.
-    // Ported from dsh-library's pan/zoom canvas and terminal-backed file tree.
+    // Built-in "PureRef" data view: pan/zoom canvas, searchable file picker,
+    // and a selected-node detail panel. Ported from dsh-library's canvas.
     // =====================================================================
     const CANVAS_PROVIDER_ID = 'canvas'
     const CANVAS_MIN_SCALE = 0.05
@@ -1038,12 +1173,29 @@ window.__ModuleLoader__.load({
       const idx = trimmed.lastIndexOf('/')
       return idx <= 0 ? '/' : trimmed.slice(0, idx)
     }
+    function relativeToDir(base, path) {
+      const root = String(base ?? '').replace(/\/+$/, '')
+      const target = String(path ?? '')
+      if (root === '') return target
+      const prefix = root + '/'
+      return target.startsWith(prefix) ? target.slice(prefix.length) : target
+    }
     function clampScale(s) {
       return Math.min(CANVAS_MAX_SCALE, Math.max(CANVAS_MIN_SCALE, s))
     }
     function imageMimeFor(name) {
       const m = /\.([a-z0-9]+)$/i.exec(String(name || ''))
       return (m != null && IMAGE_MIMES[m[1].toLowerCase()]) || 'application/octet-stream'
+    }
+    function isTypingTarget(target) {
+      if (target == null) return false
+      if (target.isContentEditable === true) return true
+      if (typeof target.closest === 'function' && target.closest('[contenteditable="true"]') != null) return true
+      const tag = target.tagName
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT'
+    }
+    function globEscape(value) {
+      return String(value ?? '').replace(/[\\*?[\]]/g, '\\$&')
     }
 
     // ---- Card-model albums (pocr / docs/CARD_MODEL.md) ----
@@ -1366,7 +1518,6 @@ window.__ModuleLoader__.load({
 
     // ---- Last working directory (localStorage, best-effort) ----
     const CWD_KEY = 'dsh-plaza.lastCwd'
-    const FOLD_KEY = 'dsh-plaza.fileTreeFolded'
     function readLastCwd() {
       try {
         const value = window.localStorage.getItem(CWD_KEY)
@@ -1417,21 +1568,19 @@ window.__ModuleLoader__.load({
       return url
     }
 
-    // ---- File explorer (rendered in the right-side editor panel) ----
-    function FileTree({ sessionId, onAddFile }) {
+    // ---- Searchable file explorer (opened from the top-bar Open button) ----
+    function FileOpenDialog({ sessionId, onOpen, onClose }) {
       const [cwd, setCwd] = React.useState(null)
       const [homePath, setHomePath] = React.useState(null)
       const [entries, setEntries] = React.useState({ status: 'loading', dirs: [], files: [] })
+      const [query, setQuery] = React.useState('')
+      const [search, setSearch] = React.useState({ status: 'idle', files: [], message: null })
+      const [busy, setBusy] = React.useState(false)
+      const [error, setError] = React.useState(null)
       const mounted = React.useRef(true)
       const restoredRef = React.useRef(false)
-      const [folded, setFolded] = React.useState(() => {
-        try { return window.localStorage.getItem(FOLD_KEY) === '1' } catch { return false }
-      })
-      const toggleFold = () => setFolded((prev) => {
-        const next = !prev
-        try { window.localStorage.setItem(FOLD_KEY, next ? '1' : '0') } catch { /* noop */ }
-        return next
-      })
+      const dialogRef = React.useRef(null)
+      const searchRef = React.useRef(null)
 
       React.useEffect(() => {
         mounted.current = true
@@ -1449,16 +1598,13 @@ window.__ModuleLoader__.load({
             if (mounted.current) setEntries({ status: 'error', dirs: [], files: [], message: (error && error.message) || String(error) })
           }
         })()
-        return () => {
-          mounted.current = false
-          void closeShell()
-        }
+        return () => { mounted.current = false }
       }, [sessionId])
 
       React.useEffect(() => { if (cwd != null) writeLastCwd(cwd) }, [cwd])
 
       React.useEffect(() => {
-        if (folded || cwd == null || sessionId == null || remote == null) return
+        if (cwd == null || sessionId == null || remote == null) return undefined
         let cancelled = false
         setEntries({ status: 'loading', dirs: [], files: [] })
         runShell(sessionId, 'ls -1p --color=never -- ' + shellQuote(cwd))
@@ -1491,55 +1637,192 @@ window.__ModuleLoader__.load({
             }
           })
         return () => { cancelled = true }
-      }, [cwd, sessionId, folded])
+      }, [cwd, sessionId, homePath])
 
-      if (sessionId == null) {
-        return h('div', { className: 'dsw-plaza-fs' },
-          h('div', { className: 'dsw-plaza-tree-note' }, en.fileNoSession))
+      React.useEffect(() => {
+        const term = query.trim()
+        if (term === '') {
+          setSearch({ status: 'idle', files: [], message: null })
+          return undefined
+        }
+        if (cwd == null || sessionId == null || remote == null) return undefined
+        let cancelled = false
+        setSearch({ status: 'loading', files: [], message: null })
+        const timer = setTimeout(() => {
+          const pattern = '*' + globEscape(term) + '*'
+          const command = 'timeout 12s find ' + shellQuote(cwd)
+            + ' -maxdepth 8 \\( -type d \\( -name .git -o -name node_modules -o -name .venv'
+            + ' -o -name .cache -o -name __pycache__ -o -name models \\) -prune \\)'
+            + ' -o -type f -iname ' + shellQuote(pattern) + ' -print 2>/dev/null'
+            + ' | sort'
+            + ' | head -n 200'
+          runShell(sessionId, command)
+            .then((out) => {
+              if (cancelled) return
+              const files = out.split('\n')
+                .map((line) => line.trim())
+                .filter((path) => path !== '')
+                .map((path) => ({ path, name: basename(path) }))
+              setSearch({
+                status: 'ready',
+                files,
+                message: files.length >= 200 ? en.openResultLimit : null,
+              })
+            })
+            .catch((error) => {
+              if (cancelled) return
+              setSearch({ status: 'error', files: [], message: (error && error.message) || String(error) })
+            })
+        }, 250)
+        return () => { cancelled = true; clearTimeout(timer) }
+      }, [query, cwd, sessionId])
+
+      React.useEffect(() => {
+        const previous = typeof document !== 'undefined' ? document.activeElement : null
+        if (searchRef.current != null) {
+          try { searchRef.current.focus() } catch { /* noop */ }
+        }
+        return () => {
+          if (previous != null && typeof previous.focus === 'function' && previous.isConnected !== false) {
+            try { previous.focus() } catch { /* noop */ }
+          }
+        }
+      }, [])
+
+      React.useEffect(() => {
+        const onKey = (event) => {
+          if (event.key === 'Escape') {
+            onClose()
+            return
+          }
+          if (event.key !== 'Tab') return
+          const root = dialogRef.current
+          if (root == null) return
+          const focusable = Array.from(root.querySelectorAll(
+            'button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])',
+          )).filter((element) => element.offsetParent !== null)
+          if (focusable.length === 0) {
+            event.preventDefault()
+            return
+          }
+          const first = focusable[0]
+          const last = focusable[focusable.length - 1]
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [onClose])
+
+      const choose = async (path) => {
+        if (busy) return
+        setBusy(true)
+        setError(null)
+        try {
+          await onOpen(path)
+          setBusy(false)
+          onClose()
+        } catch (caught) {
+          setBusy(false)
+          setError(caught != null && caught.message ? caught.message : String(caught))
+        }
       }
 
       const goUp = () => { if (cwd != null) setCwd(parentDir(cwd)) }
       const goHome = () => { if (homePath != null) setCwd(homePath) }
+      const term = query.trim()
+      const selected = search.files
 
-      if (folded) {
-        return h('div', { className: 'dsw-plaza-fs' },
-          h('div', { className: 'dsw-plaza-fs-toolbar' },
-            h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: toggleFold, title: en.fileTreeExpand, 'aria-label': en.fileTreeExpand }, '«')))
-      }
-
-      return h('div', { className: 'dsw-plaza-fs' },
-        h('div', { className: 'dsw-plaza-fs-toolbar' },
-          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goUp, title: en.fileUp, 'aria-label': en.fileUp }, '↑'),
-          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goHome, title: en.fileHome, 'aria-label': en.fileHome }, '⌂'),
-          h('span', { className: 'dsw-plaza-fs-path', title: cwd ?? '' }, cwd ?? ''),
-          h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: toggleFold, title: en.fileTreeCollapse, 'aria-label': en.fileTreeCollapse }, '»')),
-        h('div', { className: 'dsw-plaza-fs-list' },
-          entries.status === 'loading'
-            ? h('div', { className: 'dsw-plaza-tree-note' }, '…')
-            : entries.status === 'error'
-              ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileDirError + (entries.message != null ? ': ' + entries.message : ''))
+      let listBody
+      if (term !== '') {
+        listBody = search.status === 'loading'
+          ? h('div', { className: 'dsw-plaza-tree-note' }, en.openSearching)
+          : search.status === 'error'
+            ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileDirError + (search.message != null ? ': ' + search.message : ''))
+            : selected.length === 0
+              ? h('div', { className: 'dsw-plaza-tree-note' }, en.openNoMatch)
               : h('div', null,
-                  entries.files.some((f) => f.name === 'cards.json')
-                    ? h('div', { className: 'dsw-plaza-tree-note' }, en.cardHint)
+                  search.message != null
+                    ? h('div', { className: 'dsw-plaza-tree-note' }, search.message)
                     : null,
-                  entries.dirs.map((d) => h('button', { type: 'button', key: d.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(d.path) },
-                    h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
-                    h('span', null, d.name))),
-                  entries.files.map((f) => h('button', {
-                    type: 'button', key: f.path, className: 'dsw-plaza-tree-row',
-                    draggable: true,
-                    title: f.name,
-                    onDragStart: (event) => {
-                      event.dataTransfer.setData('text/plain', f.path)
-                      event.dataTransfer.effectAllowed = 'copy'
-                    },
-                    onClick: () => onAddFile(f.path),
+                  selected.map((file) => h('button', {
+                    type: 'button', key: file.path, className: 'dsw-plaza-tree-row', title: file.path,
+                    disabled: busy, onClick: () => { void choose(file.path) },
                   },
                     h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, ' '),
-                    h('span', null, f.name))),
-                  entries.dirs.length === 0 && entries.files.length === 0
-                    ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileEmptyDir)
-                    : null)))
+                    h('span', null, relativeToDir(cwd, file.path)))))
+      } else if (entries.status === 'loading') {
+        listBody = h('div', { className: 'dsw-plaza-tree-note' }, '…')
+      } else if (entries.status === 'error') {
+        listBody = h('div', { className: 'dsw-plaza-tree-note' }, en.fileDirError + (entries.message != null ? ': ' + entries.message : ''))
+      } else {
+        listBody = h('div', null,
+          entries.files.some((file) => file.name === 'cards.json')
+            ? h('div', { className: 'dsw-plaza-tree-note' }, en.cardHint)
+            : null,
+          entries.dirs.map((dir) => h('button', {
+            type: 'button', key: dir.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(dir.path),
+          },
+            h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
+            h('span', null, dir.name))),
+          entries.files.map((file) => h('button', {
+            type: 'button', key: file.path, className: 'dsw-plaza-tree-row', title: file.path,
+            disabled: busy, onClick: () => { void choose(file.path) },
+          },
+            h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, ' '),
+            h('span', null, file.name))),
+          entries.dirs.length === 0 && entries.files.length === 0
+            ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileEmptyDir)
+            : null)
+      }
+
+      return h('div', {
+        className: 'dsw-plaza-modal-backdrop',
+        onPointerDown: (event) => { if (event.target === event.currentTarget) onClose() },
+      },
+        h('div', {
+          className: 'dsw-plaza-open-dialog',
+          ref: dialogRef,
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-label': en.openFile,
+        },
+          h('div', { className: 'dsw-plaza-open-head' },
+            h('div', { className: 'dsw-plaza-open-title' }, en.openFile),
+            h('button', {
+              type: 'button', className: 'dsw-plaza-iconbtn', title: en.browserClose,
+              'aria-label': en.browserClose, onClick: onClose,
+            }, '×')),
+          h('div', { className: 'dsw-plaza-open-searchrow' },
+            h('input', {
+              ref: searchRef,
+              type: 'search',
+              className: 'dsw-plaza-open-search',
+              value: query,
+              placeholder: en.openSearchPlaceholder,
+              'aria-label': en.openSearchPlaceholder,
+              spellCheck: false,
+              onChange: (event) => setQuery(event.target.value),
+            })),
+          busy
+            ? h('div', { className: 'dsw-plaza-tree-note', role: 'status' }, en.openOpening)
+            : null,
+          error != null
+            ? h('div', { className: 'dsw-plaza-card-notice dsw-plaza-card-notice-error' }, error)
+            : null,
+          sessionId == null
+            ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileNoSession)
+            : h('div', { className: 'dsw-plaza-fs' },
+                h('div', { className: 'dsw-plaza-fs-toolbar' },
+                  h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goUp, title: en.fileUp, 'aria-label': en.fileUp }, '↑'),
+                  h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goHome, title: en.fileHome, 'aria-label': en.fileHome }, '⌂'),
+                  h('span', { className: 'dsw-plaza-fs-path', title: cwd ?? '' }, cwd ?? '')),
+                h('div', { className: 'dsw-plaza-fs-list', 'aria-live': 'polite' }, listBody))))
     }
 
     // ---- Directory picker for the configuration save path ----
@@ -1618,6 +1901,20 @@ window.__ModuleLoader__.load({
       const row = Math.floor(index / 6)
       return { id: genId(), path, name: basename(path), x: 60 + col * 48, y: 60 + row * 48, scale: 1 }
     }
+    function recordImages(record) {
+      if (Array.isArray(record?.images)) return record.images
+      if (typeof record?.selectedPath === 'string' && record.selectedPath !== '') {
+        return [{
+          id: 'legacy',
+          path: record.selectedPath,
+          name: basename(record.selectedPath),
+          x: 0,
+          y: 0,
+          scale: 1,
+        }]
+      }
+      return []
+    }
 
     function BoardImage({ image, sessionId, selected }) {
       const file = useFileText(sessionId, image.path)
@@ -1640,7 +1937,7 @@ window.__ModuleLoader__.load({
     function CardBox({ cardBox, sessionId, selected, showAnnotations, onSelect }) {
       const [textOpen, setTextOpen] = React.useState(false)
       const album = useCardAlbum(sessionId, cardBox.albumPath)
-      const card = album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
+      const card = cardBox !== null && album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
         ? (album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId) ?? null)
         : null
       const relativeImage = card !== null && card.image !== null && typeof card.image === 'object'
@@ -1717,65 +2014,125 @@ window.__ModuleLoader__.load({
             : h('div', { className: 'dsw-plaza-card-foot-empty' }, card !== null ? en.cardNoText : '')))
     }
 
-    // ---- Provider: pure-ref board (canvas) + file explorer (editor) ----
-    function CanvasFileExplorer({ record, onChange, sessionId }) {
-      const [notice, setNotice] = React.useState(null)
-      const recordRef = React.useRef(record)
-      recordRef.current = record
-      const busyRef = React.useRef(false)
-
-      const addFile = async (path) => {
-        const current = recordRef.current ?? {}
-        if (!/\.json$/i.test(path)) {
-          const images = Array.isArray(current.images) ? current.images : []
-          onChange({ ...current, images: [...images, makeImage(path, images.length)] })
-          return
-        }
-        if (busyRef.current) return
-        busyRef.current = true
-        setNotice(null)
-        try {
-          const doc = await loadCardAlbum(sessionId, path, { fresh: true })
-          const latest = recordRef.current ?? {}
-          const existingCards = Array.isArray(latest.cards) ? latest.cards : []
-          const prepared = prepareCardImport(doc, path, existingCards)
-          const origin = prepared.origin ?? nextCardImportOrigin(prepared.cards)
-          const additions = layoutNewCardBoxes(doc, path, prepared.cards, origin.x, origin.y)
-          if (additions.length === 0) {
-            if (prepared.replaced) {
-              onChange({ ...latest, cards: prepared.cards })
-              setNotice({ kind: 'info', text: `${en.cardImportReloaded} (${basename(path)})` })
-            } else {
-              setNotice({ kind: 'info', text: en.cardImportNone })
-            }
-            return
-          }
-          onChange({ ...latest, cards: [...prepared.cards, ...additions] })
-          setNotice({
-            kind: 'info',
-            text: `${additions.length} ${prepared.replaced ? en.cardImportReloaded : en.cardImportDone} (${basename(path)})`,
-          })
-        } catch (error) {
-          const message = error != null && error.message === 'not a card model album'
-            ? en.cardImportNotAlbum
-            : en.cardImportError + (error != null && error.message ? ': ' + error.message : '')
-          setNotice({ kind: 'error', text: message })
-        } finally {
-          busyRef.current = false
-        }
-      }
-
-      return h('div', { className: 'dsw-plaza-fs' },
-        notice != null
-          ? h('div', { className: cx('dsw-plaza-card-notice', notice.kind === 'error' && 'dsw-plaza-card-notice-error') }, notice.text)
-          : null,
-        h(FileTree, {
-          sessionId,
-          onAddFile: addFile,
-        }))
+    // ---- PureRef selected-node detail panel (the right-side panel body) ----
+    function DetailRow({ label, value }) {
+      if (value === null || value === undefined || value === '') return null
+      return h('div', { className: 'dsw-plaza-detail-row' },
+        h('div', { className: 'dsw-plaza-detail-label' }, label),
+        h('div', { className: 'dsw-plaza-detail-value' }, value))
     }
 
-    function InfiniteCanvasView({ record, status, sessionId, onChange, registerSerialize }) {
+    function PureRefDetails({ record, sessionId, focusedId }) {
+      const cards = Array.isArray(record?.cards) ? record.cards : []
+      const images = recordImages(record)
+      const cardBox = cards.find((item) => item !== null && typeof item === 'object' && item.id === focusedId) ?? null
+      const image = images.find((item) => item !== null && typeof item === 'object' && item.id === focusedId) ?? null
+      const albumPath = cardBox !== null && typeof cardBox.albumPath === 'string' ? cardBox.albumPath : null
+      const album = useCardAlbum(sessionId, albumPath)
+      const card = cardBox !== null && album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
+        ? (album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId) ?? null)
+        : null
+
+      let imagePath = null
+      if (image !== null && typeof image.path === 'string') {
+        imagePath = image.path
+      } else if (card !== null && card.image !== null && typeof card.image === 'object' && typeof card.image.path === 'string') {
+        imagePath = resolveFromDir(parentDir(albumPath), card.image.path)
+      } else if (cardBox !== null && typeof cardBox.imagePath === 'string') {
+        imagePath = resolveFromDir(parentDir(albumPath), cardBox.imagePath)
+      }
+      const file = useFileText(sessionId, imagePath)
+      const url = useObjectUrl(file.data, imagePath != null ? imageMimeFor(imagePath) : null)
+      const preview = file.status === 'ready' && url != null
+        ? h('img', {
+            className: 'dsw-plaza-detail-preview',
+            src: url,
+            alt: image !== null ? image.name : (cardBox !== null ? cardBox.cardId : 'preview'),
+            draggable: false,
+          })
+        : imagePath != null
+          ? h('div', { className: 'dsw-plaza-detail-preview-note' },
+              file.status === 'error' ? en.cardLoadError : file.status === 'idle' ? en.cardNoImage : en.loading)
+          : null
+
+      if (focusedId == null) {
+        return h('div', { className: 'dsw-plaza-detail' },
+          h('div', { className: 'dsw-plaza-detail-heading' }, en.detailTitle),
+          h('div', { className: 'dsw-plaza-detail-note' }, en.detailSelect))
+      }
+      if (image === null && cardBox === null) {
+        return h('div', { className: 'dsw-plaza-detail' },
+          h('div', { className: 'dsw-plaza-detail-heading' }, en.detailTitle),
+          h('div', { className: 'dsw-plaza-detail-note' }, en.detailNotFound))
+      }
+      if (image !== null) {
+        return h('div', { className: 'dsw-plaza-detail' },
+          h('div', { className: 'dsw-plaza-detail-heading' }, en.detailImage),
+          preview !== null ? h('div', { className: 'dsw-plaza-detail-section' }, preview) : null,
+          h('div', { className: 'dsw-plaza-detail-section' },
+            h(DetailRow, { label: en.detailType, value: en.detailImage }),
+            h(DetailRow, { label: en.detailName, value: image.name }),
+            h(DetailRow, { label: en.detailPath, value: image.path }),
+            h(DetailRow, { label: en.detailPosition, value: `${image.x}, ${image.y}` }),
+            h(DetailRow, { label: en.detailScale, value: String(image.scale ?? 1) })))
+      }
+
+      const classification = card !== null ? card.classification : cardBox.classification
+      const page = card !== null ? card.page : cardBox.page
+      const relativeImage = card !== null && card.image !== null && typeof card.image === 'object'
+        ? card.image.path
+        : cardBox.imagePath
+      const imageWidth = card !== null && card.image !== null && typeof card.image === 'object'
+        ? card.image.width
+        : cardBox.imageWidth
+      const imageHeight = card !== null && card.image !== null && typeof card.image === 'object'
+        ? card.image.height
+        : cardBox.imageHeight
+      const text = card !== null && typeof card.text === 'string' ? card.text : ''
+      let textNote = ''
+      if (card === null) {
+        if (album.status === 'error') textNote = en.cardAlbumError
+        else if (album.status === 'ready') textNote = en.cardNotFound
+        else textNote = en.loading
+      } else if (text === '') {
+        textNote = en.cardNoText
+      }
+
+      return h('div', { className: 'dsw-plaza-detail' },
+        h('div', { className: 'dsw-plaza-detail-heading' }, en.detailCard),
+        preview !== null ? h('div', { className: 'dsw-plaza-detail-section' }, preview) : null,
+        h('div', { className: 'dsw-plaza-detail-section' },
+          h(DetailRow, { label: en.detailType, value: en.detailCard }),
+          h(DetailRow, { label: en.detailId, value: cardBox.cardId }),
+          h(DetailRow, { label: en.detailPage, value: page != null ? String(page) : null }),
+          h(DetailRow, { label: en.detailClassification, value: classification }),
+          h(DetailRow, { label: en.detailAlbum, value: albumPath }),
+          h(DetailRow, { label: en.detailPath, value: relativeImage }),
+          h(DetailRow, {
+            label: en.detailImageSize,
+            value: Number.isFinite(imageWidth) && Number.isFinite(imageHeight) ? `${imageWidth} × ${imageHeight}` : null,
+          }),
+          h(DetailRow, { label: en.detailLabel, value: card?.label ?? null }),
+          h(DetailRow, { label: en.detailMode, value: card?.mode ?? null }),
+          h(DetailRow, { label: en.detailScore, value: card?.score != null ? String(card.score) : null }),
+          h(DetailRow, { label: en.detailSamScore, value: card?.sam_score != null ? String(card.sam_score) : null }),
+          h(DetailRow, { label: en.detailSourcePage, value: card?.source_page ?? null }),
+          h(DetailRow, {
+            label: en.detailBBox,
+            value: Array.isArray(card?.bbox_px) ? card.bbox_px.join(', ') : null,
+          }),
+          h(DetailRow, { label: en.detailPosition, value: `${cardBox.x}, ${cardBox.y}` }),
+          h(DetailRow, { label: en.detailScale, value: String(cardBox.scale ?? 1) })),
+        h('div', { className: 'dsw-plaza-detail-section' },
+          h('div', { className: 'dsw-plaza-detail-title' }, en.detailText),
+          text !== ''
+            ? h('div', { className: 'dsw-plaza-detail-text' }, text)
+            : h('div', { className: 'dsw-plaza-detail-note' }, textNote)))
+    }
+
+    function InfiniteCanvasView({
+      record, status, sessionId, onChange, registerSerialize, registerOpenFile, onFocus,
+    }) {
       const viewportRef = React.useRef(null)
       const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0 })
       const viewRef = React.useRef(view)
@@ -1788,12 +2145,7 @@ window.__ModuleLoader__.load({
       const recordRef = React.useRef(record)
       recordRef.current = record
 
-      const rawImages = record?.images
-      const images = Array.isArray(rawImages)
-        ? rawImages
-        : (typeof record?.selectedPath === 'string' && record.selectedPath !== ''
-            ? [{ id: 'legacy', path: record.selectedPath, name: basename(record.selectedPath), x: 0, y: 0, scale: 1 }]
-            : [])
+      const images = recordImages(record)
       const cards = Array.isArray(record?.cards) ? record.cards : []
 
       const commit = (next) => { viewRef.current = next; setView(next) }
@@ -1811,6 +2163,13 @@ window.__ModuleLoader__.load({
       React.useEffect(() => () => {
         if (noticeTimerRef.current != null) clearTimeout(noticeTimerRef.current)
       }, [])
+      React.useEffect(() => {
+        if (typeof onFocus === 'function') onFocus(selectedId)
+      }, [selectedId, onFocus])
+      React.useEffect(() => {
+        if (typeof onFocus !== 'function') return undefined
+        return () => onFocus(null)
+      }, [onFocus])
 
       // Restore the persisted viewport (zoom/pan) once the tab's record is ready.
       const restoredRef = React.useRef(false)
@@ -1844,6 +2203,72 @@ window.__ModuleLoader__.load({
         registerSerialize(() => serializeRef.current())
         return () => registerSerialize(null)
       }, [registerSerialize])
+
+      // File-opener for Plaza's top-bar Open button. Uses the same import
+      // rules as drag/drop: cards.json reloads/extends the board; images are
+      // placed near the visible viewport centre (leaving room for the editor).
+      const revealPoint = (x, y) => {
+        const vp = viewportRef.current
+        if (vp == null) return
+        commit({ scale: 1, ox: vp.clientWidth * 0.35 - x, oy: vp.clientHeight * 0.3 - y })
+      }
+      const openFileRef = React.useRef(null)
+      openFileRef.current = async (path) => {
+        const latest = recordRef.current ?? {}
+        if (/\.json$/i.test(path)) {
+          let doc
+          try {
+            doc = await loadCardAlbum(sessionId, path, { fresh: true })
+          } catch (error) {
+            const message = error != null && error.message === 'not a card model album'
+              ? en.cardImportNotAlbum
+              : en.cardImportError + (error != null && error.message ? ': ' + error.message : '')
+            throw new Error(message)
+          }
+          const existingCards = Array.isArray(latest.cards) ? latest.cards : []
+          const prepared = prepareCardImport(doc, path, existingCards)
+          const origin = prepared.origin ?? nextCardImportOrigin(prepared.cards)
+          const additions = layoutNewCardBoxes(doc, path, prepared.cards, origin.x, origin.y)
+          setSelectedId(null)
+          if (additions.length === 0) {
+            if (prepared.replaced) {
+              onChange({ ...latest, cards: prepared.cards })
+              showBoardNotice(`${en.cardImportReloaded} (${basename(path)})`)
+            } else {
+              showBoardNotice(en.cardImportNone)
+            }
+            return
+          }
+          onChange({ ...latest, cards: [...prepared.cards, ...additions] })
+          revealPoint(origin.x, origin.y)
+          showBoardNotice(`${additions.length} ${prepared.replaced ? en.cardImportReloaded : en.cardImportDone} (${basename(path)})`)
+          return
+        }
+        if (!IMAGE_EXT_RE.test(path)) {
+          throw new Error(en.openUnsupportedFile + ': ' + basename(path))
+        }
+        const currentImages = Array.isArray(latest.images) ? latest.images : []
+        const vp = viewportRef.current
+        let x = 60
+        let y = 60
+        if (vp != null) {
+          const v = viewRef.current
+          x = (vp.clientWidth * 0.35 - v.ox) / v.scale
+          y = (vp.clientHeight * 0.3 - v.oy) / v.scale
+        } else {
+          const fallback = makeImage(path, currentImages.length)
+          x = fallback.x
+          y = fallback.y
+        }
+        setSelectedId(null)
+        onChange({ ...latest, images: [...currentImages, { id: genId(), path, name: basename(path), x, y, scale: 1 }] })
+        showBoardNotice(`${en.imageAdded} (${basename(path)})`)
+      }
+      React.useEffect(() => {
+        if (typeof registerOpenFile !== 'function') return undefined
+        registerOpenFile((path) => openFileRef.current(path))
+        return () => registerOpenFile(null)
+      }, [registerOpenFile])
 
       const removeSelected = () => {
         if (selectedId == null) return
@@ -1884,6 +2309,9 @@ window.__ModuleLoader__.load({
       React.useEffect(() => {
         if (selectedId == null) return
         const onKey = (event) => {
+          if (isTypingTarget(event.target)) return
+          if (event.target != null && typeof event.target.closest === 'function'
+            && event.target.closest('.dsw-plaza-open-dialog') != null) return
           if (event.key === 'Delete' || event.key === 'Backspace') {
             event.preventDefault()
             if (images.some((img) => img.id === selectedId)) {
@@ -2141,7 +2569,13 @@ window.__ModuleLoader__.load({
         plazaApi = plaza
 
         // Built-in "PureRef" data view — the default tab type.
-        plaza.register({ id: CANVAS_PROVIDER_ID, label: 'PureRef', canvas: InfiniteCanvasView, editor: CanvasFileExplorer })
+        plaza.register({
+          id: CANVAS_PROVIDER_ID,
+          label: 'PureRef',
+          canvas: InfiniteCanvasView,
+          editor: PureRefDetails,
+          openable: true,
+        })
 
         ctx.effect(() => ctx.reflect.provide('plazaClient', plaza), 'plaza: client service')
 

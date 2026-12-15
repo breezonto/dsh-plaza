@@ -65,10 +65,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 ### Browser half — `client.js`
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
-   - `register({ id, label, canvas, editor })` — dependent Client plugins call
-     this; `canvas`/`editor` are React components receiving
-     `{ record, status, onChange, plaza, providerId, registerCapture,
-     registerSerialize }`.
+   - `register({ id, label, canvas, editor, openable })` — dependent Client
+     plugins call this; `canvas`/`editor` are React components. `canvas`
+     receives `{ record, status, onChange, plaza, providerId, registerCapture,
+     registerSerialize, registerOpenFile, onFocus }`; `editor` receives
+     `{ record, status, onChange, plaza, providerId, sessionId, focusedId }`.
+     `openable: true` enables the top-bar **Open** file picker.
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
    - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
      `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
@@ -77,8 +79,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 3. **`PlazaView`** (registered into `main`, key `plaza`) — owns `providers`
    (subscribed to `plazaClient`), the tab list + active tab id, the loaded
    `record`, the editor open/width, the view mode (`plaza` | `settings`), the
-   settings, and the snapshot toast. It renders the header (title, tab manager,
-   snapshot/settings/editor icons) and the body (canvas + editor, or the
+   settings, the focused node id, the Open dialog state, and the snapshot
+   toast. It renders the header (title, tab manager, open/snapshot/settings/
+   editor icons) and the body (canvas + editor, the Open dialog, or the
    settings page). The editor head carries the tab-name box and, on the row
    below it, the **Save configuration** row (`Input Box | Browse Path | Save
    Button`), which calls the provider's registered `serialize` (or falls back to
@@ -92,18 +95,23 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 6. **`PlazaErrorBoundary`** — wraps the view so a render error shows a message
    instead of a blank (abdicated) panel.
 7. **`PathBrowser`** — an in-panel directory picker behind the **Browse** button
-   that lists folders via the terminal-backed `ls` helper (reused from
-   `FileTree`) and fills the save-path input with the chosen folder.
-8. **Icons** — `PlazaIcon`, `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`,
-   `SettingsIcon` (inline SVG, theme-token/currentColor).
-9. **Slots registered**:
+   that lists folders via the terminal-backed `ls` helper and fills the
+   save-path input with the chosen folder.
+8. **`FileOpenDialog`** — the top-bar **Open** modal: directory browsing with
+   `ls`, recursive filename search with a pruned `find | grep`, and a
+   search input. Selecting a file calls the active canvas's registered
+   `openFile` handler. `FileOpenDialog` is the only file-tree UI now; the
+   right-side editor no longer hosts one.
+9. **Icons** — `PlazaIcon`, `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`,
+   `OpenIcon`, `SettingsIcon` (inline SVG, theme-token/currentColor).
+10. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
-10. **PureRef card-model boxes** — `InfiniteCanvasView` renders `record.images`
-    (plain board images) and `record.cards` (card-model boxes). Clicking or
-    dropping a `cards.json` in the `CanvasFileExplorer` reads the album through
-    `workspaceFiles.readBytes` (module cache `albumCache`), adds one `CardBox`
-    per card at grid positions, and persists only
+11. **PureRef card-model boxes** — `InfiniteCanvasView` renders `record.images`
+    (plain board images) and `record.cards` (card-model boxes). Opening a
+    `cards.json` (via the top-bar **Open** dialog or drag/drop) reads the album
+    through `workspaceFiles.readBytes` (module cache `albumCache`), adds one
+    `CardBox` per card at grid positions, and persists only
     `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
     imageHeight, x, y, scale }`. `CardBox` draws the page image plus overlay rectangles
     derived from `text_blocks[].bbox_px` / `pictures[].bbox_px`; the `T` board
@@ -111,7 +119,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     render the crop as the card image and typically have no overlays; the
     footer is a disclosure button that expands/collapses `card.text`. Card
     boxes share the board's drag/select/delete handling with images, and the
-    provider's `serialize` returns `{ images, cards, view }`.
+    provider's `serialize` returns `{ images, cards, view }`. The canvas
+    registers `registerOpenFile` for the Open dialog and calls `onFocus` with
+    the selected node id; the `PureRefDetails` editor panel (replacing the old
+    file tree) shows that node's metadata, preview, and full text.
 
 ## Data flow
 
@@ -124,8 +135,9 @@ dependent plugin (Client)                      dependent plugin (Host)
 PlazaView
   ├─ getState() ──▶ tabs + activeTabId (restored)
   ├─ getTab(id) ──▶ record
-  ├─ canvas(record, onChange, registerCapture)
-  ├─ editor(record, onChange)
+  ├─ canvas(record, onChange, registerCapture, registerSerialize, registerOpenFile, onFocus)
+  ├─ editor(record, onChange, focusedId)
+  ├─ Open dialog ──▶ active canvas's openFile(path)
   ├─ snapshot → capture() | canvas.toDataURL → saveSnapshot(dataUrl) ──▶ host writes PNG
   ├─ save config → serialize() | record → saveConfig({ path, config }) ──▶ host writes JSON + tabs.json
   └─ settings → getSettings / putSettings

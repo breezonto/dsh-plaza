@@ -1,5 +1,9 @@
 # REQ-5 — Render OCR card-model albums on the PureRef board
 
+> **UI note:** the file explorer referenced below was moved out of the
+> right-side panel into the top-bar **Open** dialog by [REQ-7](REQ-7.md). The
+> card import/reload rules are unchanged.
+
 ## Summary
 
 Load a `cards.json` album produced by `pocr album` (the **card model**,
