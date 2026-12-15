@@ -12,9 +12,8 @@ window.__ModuleLoader__.load({
       addTab: 'Add tab',
       closeTab: 'Close tab',
       renameTab: 'Rename tab',
-      tabDragHint: 'Drag to reorder · Double-click to rename · Shift+←/→ to move',
+      tabDragHint: 'Drag to reorder · Double-click or F2 to rename · Shift+←/→ to move',
       tabMoved: 'Moved tab to position',
-      tabNameLabel: 'Tab Name',
       snapshot: 'Snapshot',
       openFile: 'Open file',
       openSearchPlaceholder: 'Search files in this folder…',
@@ -304,11 +303,6 @@ window.__ModuleLoader__.load({
       .dsw-plaza-editor-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
         padding: 8px 12px; border-bottom: 1px solid var(--dsw-alias-border-l1); flex: none; }
       .dsw-plaza-editor-title { font-size: 13px; font-weight: 600; color: var(--dsw-alias-label-primary); }
-      .dsw-plaza-editor-rename { width: 100%; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2);
-        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
-        font-size: 13px; line-height: 20px; padding: 4px 8px; }
-      .dsw-plaza-editor-rename-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-      .dsw-plaza-editor-rename-label { font-size: 12px; color: var(--dsw-alias-label-secondary); }
       .dsw-plaza-editor-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
       .dsw-plaza-iconbtn-active { color: var(--dsw-alias-brand-primary); }
       .dsw-plaza-iconbtn:disabled { opacity: 0.45; cursor: default; }
@@ -470,9 +464,16 @@ window.__ModuleLoader__.load({
     }
 
     function tabLabel(provider, providerId, tabs) {
-      const count = tabs.filter((tab) => tab.providerId === providerId).length
       const base = provider.label || providerId
-      return count === 0 ? base : `${base} ${count + 1}`
+      const typeTabs = tabs.filter((tab) => tab.providerId === providerId)
+      const used = new Set(typeTabs.map((tab) => tab.label))
+      let n = typeTabs.length
+      let label = `${base} ${n}`
+      while (used.has(label)) {
+        n += 1
+        label = `${base} ${n}`
+      }
+      return label
     }
 
     /** Resolve a tab's display label, falling back to its provider label. */
@@ -592,11 +593,17 @@ window.__ModuleLoader__.load({
           onClick: () => onSelect(tab.id),
           onDoubleClick: () => { setDraft(label); setEditing(true) },
           onKeyDown: (event) => {
+            if (event.key === 'F2') {
+              event.preventDefault()
+              setDraft(label)
+              setEditing(true)
+              return
+            }
             if (!event.shiftKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
             event.preventDefault()
             onMoveTab(tab.id, event.key === 'ArrowLeft' ? -1 : 1)
           },
-          'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
+          'aria-keyshortcuts': 'F2 Shift+ArrowLeft Shift+ArrowRight',
         }, label),
         h('button', {
           type: 'button',
@@ -608,34 +615,6 @@ window.__ModuleLoader__.load({
           onClick: () => onClose(tab.id),
         }, '×'),
       )
-    }
-
-    /** A controlled rename field for the right-side editor head. */
-    function EditorRename({ value, onRename }) {
-      const [draft, setDraft] = React.useState(value)
-      const inputRef = React.useRef(null)
-
-      React.useEffect(() => { setDraft(value) }, [value])
-
-      const commit = () => {
-        const next = draft.trim()
-        if (next !== '' && next !== value) onRename(next)
-        else setDraft(value)
-      }
-
-      return h('input', {
-        ref: inputRef,
-        className: 'dsw-plaza-editor-rename',
-        value: draft,
-        placeholder: 'Tab name',
-        'aria-label': en.renameTab,
-        onChange: (event) => setDraft(event.target.value),
-        onBlur: commit,
-        onKeyDown: (event) => {
-          if (event.key === 'Enter') event.target.blur()
-          else if (event.key === 'Escape') { setDraft(value); event.target.blur() }
-        },
-      })
     }
 
     // -------------------------------------------------------------------
@@ -1232,13 +1211,6 @@ window.__ModuleLoader__.load({
                   activeTab === null
                     ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
                     : h('div', { className: 'dsw-plaza-editor-head-col' },
-                        h('label', { className: 'dsw-plaza-editor-rename-wrap' },
-                          h('span', { className: 'dsw-plaza-editor-rename-label' }, en.tabNameLabel),
-                          h(EditorRename, {
-                            value: resolveTabLabel(activeTab, providers),
-                            onRename: (next) => renameTab(activeTab.id, next),
-                          }),
-                        ),
                         h('div', { className: 'dsw-plaza-savecfg' },
                           h('input', {
                             type: 'text',

@@ -26,9 +26,10 @@ records, metadata, and settings across chat sessions.
 - **Plaza sidebar entry** — a panel icon in the left navigation, between
   **Corpora** and **Automation tasks**.
 - **Tab manager** — open tabs of any registered data-view type from a `+` menu,
-  close them with `×`, rename them (double-click a tab or use the editor's
-  **Tab Name** field), and drag a tab left or right to reorder it. Tabs, order, and the active tab
-  persist across sessions.
+  close them with `×`, rename them by double-clicking a tab (or pressing `F2`
+  on a focused tab), and drag a tab left or right to reorder it. New tabs are
+  named `<provider> 0`, `<provider> 1`, … per type. Tabs, order, and the active
+  tab persist across sessions.
 - **Preview canvas** — a full-bleed area each provider renders its own preview
   into (e.g. a 3D viewport or a graph).
 - **Workbench (built-in)** — a PureRef-style pan/zoom board that is the

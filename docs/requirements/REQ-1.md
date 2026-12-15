@@ -23,8 +23,8 @@ source of truth for "which tabs are open and which is active".
 2. The saved JSON includes common metadata Plaza owns — the tab's provider id,
    tab id, label, the saved timestamp, and the right-side editor panel settings
    (`open`/`width`) — alongside the plugin's `data`.
-3. The save UI sits in the right-side editor head, on the row below the tab-name
-   box, laid out horizontally as **Input Box | Browse Path | Save Button**.
+3. The save UI sits in the right-side editor head, laid out horizontally as
+   **Input Box | Browse Path | Save Button**.
 4. The path input accepts a directory or a `*.json` file path; empty falls back
    to `$DSH_HOME/plaza-configs`. "Browse" opens an in-panel directory picker that
    fills the input with the chosen folder.

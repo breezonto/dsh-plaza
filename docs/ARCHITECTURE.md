@@ -83,15 +83,14 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    settings, the focused node id, the Open dialog state, and the snapshot
    toast. It renders the header (title, tab manager, open/snapshot/settings/
    editor icons) and the body (canvas + editor, the Open dialog, or the
-   settings page). The editor head carries the tab-name box and, on the row
-   below it, the **Save configuration** row (`Input Box | Browse Path | Save
-   Button`), which calls the provider's registered `serialize` (or falls back to
-   the record), merges common metadata (provider/tab ids, label, saved time, and
-   the editor `open`/`width` settings), and POSTs it to `/api/plaza/config`.
-4. **`Tab` / `EditorRename`** — the inline tab (double-click to rename, drag a
-   label left/right to reorder against a before/after drop indicator) and the
-   editor-head rename field; both persist the renamed label or tab order via
-   `putState`.
+   settings page). The editor head carries the **Save configuration** row
+   (`Input Box | Browse Path | Save Button`), which calls the provider's
+   registered `serialize` (or falls back to the record), merges common metadata
+   (provider/tab ids, label, saved time, and the editor `open`/`width`
+   settings), and POSTs it to `/api/plaza/config`.
+4. **`Tab`** — the inline tab (double-click to rename, drag a label left/right
+   to reorder against a before/after drop indicator); both rename and reorder
+   persist via `putState`.
 5. **`SettingsPage` / `SettingField`** — driven by the module-level
    `SETTINGS_SCHEMA` array (sections of fields), so future settings are added as
    data, not markup.

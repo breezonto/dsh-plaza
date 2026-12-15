@@ -69,13 +69,19 @@ function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to
 output path (default `$DSH_HOME/plaza-snapshots`).
 
 **How do I save a tab's configuration?**
-In the right-side editor head, the row below the **Tab Name** box is the save
-row: an input for the save path, a **Browse** button (an in-panel folder
-picker), and a **Save** button. The active tab's provider supplies its current
+In the right-side editor head is the save row: an input for the save path, a
+**Browse** button (an in-panel folder picker), and a **Save** button. The active tab's provider supplies its current
 state via `registerSerialize` (falling back to the persisted record); Plaza
 merges common metadata (provider/tab ids, label, saved time, and the editor
 panel `open`/`width`) and POSTs it to `POST /api/plaza/config`, which writes
 pretty-printed JSON. An empty path falls back to `$DSH_HOME/plaza-configs`.
+
+**How are new tabs named?**
+Each provider type numbers its tabs from 0: **Workbench 0**, **Workbench 1**,
+**Knowledge Graph 0**, and so on, based on the currently open tabs of that
+type. Rename a tab by double-clicking its label in the top bar; empty names
+are ignored and Escape cancels the edit. With a tab focused, `F2` opens the
+same rename input.
 
 **What is `tabs.json`?**
 `$DSH_HOME/plaza-tabs.json` is a common JSON file Plaza maintains itself. It
