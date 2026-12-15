@@ -12,6 +12,8 @@ window.__ModuleLoader__.load({
       addTab: 'Add tab',
       closeTab: 'Close tab',
       renameTab: 'Rename tab',
+      tabDragHint: 'Drag to reorder · Double-click to rename · Shift+←/→ to move',
+      tabMoved: 'Moved tab to position',
       tabNameLabel: 'Tab Name',
       snapshot: 'Snapshot',
       open: 'Open',
@@ -220,12 +222,21 @@ window.__ModuleLoader__.load({
       .dsw-plaza-title { font-size: 15px; font-weight: 600; line-height: 24px; margin-right: 4px; flex: none; }
       .dsw-plaza-tabs { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; align-items: center; }
       .dsw-plaza-tab { display: inline-flex; align-items: center; gap: 2px; flex: none; border: 1px solid transparent;
-        border-radius: 6px; padding: 0 4px 0 2px; }
+        border-radius: 6px; padding: 0 4px 0 2px; user-select: none; }
       .dsw-plaza-tab:hover { background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-tab-active { background: var(--dsw-alias-bg-layer-2); border-color: var(--dsw-alias-border-l1); }
+      .dsw-plaza-tab-dragging { opacity: 0.45; }
+      .dsw-plaza-tab-drop-before, .dsw-plaza-tab-drop-after { position: relative; }
+      .dsw-plaza-tab-drop-before::before, .dsw-plaza-tab-drop-after::after {
+        content: ''; position: absolute; top: 2px; bottom: 2px; width: 2px; border-radius: 1px;
+        background: var(--dsw-alias-brand-primary); pointer-events: none; }
+      .dsw-plaza-tab-drop-before::before { left: 0; }
+      .dsw-plaza-tab-drop-after::after { right: 0; }
       .dsw-plaza-tab-label { appearance: none; border: 0; background: transparent;
         color: var(--dsw-alias-label-secondary); font-size: 13px; line-height: 22px; padding: 2px 4px 2px 8px;
-        cursor: pointer; white-space: nowrap; border-radius: 6px; }
+        cursor: grab; white-space: nowrap; border-radius: 6px; }
+      .dsw-plaza-tab-label:active, .dsw-plaza-tab-dragging .dsw-plaza-tab-label { cursor: grabbing; }
+      .dsw-plaza-tab-label:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
       .dsw-plaza-tab-active .dsw-plaza-tab-label { color: var(--dsw-alias-label-primary); }
       .dsw-plaza-tab-close { appearance: none; border: 0; background: transparent; color: var(--dsw-alias-label-secondary);
         width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
@@ -234,7 +245,9 @@ window.__ModuleLoader__.load({
       .dsw-plaza-addwrap { flex: none; }
       .dsw-plaza-tab-input { width: 130px; box-sizing: border-box; background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-brand-primary);
-        border-radius: 6px; font-size: 13px; line-height: 20px; padding: 1px 6px; }
+        border-radius: 6px; font-size: 13px; line-height: 20px; padding: 1px 6px; user-select: text; }
+      .dsw-plaza-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
       .dsw-plaza-menu { min-width: 190px;
         background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px;
         box-shadow: 0 6px 24px rgba(0,0,0,0.18); padding: 4px; z-index: 30; }
@@ -435,7 +448,11 @@ window.__ModuleLoader__.load({
       return provider?.label || tab.providerId
     }
 
-    function Tab({ tab, label, active, onSelect, onClose, onRename }) {
+    function Tab({
+      tab, label, active, onSelect, onClose, onRename,
+      dragging, dropHint, onDragStartTab, onDragEndTab, onDragOverTab, onDragLeaveTab,
+      onDropTab, onMoveTab,
+    }) {
       const [editing, setEditing] = React.useState(false)
       const [draft, setDraft] = React.useState(label)
       const inputRef = React.useRef(null)
@@ -464,6 +481,38 @@ window.__ModuleLoader__.load({
         setDraft(label)
       }
 
+      const handleDragStart = (event) => {
+        if (event.dataTransfer != null) {
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', tab.id)
+        }
+        onDragStartTab(tab.id)
+      }
+
+      const handleDragOver = (event) => {
+        if (dragging) return
+        event.preventDefault()
+        if (event.dataTransfer != null) event.dataTransfer.dropEffect = 'move'
+        const rect = event.currentTarget.getBoundingClientRect()
+        onDragOverTab(tab.id, event.clientX > rect.left + rect.width / 2)
+      }
+
+      const handleDragLeave = (event) => {
+        if (event.currentTarget.contains(event.relatedTarget)) return
+        onDragLeaveTab(tab.id)
+      }
+
+      const handleDrop = (event) => {
+        event.preventDefault()
+        const sourceId = event.dataTransfer != null ? event.dataTransfer.getData('text/plain') : ''
+        if (sourceId === '' || sourceId === tab.id) {
+          onDragEndTab()
+          return
+        }
+        const rect = event.currentTarget.getBoundingClientRect()
+        onDropTab(sourceId, tab.id, event.clientX > rect.left + rect.width / 2)
+      }
+
       if (editing) {
         return h('div', {
           className: cx('dsw-plaza-tab', active && 'dsw-plaza-tab-active'),
@@ -484,24 +533,43 @@ window.__ModuleLoader__.load({
         )
       }
 
+      const dropSide = dropHint !== null && dropHint.tabId === tab.id && !dragging
+        ? (dropHint.after ? 'dsw-plaza-tab-drop-after' : 'dsw-plaza-tab-drop-before')
+        : null
+
       return h('div', {
-        className: cx('dsw-plaza-tab', active && 'dsw-plaza-tab-active'),
+        className: cx('dsw-plaza-tab', active && 'dsw-plaza-tab-active',
+          dragging && 'dsw-plaza-tab-dragging', dropSide),
         role: 'presentation',
+        onDragOver: handleDragOver,
+        onDragLeave: handleDragLeave,
+        onDrop: handleDrop,
       },
         h('button', {
           type: 'button',
           role: 'tab',
           'aria-selected': active ? 'true' : 'false',
           className: 'dsw-plaza-tab-label',
-          title: 'Double-click to rename',
+          title: en.tabDragHint,
+          draggable: true,
+          onDragStart: handleDragStart,
+          onDragEnd: onDragEndTab,
           onClick: () => onSelect(tab.id),
           onDoubleClick: () => { setDraft(label); setEditing(true) },
+          onKeyDown: (event) => {
+            if (!event.shiftKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+            event.preventDefault()
+            onMoveTab(tab.id, event.key === 'ArrowLeft' ? -1 : 1)
+          },
+          'aria-keyshortcuts': 'Shift+ArrowLeft Shift+ArrowRight',
         }, label),
         h('button', {
           type: 'button',
           className: 'dsw-plaza-tab-close',
           'aria-label': en.closeTab,
           title: en.closeTab,
+          draggable: false,
+          onDragStart: (event) => event.preventDefault(),
           onClick: () => onClose(tab.id),
         }, '×'),
       )
@@ -645,6 +713,9 @@ window.__ModuleLoader__.load({
       const [editorWidth, setEditorWidth] = React.useState(340)
       const [menuOpen, setMenuOpen] = React.useState(false)
       const [menuPos, setMenuPos] = React.useState(null)
+      const [dragTabId, setDragTabId] = React.useState(null)
+      const [dropHint, setDropHint] = React.useState(null)
+      const [tabAnnouncement, setTabAnnouncement] = React.useState('')
       const [viewMode, setViewMode] = React.useState('plaza')
       const [settings, setSettings] = React.useState({ outputPath: '' })
       const [snapshotBusy, setSnapshotBusy] = React.useState(false)
@@ -819,6 +890,56 @@ window.__ModuleLoader__.load({
         persistState(nextTabs, activeTabId)
       }
 
+      const reorderTab = (sourceId, targetId, after) => {
+        if (sourceId === targetId) return
+        const fromIndex = tabs.findIndex((tab) => tab.id === sourceId)
+        if (fromIndex < 0) return
+        const moved = tabs[fromIndex]
+        const nextTabs = tabs.filter((tab) => tab.id !== sourceId)
+        const targetIndex = nextTabs.findIndex((tab) => tab.id === targetId)
+        if (targetIndex < 0) return
+        nextTabs.splice(targetIndex + (after ? 1 : 0), 0, moved)
+        setTabs(nextTabs)
+        persistState(nextTabs, activeTabId)
+        const newIndex = targetIndex + (after ? 1 : 0)
+        setTabAnnouncement(`${en.tabMoved} ${newIndex + 1} of ${nextTabs.length}: ${resolveTabLabel(moved, providers)}`)
+      }
+
+      const moveTabBy = (tabId, delta) => {
+        const index = tabs.findIndex((tab) => tab.id === tabId)
+        if (index < 0) return
+        const target = tabs[index + delta]
+        if (target === undefined) return
+        reorderTab(tabId, target.id, delta > 0)
+      }
+
+      const startTabDrag = (tabId) => {
+        setDragTabId(tabId)
+        setDropHint(null)
+        setMenuOpen(false)
+      }
+
+      const endTabDrag = () => {
+        setDragTabId(null)
+        setDropHint(null)
+      }
+
+      const dragOverTab = (tabId, after) => {
+        if (dragTabId === null || dragTabId === tabId) return
+        setDropHint((prev) => (prev !== null && prev.tabId === tabId && prev.after === after
+          ? prev
+          : { tabId, after }))
+      }
+
+      const dragLeaveTab = (tabId) => {
+        setDropHint((prev) => (prev !== null && prev.tabId === tabId ? null : prev))
+      }
+
+      const dropTab = (sourceId, targetId, after) => {
+        reorderTab(sourceId, targetId, after)
+        endTabDrag()
+      }
+
       const toggleMenu = () => {
         if (menuOpen) {
           setMenuOpen(false)
@@ -953,6 +1074,14 @@ window.__ModuleLoader__.load({
               onSelect: activateTab,
               onClose: removeTab,
               onRename: renameTab,
+              dragging: tab.id === dragTabId,
+              dropHint,
+              onDragStartTab: startTabDrag,
+              onDragEndTab: endTabDrag,
+              onDragOverTab: dragOverTab,
+              onDragLeaveTab: dragLeaveTab,
+              onDropTab: dropTab,
+              onMoveTab: moveTabBy,
             })),
             h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
               h('button', {
@@ -983,6 +1112,7 @@ window.__ModuleLoader__.load({
                 : null,
             ),
           ),
+          h('span', { className: 'dsw-plaza-sr-only', role: 'status', 'aria-live': 'polite' }, tabAnnouncement),
           h('button', {
             type: 'button',
             className: 'dsw-plaza-openbtn',

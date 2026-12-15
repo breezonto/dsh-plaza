@@ -19,6 +19,7 @@
 | 8 | Save the active tab's configuration to a JSON file (Input Box | Browse Path | Save Button below the tab-name box), with a unified `registerSerialize` interface for dependent plugins. | ✅ |
 | 9 | Maintain a shared `tabs.json` recording the open tabs and the active-tab pointer across re-launch and reload. | ✅ |
 | 10 | Render OCR card-model albums (`cards.json`) on the Workbench board, one isolated box per card, with image, OCR text-block overlays, sub-picture overlays, and caption. | ✅ |
+| 11 | Reorder Plaza tabs by dragging a tab label left or right; the new order persists. | ✅ |
 
 ## Non-functional requirements
 

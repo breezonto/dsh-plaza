@@ -35,7 +35,8 @@ only rebuilds while the dev watcher runs).
 2. Click `+` → a menu lists registered data views (**3D models**, **Knowledge
    Graph**); choosing one opens a tab.
 3. Close a tab with `×`; double-click a tab label to rename it; rename via the
-   editor's **Tab Name** field too.
+   editor's **Tab Name** field too; drag a tab label left/right to reorder it,
+   then reload to confirm the new order persists.
 4. Leave Plaza (open a chat session) and return — the tabs, order, active tab,
    and data are restored.
 5. Click the editor-toggle icon (top bar, right) — the editor folds/unfolds;

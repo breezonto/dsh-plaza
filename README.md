@@ -27,7 +27,7 @@ records, metadata, and settings across chat sessions.
   **Corpora** and **Automation tasks**.
 - **Tab manager** — open tabs of any registered data-view type from a `+` menu,
   close them with `×`, rename them (double-click a tab or use the editor's
-  **Tab Name** field), and reorder them. Tabs, order, and the active tab
+  **Tab Name** field), and drag a tab left or right to reorder it. Tabs, order, and the active tab
   persist across sessions.
 - **Preview canvas** — a full-bleed area each provider renders its own preview
   into (e.g. a 3D viewport or a graph).
@@ -75,8 +75,8 @@ this directory (`install_bundle`).
 
 1. Click **Plaza** in the left sidebar.
 2. Click `+` in the top bar to open a data view (e.g. **3D models** or
-   **Knowledge Graph**); use `×` to close a tab, and double-click a tab to
-   rename it.
+   **Knowledge Graph**); use `×` to close a tab, double-click a tab to rename
+   it, or drag a tab to reorder it.
 3. Use the right-side panel for the active provider's editor (or, in Workbench,
    details for the selected node).
 4. In a **Workbench** tab, click **Open** next to the camera and search for a

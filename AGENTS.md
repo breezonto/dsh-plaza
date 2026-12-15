@@ -8,7 +8,7 @@
 **Plaza** (`@local/dsh-plaza`) is a DeepSeek Harness (DSH) **base plugin** — the
 external data router and previewer that other plugins register into. It adds a
 **Plaza** panel to the left sidebar (between **Corpora** and **Automation
-tasks**) whose view has: a **tab manager** (open/close/rename data-view tabs),
+tasks**) whose view has: a **tab manager** (open/close/rename/reorder data-view tabs),
 a background **canvas** for previewing and inspecting data, a **foldable,
 resizable right-side editor**, a **snapshot** (camera) button, a **settings**
 (gear) button with an in-viewport settings page, and a **built-in "Workbench"
