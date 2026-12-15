@@ -18,6 +18,7 @@
 | 7 | Resizable editor: the right sidebar resizes to fit its widgets (no horizontal overflow) and can be dragged by its left edge. | ✅ |
 | 8 | Save the active tab's configuration to a JSON file (Input Box | Browse Path | Save Button below the tab-name box), with a unified `registerSerialize` interface for dependent plugins. | ✅ |
 | 9 | Maintain a shared `tabs.json` recording the open tabs and the active-tab pointer across re-launch and reload. | ✅ |
+| 10 | Render OCR card-model albums (`cards.json`) on the PureRef board, one isolated box per card, with image, OCR text-block overlays, sub-picture overlays, and caption. | ✅ |
 
 ## Non-functional requirements
 

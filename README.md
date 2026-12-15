@@ -33,7 +33,12 @@ records, metadata, and settings across chat sessions.
   into (e.g. a 3D viewport or a graph).
 - **PureRef (built-in)** — a PureRef-style pan/zoom board that is the
   default `+` tab entry; its right-side editor is a file explorer, and selecting
-  an image places it on the board. Tabs are not auto-opened on first launch.
+  an image places it on the board. Selecting (or dropping) an OCR
+  **card-model** `cards.json` album renders each card as an isolated box with
+  its page image, OCR text-block boxes, sub-picture boxes, and caption.
+  Picture-card albums (one cropped illustration per card) render the crop
+  itself; the text footer expands/collapses. Tabs are not auto-opened on first
+  launch.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editing tools; toggle it with the panel icon, resize by dragging
   its left edge.

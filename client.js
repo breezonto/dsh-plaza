@@ -22,11 +22,26 @@ window.__ModuleLoader__.load({
       outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
       back: 'Back to Plaza',
       saved: 'Saved',
-      canvasHint: 'Drag to pan · Scroll to zoom · Drop files to add',
-      deleteImage: 'Delete image',
+      canvasHint: 'Drag to pan · Scroll to zoom · Drop files or cards.json to add',
+      deleteImage: 'Delete selected',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       fitToView: 'Fit to view',
+      cardAnnotationsShow: 'Show OCR annotations',
+      cardAnnotationsHide: 'Hide OCR annotations',
+      cardImportError: 'Could not load card album',
+      cardImportNotAlbum: 'Not a card model album (expected kind "artbook-cards")',
+      cardImportNone: 'All cards from this album are already on the board.',
+      cardImportDone: 'card(s) added',
+      cardImportReloaded: 'card(s) reloaded (album changed; layout reset)',
+      cardHint: 'Click cards.json to load one node per card (picture albums show cropped illustrations).',
+      cardLoadError: 'Could not read card image',
+      cardAlbumError: 'Could not load card album',
+      cardNotFound: 'Card not found in album',
+      cardNoImage: 'No image',
+      cardNoText: 'No text',
+      cardTextShow: 'Show card text',
+      cardTextHide: 'Hide card text',
       fileUp: 'Up',
       fileHome: 'Home',
       fileTreeExpand: 'Show file tree',
@@ -246,6 +261,45 @@ window.__ModuleLoader__.load({
       .dsw-plaza-board-img-selected { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
       .dsw-plaza-board-img-loading { min-width: 84px; min-height: 60px; background: var(--dsw-alias-bg-layer-2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--dsw-alias-label-tertiary); padding: 6px 10px; box-sizing: border-box; }
       .dsw-plaza-board-btn-danger:hover { background: var(--dsw-alias-state-error-primary); color: #fff; }
+      .dsw-plaza-board-btn-active { color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-board-notice { position: absolute; left: 12px; top: 12px; z-index: 5; max-width: 440px; font-size: 12px; line-height: 18px; padding: 6px 10px; border-radius: 8px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.18); word-break: break-word; pointer-events: none; }
+      .dsw-plaza-board-notice-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
+      .dsw-plaza-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: move; overflow: hidden; user-select: none; }
+      .dsw-plaza-card-selected { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; z-index: 2; }
+      .dsw-plaza-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 28px; padding: 0 8px; box-sizing: border-box; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-card-id { font-weight: 600; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .dsw-plaza-card-meta { display: flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
+      .dsw-plaza-card-badge { font-size: 9px; line-height: 14px; padding: 0 5px; border-radius: 999px; border: 1px solid currentColor; text-transform: lowercase; }
+      .dsw-plaza-card-badge-artwork { color: #c084fc; }
+      .dsw-plaza-card-badge-captioned { color: #60a5fa; }
+      .dsw-plaza-card-badge-text { color: #fbbf24; }
+      .dsw-plaza-card-badge-picture { color: #34d399; }
+      .dsw-plaza-card-stage { position: relative; width: 100%; overflow: hidden; background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-card-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+      .dsw-plaza-card-stage-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; text-align: center; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary); word-break: break-word; }
+      .dsw-plaza-card-overlays { position: absolute; inset: 0; pointer-events: none; }
+      .dsw-plaza-card-block { position: absolute; box-sizing: border-box; overflow: hidden; pointer-events: auto; border: 1px solid; border-radius: 2px; font-size: 9px; line-height: 1.1; padding: 1px 2px; white-space: pre-wrap; word-break: break-word; color: rgba(255,255,255,0.92); text-shadow: 0 1px 2px rgba(0,0,0,0.85); background: rgba(0,0,0,0.35); cursor: move; }
+      .dsw-plaza-card-block-top { border-color: rgba(96,165,250,0.95); background: rgba(37,99,235,0.22); }
+      .dsw-plaza-card-block-bottom { border-color: rgba(74,222,128,0.95); background: rgba(22,163,74,0.22); }
+      .dsw-plaza-card-block-left { border-color: rgba(251,191,36,0.95); background: rgba(217,119,6,0.22); }
+      .dsw-plaza-card-block-right { border-color: rgba(196,181,253,0.95); background: rgba(124,58,237,0.22); }
+      .dsw-plaza-card-block-center { border-color: rgba(203,213,225,0.95); background: rgba(100,116,139,0.22); }
+      .dsw-plaza-card-picture { position: absolute; box-sizing: border-box; overflow: hidden; pointer-events: auto; border: 1px dashed rgba(244,114,182,0.95); background: rgba(236,72,153,0.08); border-radius: 2px; cursor: move; }
+      .dsw-plaza-card-picture-sam2 { border-color: rgba(45,212,191,0.95); background: rgba(20,184,166,0.10); }
+      .dsw-plaza-card-picture-label { display: inline-block; font-size: 8px; line-height: 11px; padding: 0 3px; background: rgba(0,0,0,0.55); color: #fff; white-space: nowrap; }
+      .dsw-plaza-card-expanded { z-index: 3; }
+      .dsw-plaza-card-selected.dsw-plaza-card-expanded { z-index: 4; }
+      .dsw-plaza-card-foot { height: 38px; box-sizing: border-box; border-top: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-secondary); overflow: hidden; }
+      .dsw-plaza-card-foot.is-open { height: auto; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
+      .dsw-plaza-card-foot-toggle { display: flex; align-items: flex-start; gap: 4px; width: 100%; height: 100%; padding: 3px 8px; box-sizing: border-box; border: 0; background: transparent; color: inherit; font-family: inherit; font-size: 10px; line-height: 14px; text-align: left; cursor: pointer; overflow: hidden; }
+      .dsw-plaza-card-foot-toggle:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-card-foot.is-open .dsw-plaza-card-foot-toggle { height: auto; align-items: flex-start; }
+      .dsw-plaza-card-foot-caret { flex: none; width: 12px; color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-card-foot-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+      .dsw-plaza-card-foot.is-open .dsw-plaza-card-foot-text { display: block; -webkit-line-clamp: unset; overflow: visible; }
+      .dsw-plaza-card-foot-empty { padding: 3px 8px; font-size: 10px; line-height: 14px; color: var(--dsw-alias-label-tertiary); }
+      .dsw-plaza-card-notice { flex: none; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); white-space: pre-wrap; word-break: break-word; }
+      .dsw-plaza-card-notice-error { color: var(--dsw-alias-state-error-primary); }
       .dsw-plaza-editor-body-flush { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
       .dsw-plaza-editor-head-col { display: flex; flex-direction: column; gap: 8px; width: 100%; }
       .dsw-plaza-savecfg { display: flex; align-items: center; gap: 6px; width: 100%; }
@@ -959,6 +1013,12 @@ window.__ModuleLoader__.load({
       png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
       webp: 'image/webp', bmp: 'image/bmp', ico: 'image/x-icon', avif: 'image/avif',
     }
+    const CARD_MODEL_KIND = 'artbook-cards'
+    const CARD_BOX_WIDTH = 340
+    const CARD_BOX_GAP = 40
+    const CARD_COLUMNS = 6
+    const CARD_HEADER_HEIGHT = 28
+    const CARD_FOOTER_HEIGHT = 38
 
     function shellQuote(value) {
       return "'" + String(value).replace(/'/g, "'\\''") + "'"
@@ -984,6 +1044,226 @@ window.__ModuleLoader__.load({
     function imageMimeFor(name) {
       const m = /\.([a-z0-9]+)$/i.exec(String(name || ''))
       return (m != null && IMAGE_MIMES[m[1].toLowerCase()]) || 'application/octet-stream'
+    }
+
+    // ---- Card-model albums (pocr / docs/CARD_MODEL.md) ----
+    function isCardModelDoc(doc) {
+      return doc !== null && typeof doc === 'object'
+        && doc.kind === CARD_MODEL_KIND
+        && Array.isArray(doc.cards)
+    }
+
+    /** Resolve a path relative to a directory, normalising `.` and `..`. */
+    function resolveFromDir(dir, relative) {
+      const rel = String(relative ?? '')
+      if (rel.startsWith('/')) return rel
+      const base = String(dir ?? '').replace(/\/+$/, '')
+      const parts = (base + '/' + rel).split('/')
+      const out = []
+      for (const part of parts) {
+        if (part === '' || part === '.') continue
+        if (part === '..') { if (out.length > 0) out.pop(); continue }
+        out.push(part)
+      }
+      return '/' + out.join('/')
+    }
+
+    function cardDedupeKey(albumPath, cardId) {
+      return String(albumPath ?? '') + '\0' + String(cardId ?? '')
+    }
+
+    function cardBoxHeight(box) {
+      const width = Number(box?.imageWidth)
+      const height = Number(box?.imageHeight)
+      const w = Number.isFinite(width) && width > 0 ? width : 1
+      const h = Number.isFinite(height) && height > 0 ? height : 1.6 * w
+      return CARD_HEADER_HEIGHT + CARD_BOX_WIDTH * (h / w) + CARD_FOOTER_HEIGHT
+    }
+
+    /**
+     * Turn a card-model album into board boxes. Each card becomes an isolated
+     * box carrying a reference to its source album; the image and OCR geometry
+     * stay in cards.json (authoritative), so the tab record only stores layout.
+     */
+    function layoutNewCardBoxes(doc, albumPath, existingCards, startX, startY) {
+      const cards = Array.isArray(doc?.cards) ? doc.cards : []
+      const existing = Array.isArray(existingCards) ? existingCards : []
+      const seen = new Set(existing.map((box) => cardDedupeKey(box?.albumPath, box?.cardId)))
+      const additions = []
+      let col = 0
+      let rowY = startY
+      let rowHeight = 0
+      for (const card of cards) {
+        if (card === null || typeof card !== 'object' || typeof card.id !== 'string' || card.id === '') continue
+        const key = cardDedupeKey(albumPath, card.id)
+        if (seen.has(key)) continue
+        seen.add(key)
+        const image = card.image !== null && typeof card.image === 'object' ? card.image : {}
+        const box = {
+          id: genId(),
+          albumPath,
+          cardId: card.id,
+          page: Number.isFinite(card.page) ? card.page : null,
+          classification: typeof card.classification === 'string' ? card.classification : null,
+          imageWidth: Number.isFinite(image.width) && image.width > 0 ? image.width : null,
+          imageHeight: Number.isFinite(image.height) && image.height > 0 ? image.height : null,
+          x: startX + col * (CARD_BOX_WIDTH + CARD_BOX_GAP),
+          y: rowY,
+          scale: 1,
+        }
+        additions.push(box)
+        const height = cardBoxHeight(box)
+        if (height > rowHeight) rowHeight = height
+        col += 1
+        if (col >= CARD_COLUMNS) {
+          col = 0
+          rowY += rowHeight + CARD_BOX_GAP
+          rowHeight = 0
+        }
+      }
+      return additions
+    }
+
+    /** Where the next album import starts, avoiding existing card boxes. */
+    function nextCardImportOrigin(existingCards) {
+      const cards = Array.isArray(existingCards) ? existingCards : []
+      let maxX = -Infinity
+      let minY = Infinity
+      for (const box of cards) {
+        if (!Number.isFinite(box?.x) || !Number.isFinite(box?.y)) continue
+        if (box.x > maxX) maxX = box.x
+        if (box.y < minY) minY = box.y
+      }
+      if (!Number.isFinite(maxX) || !Number.isFinite(minY)) return { x: 60, y: 60 }
+      return { x: maxX + CARD_BOX_WIDTH + CARD_BOX_GAP, y: minY }
+    }
+
+    /**
+     * If an album's card ids changed (for example page cards replaced by
+     * picture cards), treat the re-import as a reload: drop the old boxes for
+     * that album so stale ids cannot linger with "card not found" errors.
+     * An unchanged album keeps its existing boxes and positions.
+     */
+    function prepareCardImport(doc, albumPath, existingCards) {
+      const cards = Array.isArray(existingCards) ? existingCards : []
+      const existing = cards.filter((box) => box?.albumPath === albumPath)
+      if (existing.length === 0) return { cards, replaced: false }
+      const nextIds = new Set(
+        (Array.isArray(doc?.cards) ? doc.cards : [])
+          .map((card) => card?.id)
+          .filter((id) => typeof id === 'string' && id !== ''),
+      )
+      const same = existing.length === nextIds.size && existing.every((box) => nextIds.has(box.cardId))
+      if (same) return { cards, replaced: false }
+      const positioned = existing.filter((box) => Number.isFinite(box?.x) && Number.isFinite(box?.y))
+      const origin = positioned.length > 0
+        ? {
+            x: Math.min(...positioned.map((box) => box.x)),
+            y: Math.min(...positioned.map((box) => box.y)),
+          }
+        : null
+      return { cards: cards.filter((box) => box?.albumPath !== albumPath), replaced: true, origin }
+    }
+
+    async function readWorkspaceText(sessionId, path) {
+      const controller = new AbortController()
+      const result = await remote.workspaceFiles.readBytes(sessionId, path, {}, controller.signal)
+      if (!result.ok) {
+        throw new Error((result.error && result.error.message) || 'could not read file')
+      }
+      return new TextDecoder('utf-8', { fatal: false }).decode(result.value.data)
+    }
+
+    const albumCache = new Map()
+    function loadCardAlbum(sessionId, albumPath, options = {}) {
+      const key = String(sessionId ?? '') + '\0' + String(albumPath ?? '')
+      if (options.fresh === true) albumCache.delete(key)
+      const cached = albumCache.get(key)
+      if (cached !== undefined) return cached
+      const promise = readWorkspaceText(sessionId, albumPath)
+        .then((text) => {
+          const doc = JSON.parse(text)
+          if (!isCardModelDoc(doc)) throw new Error('not a card model album')
+          return doc
+        })
+        .catch((error) => {
+          albumCache.delete(key)
+          throw error
+        })
+      albumCache.set(key, promise)
+      return promise
+    }
+
+    function useCardAlbum(sessionId, albumPath) {
+      const [state, setState] = React.useState({ status: 'idle', doc: null, error: null })
+      React.useEffect(() => {
+        if (sessionId == null || albumPath == null || albumPath === '' || remote == null) {
+          setState({ status: 'idle', doc: null, error: null })
+          return undefined
+        }
+        let cancelled = false
+        setState({ status: 'loading', doc: null, error: null })
+        loadCardAlbum(sessionId, albumPath).then(
+          (doc) => { if (!cancelled) setState({ status: 'ready', doc, error: null }) },
+          (error) => { if (!cancelled) setState({ status: 'error', doc: null, error }) },
+        )
+        return () => { cancelled = true }
+      }, [sessionId, albumPath])
+      return state
+    }
+
+    function axisPct(value, total) {
+      if (!(total > 0)) return '0%'
+      const n = Math.min(100, Math.max(0, (value / total) * 100))
+      return n + '%'
+    }
+
+    function zoneName(zone) {
+      return (zone === 'top' || zone === 'bottom' || zone === 'left' || zone === 'right' || zone === 'center')
+        ? zone
+        : 'center'
+    }
+
+    function renderCardAnnotations(card, imageWidth, imageHeight) {
+      const children = []
+      const blocks = Array.isArray(card?.text_blocks) ? card.text_blocks : []
+      for (let i = 0; i < blocks.length; i += 1) {
+        const block = blocks[i]
+        if (block === null || typeof block !== 'object' || !Array.isArray(block.bbox_px) || block.bbox_px.length !== 4) continue
+        const [x0, y0, x1, y1] = block.bbox_px.map(Number)
+        if (![x0, y0, x1, y1].every(Number.isFinite) || x1 <= x0 || y1 <= y0) continue
+        children.push(h('div', {
+          key: 'block:' + (block.id ?? i),
+          className: cx('dsw-plaza-card-block', 'dsw-plaza-card-block-' + zoneName(block.zone)),
+          style: {
+            left: axisPct(x0, imageWidth),
+            top: axisPct(y0, imageHeight),
+            width: axisPct(x1 - x0, imageWidth),
+            height: axisPct(y1 - y0, imageHeight),
+          },
+          title: typeof block.text === 'string' ? block.text : '',
+        }, typeof block.text === 'string' ? block.text : ''))
+      }
+      const pictures = Array.isArray(card?.pictures) ? card.pictures : []
+      for (let i = 0; i < pictures.length; i += 1) {
+        const picture = pictures[i]
+        if (picture === null || typeof picture !== 'object' || !Array.isArray(picture.bbox_px) || picture.bbox_px.length !== 4) continue
+        const [x0, y0, x1, y1] = picture.bbox_px.map(Number)
+        if (![x0, y0, x1, y1].every(Number.isFinite) || x1 <= x0 || y1 <= y0) continue
+        const label = typeof picture.label === 'string' && picture.label !== '' ? picture.label : 'picture'
+        children.push(h('div', {
+          key: 'picture:' + (picture.id ?? i),
+          className: cx('dsw-plaza-card-picture', picture.mode === 'sam2' && 'dsw-plaza-card-picture-sam2'),
+          style: {
+            left: axisPct(x0, imageWidth),
+            top: axisPct(y0, imageHeight),
+            width: axisPct(x1 - x0, imageWidth),
+            height: axisPct(y1 - y0, imageHeight),
+          },
+          title: label + (typeof picture.text === 'string' && picture.text !== '' ? ': ' + picture.text : ''),
+        }, h('span', { className: 'dsw-plaza-card-picture-label' }, label)))
+      }
+      return children.length > 0 ? h('div', { className: 'dsw-plaza-card-overlays' }, children) : null
     }
 
     // ---- Terminal shell (directory listing via ls) ----
@@ -1221,6 +1501,9 @@ window.__ModuleLoader__.load({
             : entries.status === 'error'
               ? h('div', { className: 'dsw-plaza-tree-note' }, en.fileDirError + (entries.message != null ? ': ' + entries.message : ''))
               : h('div', null,
+                  entries.files.some((f) => f.name === 'cards.json')
+                    ? h('div', { className: 'dsw-plaza-tree-note' }, en.cardHint)
+                    : null,
                   entries.dirs.map((d) => h('button', { type: 'button', key: d.path, className: 'dsw-plaza-tree-row', onClick: () => setCwd(d.path) },
                     h('span', { className: 'dsw-plaza-tree-caret', 'aria-hidden': true }, '▸'),
                     h('span', null, d.name))),
@@ -1330,15 +1613,147 @@ window.__ModuleLoader__.load({
       }, ready ? null : image.name)
     }
 
+    /**
+     * One card-model page rendered as an isolated box on the board: page image
+     * + OCR text-block boxes anchored by their card-model geometry, dashed
+     * sub-picture boxes, and a caption footer. The box stores only its album
+     * reference and layout; cards.json remains the source of truth.
+     */
+    function CardBox({ cardBox, sessionId, selected, showAnnotations, onSelect }) {
+      const [textOpen, setTextOpen] = React.useState(false)
+      const album = useCardAlbum(sessionId, cardBox.albumPath)
+      const card = album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
+        ? album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId)
+        : null
+      const relativeImage = card !== null && card.image !== null && typeof card.image === 'object'
+        && typeof card.image.path === 'string' && card.image.path !== ''
+        ? card.image.path
+        : null
+      const imagePath = relativeImage != null
+        ? resolveFromDir(parentDir(cardBox.albumPath), relativeImage)
+        : null
+      const file = useFileText(sessionId, imagePath)
+      const url = useObjectUrl(file.data, imagePath != null ? imageMimeFor(imagePath) : null)
+      const ready = file.status === 'ready' && url != null
+
+      const width = Number.isFinite(card?.image?.width) && card.image.width > 0
+        ? card.image.width
+        : (Number.isFinite(cardBox.imageWidth) && cardBox.imageWidth > 0 ? cardBox.imageWidth : 1280)
+      const height = Number.isFinite(card?.image?.height) && card.image.height > 0
+        ? card.image.height
+        : (Number.isFinite(cardBox.imageHeight) && cardBox.imageHeight > 0 ? cardBox.imageHeight : 1585)
+      const page = Number.isFinite(card?.page) ? card.page : cardBox.page
+      const classification = typeof card?.classification === 'string' && card.classification !== ''
+        ? card.classification
+        : cardBox.classification
+      const text = card !== null && typeof card.text === 'string' ? card.text : ''
+
+      let stageNote = null
+      if (!ready) {
+        if (album.status === 'error') stageNote = en.cardAlbumError + (album.error != null && album.error.message ? ': ' + album.error.message : '')
+        else if (album.status === 'ready' && card === null) stageNote = en.cardNotFound
+        else if (relativeImage == null && album.status === 'ready') stageNote = en.cardNoImage
+        else if (file.status === 'error') stageNote = en.cardLoadError
+        else stageNote = en.loading
+      }
+
+      return h('div', {
+        className: cx('dsw-plaza-card', selected && 'dsw-plaza-card-selected', textOpen && 'dsw-plaza-card-expanded'),
+        'data-card-id': cardBox.id,
+        style: {
+          width: CARD_BOX_WIDTH + 'px',
+          transform: 'translate(' + cardBox.x + 'px,' + cardBox.y + 'px) scale(' + (Number.isFinite(cardBox.scale) ? cardBox.scale : 1) + ')',
+        },
+      },
+        h('div', { className: 'dsw-plaza-card-head' },
+          h('span', { className: 'dsw-plaza-card-id', title: cardBox.cardId }, cardBox.cardId),
+          h('span', { className: 'dsw-plaza-card-meta' },
+            page != null ? h('span', null, 'page ' + page) : null,
+            classification != null && classification !== ''
+              ? h('span', { className: 'dsw-plaza-card-badge dsw-plaza-card-badge-' + String(classification).toLowerCase() }, classification)
+              : null)),
+        h('div', { className: 'dsw-plaza-card-stage', style: { aspectRatio: width + ' / ' + height } },
+          ready
+            ? h('img', { className: 'dsw-plaza-card-img', src: url, alt: cardBox.cardId, draggable: false })
+            : h('div', { className: 'dsw-plaza-card-stage-note' }, stageNote),
+          showAnnotations && card !== null ? renderCardAnnotations(card, width, height) : null),
+        h('div', {
+          className: cx('dsw-plaza-card-foot', textOpen && 'is-open'),
+          onPointerDown: (event) => { if (textOpen) event.stopPropagation() },
+        },
+          text !== ''
+            ? h('button', {
+                type: 'button',
+                className: 'dsw-plaza-card-foot-toggle',
+                'aria-expanded': textOpen,
+                'aria-label': textOpen ? en.cardTextHide : en.cardTextShow,
+                title: textOpen ? en.cardTextHide : en.cardTextShow,
+                onPointerDown: (event) => event.stopPropagation(),
+                onClick: () => {
+                  if (typeof onSelect === 'function') onSelect(cardBox.id)
+                  setTextOpen((value) => !value)
+                },
+              },
+                h('span', { className: 'dsw-plaza-card-foot-caret', 'aria-hidden': true }, textOpen ? '▾' : '▸'),
+                h('span', { className: 'dsw-plaza-card-foot-text' }, text))
+            : h('div', { className: 'dsw-plaza-card-foot-empty' }, card !== null ? en.cardNoText : '')))
+    }
+
     // ---- Provider: pure-ref board (canvas) + file explorer (editor) ----
     function CanvasFileExplorer({ record, onChange, sessionId }) {
+      const [notice, setNotice] = React.useState(null)
+      const recordRef = React.useRef(record)
+      recordRef.current = record
+      const busyRef = React.useRef(false)
+
+      const addFile = async (path) => {
+        const current = recordRef.current ?? {}
+        if (!/\.json$/i.test(path)) {
+          const images = Array.isArray(current.images) ? current.images : []
+          onChange({ ...current, images: [...images, makeImage(path, images.length)] })
+          return
+        }
+        if (busyRef.current) return
+        busyRef.current = true
+        setNotice(null)
+        try {
+          const doc = await loadCardAlbum(sessionId, path, { fresh: true })
+          const latest = recordRef.current ?? {}
+          const existingCards = Array.isArray(latest.cards) ? latest.cards : []
+          const prepared = prepareCardImport(doc, path, existingCards)
+          const origin = prepared.origin ?? nextCardImportOrigin(prepared.cards)
+          const additions = layoutNewCardBoxes(doc, path, prepared.cards, origin.x, origin.y)
+          if (additions.length === 0) {
+            if (prepared.replaced) {
+              onChange({ ...latest, cards: prepared.cards })
+              setNotice({ kind: 'info', text: `${en.cardImportReloaded} (${basename(path)})` })
+            } else {
+              setNotice({ kind: 'info', text: en.cardImportNone })
+            }
+            return
+          }
+          onChange({ ...latest, cards: [...prepared.cards, ...additions] })
+          setNotice({
+            kind: 'info',
+            text: `${additions.length} ${prepared.replaced ? en.cardImportReloaded : en.cardImportDone} (${basename(path)})`,
+          })
+        } catch (error) {
+          const message = error != null && error.message === 'not a card model album'
+            ? en.cardImportNotAlbum
+            : en.cardImportError + (error != null && error.message ? ': ' + error.message : '')
+          setNotice({ kind: 'error', text: message })
+        } finally {
+          busyRef.current = false
+        }
+      }
+
       return h('div', { className: 'dsw-plaza-fs' },
+        notice != null
+          ? h('div', { className: cx('dsw-plaza-card-notice', notice.kind === 'error' && 'dsw-plaza-card-notice-error') }, notice.text)
+          : null,
         h(FileTree, {
           sessionId,
-          onAddFile: (path) => {
-            const images = Array.isArray(record?.images) ? record.images : []
-            onChange({ ...(record ?? {}), images: [...images, makeImage(path, images.length)] })
-          },
+          onAddFile: addFile,
         }))
     }
 
@@ -1349,6 +1764,9 @@ window.__ModuleLoader__.load({
       const [selectedId, setSelectedId] = React.useState(null)
       const [drag, setDrag] = React.useState(null)
       const dragRef = React.useRef(null)
+      const [showAnnotations, setShowAnnotations] = React.useState(true)
+      const [boardNotice, setBoardNotice] = React.useState(null)
+      const noticeTimerRef = React.useRef(null)
       const recordRef = React.useRef(record)
       recordRef.current = record
 
@@ -1358,9 +1776,23 @@ window.__ModuleLoader__.load({
         : (typeof record?.selectedPath === 'string' && record.selectedPath !== ''
             ? [{ id: 'legacy', path: record.selectedPath, name: basename(record.selectedPath), x: 0, y: 0, scale: 1 }]
             : [])
+      const cards = Array.isArray(record?.cards) ? record.cards : []
 
       const commit = (next) => { viewRef.current = next; setView(next) }
       const patchImages = (next) => onChange({ ...(recordRef.current ?? {}), images: next })
+      const patchCards = (next) => onChange({ ...(recordRef.current ?? {}), cards: next })
+
+      const showBoardNotice = (text, error = false) => {
+        setBoardNotice({ text, error })
+        if (noticeTimerRef.current != null) clearTimeout(noticeTimerRef.current)
+        noticeTimerRef.current = setTimeout(() => {
+          noticeTimerRef.current = null
+          setBoardNotice(null)
+        }, 4000)
+      }
+      React.useEffect(() => () => {
+        if (noticeTimerRef.current != null) clearTimeout(noticeTimerRef.current)
+      }, [])
 
       // Restore the persisted viewport (zoom/pan) once the tab's record is ready.
       const restoredRef = React.useRef(false)
@@ -1385,10 +1817,10 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [view, status])
 
-      // Expose the current configuration (image paths + positions + viewport
+      // Expose the current configuration (images + card boxes + viewport
       // zoom/pan) to Plaza's "Save configuration" button.
       const serializeRef = React.useRef(null)
-      serializeRef.current = () => ({ images, view: viewRef.current })
+      serializeRef.current = () => ({ images, cards, view: viewRef.current })
       React.useEffect(() => {
         if (typeof registerSerialize !== 'function') return
         registerSerialize(() => serializeRef.current())
@@ -1397,7 +1829,12 @@ window.__ModuleLoader__.load({
 
       const removeSelected = () => {
         if (selectedId == null) return
-        patchImages(images.filter((img) => img.id !== selectedId))
+        if (images.some((img) => img.id === selectedId)) {
+          patchImages(images.filter((img) => img.id !== selectedId))
+        }
+        if (cards.some((card) => card.id === selectedId)) {
+          patchCards(cards.filter((card) => card.id !== selectedId))
+        }
         setSelectedId(null)
       }
 
@@ -1406,6 +1843,8 @@ window.__ModuleLoader__.load({
         const vp = viewportRef.current
         if (vp == null) return undefined
         const onWheel = (event) => {
+          if (event.target != null && typeof event.target.closest === 'function'
+            && event.target.closest('.dsw-plaza-card-foot.is-open') != null) return
           event.preventDefault()
           const rect = vp.getBoundingClientRect()
           const cx = event.clientX - rect.left
@@ -1423,30 +1862,44 @@ window.__ModuleLoader__.load({
         return () => vp.removeEventListener('wheel', onWheel)
       }, [])
 
-      // Delete / Backspace removes the selected image.
+      // Delete / Backspace removes the selected image or card box.
       React.useEffect(() => {
         if (selectedId == null) return
         const onKey = (event) => {
           if (event.key === 'Delete' || event.key === 'Backspace') {
             event.preventDefault()
-            patchImages(images.filter((img) => img.id !== selectedId))
+            if (images.some((img) => img.id === selectedId)) {
+              patchImages(images.filter((img) => img.id !== selectedId))
+            }
+            if (cards.some((card) => card.id === selectedId)) {
+              patchCards(cards.filter((card) => card.id !== selectedId))
+            }
             setSelectedId(null)
           }
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-      }, [selectedId, images])
+      }, [selectedId, images, cards])
 
       const onPointerDown = (event) => {
         if (event.button !== 0) return
         if (event.target != null && typeof event.target.closest === 'function' && event.target.closest('.dsw-plaza-board-toolbar') != null) return
-        const imgEl = typeof event.target.closest === 'function' ? event.target.closest('[data-image-id]') : null
+        const targetEl = typeof event.target.closest === 'function' ? event.target.closest('[data-image-id],[data-card-id]') : null
+        const imgEl = targetEl != null && targetEl.hasAttribute('data-image-id') ? targetEl : null
+        const cardEl = targetEl != null && targetEl.hasAttribute('data-card-id') ? targetEl : null
         if (imgEl != null) {
           const imageId = imgEl.getAttribute('data-image-id')
           const image = images.find((img) => img.id === imageId)
           if (image != null) {
             setSelectedId(imageId)
-            dragRef.current = { mode: 'image', imageId, sx: event.clientX, sy: event.clientY, base: { x: image.x, y: image.y }, view: { ...viewRef.current }, live: null }
+            dragRef.current = { mode: 'image', itemId: imageId, sx: event.clientX, sy: event.clientY, base: { x: image.x, y: image.y }, view: { ...viewRef.current }, live: null }
+          }
+        } else if (cardEl != null) {
+          const cardId = cardEl.getAttribute('data-card-id')
+          const card = cards.find((item) => item.id === cardId)
+          if (card != null) {
+            setSelectedId(cardId)
+            dragRef.current = { mode: 'card', itemId: cardId, sx: event.clientX, sy: event.clientY, base: { x: card.x, y: card.y }, view: { ...viewRef.current }, live: null }
           }
         } else {
           setSelectedId(null)
@@ -1465,7 +1918,7 @@ window.__ModuleLoader__.load({
         } else {
           const live = { x: d.base.x + dx / d.view.scale, y: d.base.y + dy / d.view.scale }
           d.live = live
-          setDrag({ imageId: d.imageId, x: live.x, y: live.y })
+          setDrag({ mode: d.mode, itemId: d.itemId, x: live.x, y: live.y })
         }
       }
 
@@ -1473,7 +1926,10 @@ window.__ModuleLoader__.load({
         const d = dragRef.current
         dragRef.current = null
         if (d != null && d.mode === 'image' && d.live != null) {
-          patchImages(images.map((img) => (img.id === d.imageId ? { ...img, x: d.live.x, y: d.live.y } : img)))
+          patchImages(images.map((img) => (img.id === d.itemId ? { ...img, x: d.live.x, y: d.live.y } : img)))
+        }
+        if (d != null && d.mode === 'card' && d.live != null) {
+          patchCards(cards.map((card) => (card.id === d.itemId ? { ...card, x: d.live.x, y: d.live.y } : card)))
         }
         setDrag(null)
       }
@@ -1493,7 +1949,7 @@ window.__ModuleLoader__.load({
       const resetView = () => commit({ scale: 1, ox: 0, oy: 0 })
 
       const onDragOver = (event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy' }
-      const onDrop = (event) => {
+      const onDrop = async (event) => {
         event.preventDefault()
         const path = event.dataTransfer.getData('text/plain')
         if (path === '') return
@@ -1501,11 +1957,42 @@ window.__ModuleLoader__.load({
         const v = viewRef.current
         const wx = (event.clientX - rect.left - v.ox) / v.scale
         const wy = (event.clientY - rect.top - v.oy) / v.scale
-        patchImages([...images, { id: genId(), path, name: basename(path), x: wx, y: wy, scale: 1 }])
+        if (/\.json$/i.test(path)) {
+          try {
+            const doc = await loadCardAlbum(sessionId, path, { fresh: true })
+            const latest = recordRef.current ?? {}
+            const existingCards = Array.isArray(latest.cards) ? latest.cards : []
+            const prepared = prepareCardImport(doc, path, existingCards)
+            const additions = layoutNewCardBoxes(doc, path, prepared.cards, wx, wy)
+            if (additions.length === 0) {
+              if (prepared.replaced) {
+                onChange({ ...latest, cards: prepared.cards })
+                showBoardNotice(`${en.cardImportReloaded} (${basename(path)})`)
+              } else {
+                showBoardNotice(en.cardImportNone)
+              }
+              return
+            }
+            onChange({ ...latest, cards: [...prepared.cards, ...additions] })
+            showBoardNotice(`${additions.length} ${prepared.replaced ? en.cardImportReloaded : en.cardImportDone} (${basename(path)})`)
+          } catch (error) {
+            const message = error != null && error.message === 'not a card model album'
+              ? en.cardImportNotAlbum
+              : en.cardImportError + (error != null && error.message ? ': ' + error.message : '')
+            showBoardNotice(message, true)
+          }
+          return
+        }
+        const latest = recordRef.current ?? {}
+        const currentImages = Array.isArray(latest.images) ? latest.images : []
+        onChange({ ...latest, images: [...currentImages, { id: genId(), path, name: basename(path), x: wx, y: wy, scale: 1 }] })
       }
 
-      if (images.length === 0) {
+      if (images.length === 0 && cards.length === 0) {
         return h('div', { className: 'dsw-plaza-board', ref: viewportRef, onDragOver, onDrop },
+          boardNotice != null
+            ? h('div', { className: cx('dsw-plaza-board-notice', boardNotice.error && 'dsw-plaza-board-notice-error') }, boardNotice.text)
+            : null,
           h('div', { className: 'dsw-plaza-empty' },
             h('div', { className: 'dsw-plaza-empty-body' }, en.canvasEmpty)))
       }
@@ -1523,15 +2010,36 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsw-plaza-board-world', style: { transform: 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')' } },
           images.map((img) => h(BoardImage, {
             key: img.id,
-            image: (drag != null && drag.imageId === img.id ? { ...img, x: drag.x, y: drag.y } : img),
+            image: (drag != null && drag.mode === 'image' && drag.itemId === img.id ? { ...img, x: drag.x, y: drag.y } : img),
             sessionId,
             selected: img.id === selectedId,
+          })),
+          cards.map((card) => h(CardBox, {
+            key: card.id,
+            cardBox: (drag != null && drag.mode === 'card' && drag.itemId === card.id ? { ...card, x: drag.x, y: drag.y } : card),
+            sessionId,
+            selected: card.id === selectedId,
+            showAnnotations,
+            onSelect: () => setSelectedId(card.id),
           }))),
+        boardNotice != null
+          ? h('div', { className: cx('dsw-plaza-board-notice', boardNotice.error && 'dsw-plaza-board-notice-error') }, boardNotice.text)
+          : null,
         h('div', { className: 'dsw-plaza-board-hint' }, en.canvasHint),
         h('div', { className: 'dsw-plaza-board-toolbar' },
           h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomOut, 'aria-label': en.zoomOut, onClick: () => zoomBy(1 / 1.25) }, '−'),
           h('button', { type: 'button', className: 'dsw-plaza-board-pct', title: en.fitToView, 'aria-label': en.fitToView, onClick: resetView }, Math.round(view.scale * 100) + '%'),
           h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.zoomIn, 'aria-label': en.zoomIn, onClick: () => zoomBy(1.25) }, '+'),
+          cards.some((card) => card?.classification !== 'picture')
+            ? h('button', {
+                type: 'button',
+                className: cx('dsw-plaza-board-btn', showAnnotations && 'dsw-plaza-board-btn-active'),
+                title: showAnnotations ? en.cardAnnotationsHide : en.cardAnnotationsShow,
+                'aria-label': showAnnotations ? en.cardAnnotationsHide : en.cardAnnotationsShow,
+                'aria-pressed': showAnnotations,
+                onClick: () => setShowAnnotations((value) => !value),
+              }, 'T')
+            : null,
           h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.deleteImage, 'aria-label': en.deleteImage, disabled: selectedId == null, onClick: removeSelected }, '🗑')))
     }
 

@@ -96,7 +96,22 @@ pointer), rewritten on every state/config change.
 - **Built-in data view:** the `canvas` provider (`PureRef`, id `canvas`)
   is registered first in `apply`, so it is the default `+` entry; its `canvas`
   is `InfiniteCanvasView` (pan/zoom board) and its `editor` is
-  `CanvasFileExplorer` (the file tree). Its record shape is `{ selectedPath }`.
+  `CanvasFileExplorer` (the file tree). Its record shape is
+  `{ images, cards, view }` (`cards` holds card-model album boxes; a legacy
+  `{ selectedPath }` still hydrates an image).
+- **Card-model albums:** clicking or dropping a card-model JSON (`kind:
+  "artbook-cards"`, see `/home/breezonto/workspace/ocr/docs/CARD_MODEL.md`)
+  adds one isolated `CardBox` per card. The record stores only
+  `{ id, albumPath, cardId, page, classification, imageWidth, imageHeight, x,
+  y, scale }` per card; the album JSON and image bytes are read on demand
+  through `workspaceFiles.readBytes` (module cache `albumCache`). OCR/picture
+  overlays are aligned from `bbox_px` percentages and toggled by the board's
+  `T` toolbar button. Picture-card albums (`pocr album --cards picture`,
+  `classification: "picture"`) render the cropped image itself; their empty
+  `text_blocks` means no overlays. The footer is a disclosure button that
+  expands/collapses the card text. Re-importing an album whose card-id set
+  changed replaces its old boxes (call it a reload); unchanged albums are
+  deduplicated as before.
 - **Make a plugin depend on Plaza (Host side):** `export const inject =
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
   description, transform(data) })`; return its disposer in `ctx.effect`.

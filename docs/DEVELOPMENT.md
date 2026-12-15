@@ -56,6 +56,14 @@ only rebuilds while the dev watcher runs).
 10. After saving (and after adding/closing tabs), inspect
     `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
     pointer, and each tab's last `config` pointer.
+11. In a PureRef tab, click a `cards.json` card-model album from the file
+    explorer (or drag it onto the board): every card appears as its own box
+    with the page image, OCR text-block overlays, dashed sub-picture boxes,
+    and caption. With `pocr album --cards picture`, boxes show the cropped
+    illustration itself; click the footer to expand/collapse its text. Drag a
+    box to move it, use the `T` toolbar button to toggle annotations, and
+    Delete/Backspace (or the trash button) to remove the selected box. Reload
+    the page to confirm the boxes and positions restore.
 
 ## Making a plugin depend on Plaza
 

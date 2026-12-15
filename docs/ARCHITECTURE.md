@@ -99,6 +99,19 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 9. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
+10. **PureRef card-model boxes** — `InfiniteCanvasView` renders `record.images`
+    (plain board images) and `record.cards` (card-model boxes). Clicking or
+    dropping a `cards.json` in the `CanvasFileExplorer` reads the album through
+    `workspaceFiles.readBytes` (module cache `albumCache`), adds one `CardBox`
+    per card at grid positions, and persists only
+    `{ id, albumPath, cardId, page, classification, imageWidth, imageHeight,
+    x, y, scale }`. `CardBox` draws the page image plus overlay rectangles
+    derived from `text_blocks[].bbox_px` / `pictures[].bbox_px`; the `T` board
+    toggle hides/shows them. Picture-card albums (`classification: "picture"`)
+    render the crop as the card image and typically have no overlays; the
+    footer is a disclosure button that expands/collapses `card.text`. Card
+    boxes share the board's drag/select/delete handling with images, and the
+    provider's `serialize` returns `{ images, cards, view }`.
 
 ## Data flow
 

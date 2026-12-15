@@ -37,7 +37,7 @@ const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value
  */
 const CANVAS_PROVIDER_ID = 'canvas'
 
-/** The PureRef board's `transform(data) -> corpora` summary (images on the board). */
+/** The PureRef board's `transform(data) -> corpora` summary (images and card boxes). */
 function canvasTransform(record) {
   const data = record ?? {}
   const images = Array.isArray(data.images) ? data.images : []
@@ -46,8 +46,20 @@ function canvasTransform(record) {
       ? img.name
       : (img !== null && typeof img === 'object' && typeof img.path === 'string' ? img.path : '')))
     .filter((name) => name !== '')
-  if (names.length === 0) return 'PureRef board (no images)'
-  return `PureRef board with ${names.length} image(s):\n${names.join('\n')}`
+  const cards = Array.isArray(data.cards) ? data.cards : []
+  const cardNames = cards
+    .map((card) => {
+      if (card === null || typeof card !== 'object' || typeof card.cardId !== 'string' || card.cardId === '') return ''
+      return typeof card.albumPath === 'string' && card.albumPath !== ''
+        ? `${card.cardId} (${card.albumPath})`
+        : card.cardId
+    })
+    .filter((name) => name !== '')
+  if (names.length === 0 && cardNames.length === 0) return 'PureRef board (no images or cards)'
+  const parts = []
+  if (names.length > 0) parts.push(`${names.length} image(s)`)
+  if (cardNames.length > 0) parts.push(`${cardNames.length} card(s)`)
+  return `PureRef board with ${parts.join(' and ')}:\n${[...names, ...cardNames].join('\n')}`
 }
 
 /** Where snapshots land unless the user configures another directory. */
