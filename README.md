@@ -37,9 +37,12 @@ records, metadata, and settings across chat sessions.
   opening an image places it on the board (dragging works too). Each card is an
   isolated box with its image, OCR/picture overlays, and caption; picture-card
   albums render the crop itself and the footer expands/collapses. The
-  right-side panel shows details for the selected node. Tabs are not
+  right-side panel shows details for the selected node. Shift/Ctrl-click (or
+  right-drag a marquee) selects multiple nodes; drag any selected node to move
+  the group or press Delete to remove it. Left-dragging empty space pans without
+  clearing the selection; only an empty-space click clears the details. Tabs are not
   auto-opened on first launch.
-- **Open file picker** — the top-bar folder button opens a modal file explorer
+- **Open file picker** — the top-bar folder icon button (tooltip **Open file**) opens a modal file explorer
   with directory browsing and recursive filename search; selecting a file
   routes it to the active view's opener.
 - **Foldable, resizable editor** — a right-side overlay holding the active

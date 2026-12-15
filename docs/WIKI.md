@@ -41,6 +41,17 @@ its text. Selecting a node shows its metadata, preview, and full text in the
 right-side panel; the file tree is no longer in that panel—it lives in the
 top-bar **Open** dialog.
 
+**How do I select multiple Workbench nodes?**
+Shift/Ctrl-click (Cmd-click on macOS) toggles a node in the selection, or hold
+the right mouse button and drag a rectangle to select every intersecting node.
+Dragging any selected node moves the whole selection; Delete/Backspace or the
+trash button removes it. The details panel follows the last focused node.
+
+**Why doesn't panning clear the details panel?**
+Left-dragging empty space pans the board without changing the selection;
+selection is cleared only by a click (press and release without dragging) on
+empty space.
+
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`
 function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to

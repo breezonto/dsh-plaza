@@ -69,6 +69,11 @@ only rebuilds while the dev watcher runs).
 12. Select a board image or card: the right-side panel shows its details and
     preview. The panel no longer contains a file tree; the file picker lives in
     the top-bar **Open** dialog.
+13. Shift/Ctrl-click several images/cards and drag one — the whole selection
+    moves; Delete/Backspace or the trash removes the whole selection. Hold the
+    right mouse button and drag a marquee over nodes to select them. Left-drag
+    empty canvas to pan: the details panel must stay populated; a plain click on
+    empty canvas clears it.
 
 ## Making a plugin depend on Plaza
 

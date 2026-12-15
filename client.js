@@ -33,7 +33,7 @@ window.__ModuleLoader__.load({
       outputPathDesc: 'Host filesystem directory where snapshot images are saved.',
       back: 'Back to Plaza',
       saved: 'Saved',
-      canvasHint: 'Drag to pan · Scroll to zoom · Open or drop files/cards.json to add',
+      canvasHint: 'Drag to pan · Scroll to zoom · Shift/Ctrl/Cmd-click or right-drag to multi-select · Open or drop files/cards.json to add',
       deleteImage: 'Delete selected',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
@@ -348,7 +348,9 @@ window.__ModuleLoader__.load({
       .dsw-plaza-board:active { cursor: grabbing; }
       .dsw-plaza-board-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
       .dsw-plaza-board-img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; max-height: none; cursor: move; box-shadow: 0 0 0 1px var(--dsw-alias-border-l1), 0 6px 20px rgba(0,0,0,0.25); user-select: none; -webkit-user-drag: none; }
-      .dsw-plaza-board-hint { position: absolute; left: 12px; bottom: 12px; padding: 3px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; pointer-events: none; }
+      .dsw-plaza-board-hint { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 190px); box-sizing: border-box;
+        padding: 3px 8px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1);
+        color: var(--dsw-alias-label-tertiary); font-size: 11px; line-height: 16px; pointer-events: none; }
       .dsw-plaza-board-toolbar { position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; background: var(--dsw-alias-bg-layer-1); box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
       .dsw-plaza-board-btn { width: 26px; height: 26px; padding: 0; border: none; border-radius: 6px; background: transparent; color: var(--dsw-alias-label-primary); font-size: 15px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
       .dsw-plaza-board-btn:hover { background: var(--dsw-alias-bg-layer-2); }
@@ -360,6 +362,8 @@ window.__ModuleLoader__.load({
       .dsw-plaza-board-btn-active { color: var(--dsw-alias-brand-primary); background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-board-notice { position: absolute; left: 12px; top: 12px; z-index: 5; max-width: 440px; font-size: 12px; line-height: 18px; padding: 6px 10px; border-radius: 8px; background: var(--dsw-alias-bg-layer-2); border: 1px solid var(--dsw-alias-border-l1); color: var(--dsw-alias-label-primary); box-shadow: 0 4px 16px rgba(0,0,0,0.18); word-break: break-word; pointer-events: none; }
       .dsw-plaza-board-notice-error { border-color: var(--dsw-alias-state-error-primary); color: var(--dsw-alias-state-error-primary); }
+      .dsw-plaza-marquee { position: absolute; z-index: 4; box-sizing: border-box; border: 1px dashed var(--dsw-alias-brand-primary);
+        background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); pointer-events: none; }
       .dsw-plaza-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: move; overflow: hidden; user-select: none; }
       .dsw-plaza-card-selected { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; z-index: 2; }
       .dsw-plaza-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 28px; padding: 0 8px; box-sizing: border-box; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
@@ -1120,7 +1124,7 @@ window.__ModuleLoader__.load({
             title: en.openFile,
             disabled: activeTab === null || activeProvider === null || !activeProvider.openable || viewMode === 'settings',
             onClick: () => setOpenDialog(true),
-          }, h(OpenIcon), h('span', null, en.open)),
+          }, h(OpenIcon)),
           h('button', {
             type: 'button',
             className: 'dsw-plaza-iconbtn',
@@ -2124,7 +2128,7 @@ window.__ModuleLoader__.load({
           showAnnotations && card !== null ? renderCardAnnotations(card, width, height) : null),
         h('div', {
           className: cx('dsw-plaza-card-foot', textOpen && 'is-open'),
-          onPointerDown: (event) => { if (textOpen) event.stopPropagation() },
+          onPointerDown: (event) => { if (textOpen && event.button === 0) event.stopPropagation() },
         },
           text !== ''
             ? h('button', {
@@ -2133,10 +2137,10 @@ window.__ModuleLoader__.load({
                 'aria-expanded': textOpen,
                 'aria-label': textOpen ? en.cardTextHide : en.cardTextShow,
                 title: textOpen ? en.cardTextHide : en.cardTextShow,
-                onPointerDown: (event) => event.stopPropagation(),
-                onClick: () => {
-                  if (typeof onSelect === 'function') onSelect(cardBox.id)
-                  setTextOpen((value) => !value)
+                onPointerDown: (event) => { if (event.button === 0) event.stopPropagation() },
+                onClick: (event) => {
+                  if (typeof onSelect === 'function') onSelect(cardBox.id, event)
+                  if (!(event.shiftKey || event.ctrlKey || event.metaKey)) setTextOpen((value) => !value)
                 },
               },
                 h('span', { className: 'dsw-plaza-card-foot-caret', 'aria-hidden': true }, textOpen ? '▾' : '▸'),
@@ -2267,8 +2271,10 @@ window.__ModuleLoader__.load({
       const [view, setView] = React.useState({ scale: 1, ox: 0, oy: 0 })
       const viewRef = React.useRef(view)
       const [selectedId, setSelectedId] = React.useState(null)
+      const [selectedIds, setSelectedIds] = React.useState([])
       const [drag, setDrag] = React.useState(null)
       const dragRef = React.useRef(null)
+      const [marquee, setMarquee] = React.useState(null)
       const [showAnnotations, setShowAnnotations] = React.useState(true)
       const [boardNotice, setBoardNotice] = React.useState(null)
       const noticeTimerRef = React.useRef(null)
@@ -2277,10 +2283,35 @@ window.__ModuleLoader__.load({
 
       const images = recordImages(record)
       const cards = Array.isArray(record?.cards) ? record.cards : []
+      const selectedIdSet = new Set(selectedIds)
 
       const commit = (next) => { viewRef.current = next; setView(next) }
-      const patchImages = (next) => onChange({ ...(recordRef.current ?? {}), images: next })
-      const patchCards = (next) => onChange({ ...(recordRef.current ?? {}), cards: next })
+      const clearSelection = () => {
+        setSelectedIds([])
+        setSelectedId(null)
+      }
+
+      const toggleSelection = (id) => {
+        if (selectedIds.includes(id)) {
+          const next = selectedIds.filter((item) => item !== id)
+          setSelectedIds(next)
+          if (selectedId === id) setSelectedId(next[next.length - 1] ?? null)
+        } else {
+          setSelectedIds([...selectedIds, id])
+          setSelectedId(id)
+        }
+      }
+
+      const basePositions = (ids) => {
+        const bases = {}
+        for (const id of ids) {
+          const image = images.find((item) => item.id === id)
+          if (image != null) { bases[id] = { x: image.x, y: image.y }; continue }
+          const card = cards.find((item) => item.id === id)
+          if (card != null) bases[id] = { x: card.x, y: card.y }
+        }
+        return bases
+      }
 
       const showBoardNotice = (text, error = false) => {
         setBoardNotice({ text, error })
@@ -2359,7 +2390,7 @@ window.__ModuleLoader__.load({
           const prepared = prepareCardImport(doc, path, existingCards)
           const origin = prepared.origin ?? nextCardImportOrigin(prepared.cards)
           const additions = layoutNewCardBoxes(doc, path, prepared.cards, origin.x, origin.y)
-          setSelectedId(null)
+          clearSelection()
           if (additions.length === 0) {
             if (prepared.replaced) {
               onChange({ ...latest, cards: prepared.cards })
@@ -2390,7 +2421,7 @@ window.__ModuleLoader__.load({
           x = fallback.x
           y = fallback.y
         }
-        setSelectedId(null)
+        clearSelection()
         onChange({ ...latest, images: [...currentImages, { id: genId(), path, name: basename(path), x, y, scale: 1 }] })
         showBoardNotice(`${en.imageAdded} (${basename(path)})`)
       }
@@ -2400,15 +2431,13 @@ window.__ModuleLoader__.load({
         return () => registerOpenFile(null)
       }, [registerOpenFile])
 
-      const removeSelected = () => {
-        if (selectedId == null) return
-        if (images.some((img) => img.id === selectedId)) {
-          patchImages(images.filter((img) => img.id !== selectedId))
-        }
-        if (cards.some((card) => card.id === selectedId)) {
-          patchCards(cards.filter((card) => card.id !== selectedId))
-        }
-        setSelectedId(null)
+      const deleteSelected = () => {
+        if (selectedIds.length === 0) return
+        const ids = new Set(selectedIds)
+        const nextImages = images.filter((img) => !ids.has(img.id))
+        const nextCards = cards.filter((card) => !ids.has(card.id))
+        onChange({ ...(recordRef.current ?? {}), images: nextImages, cards: nextCards })
+        clearSelection()
       }
 
       // Wheel zoom (non-passive so preventDefault stops page zoom).
@@ -2435,53 +2464,76 @@ window.__ModuleLoader__.load({
         return () => vp.removeEventListener('wheel', onWheel)
       }, [])
 
-      // Delete / Backspace removes the selected image or card box.
+      // Delete / Backspace removes every selected image/card box.
       React.useEffect(() => {
-        if (selectedId == null) return
+        if (selectedIds.length === 0) return
         const onKey = (event) => {
           if (isTypingTarget(event.target)) return
           if (event.target != null && typeof event.target.closest === 'function'
             && event.target.closest('.dsw-plaza-open-dialog') != null) return
           if (event.key === 'Delete' || event.key === 'Backspace') {
             event.preventDefault()
-            if (images.some((img) => img.id === selectedId)) {
-              patchImages(images.filter((img) => img.id !== selectedId))
-            }
-            if (cards.some((card) => card.id === selectedId)) {
-              patchCards(cards.filter((card) => card.id !== selectedId))
-            }
-            setSelectedId(null)
+            deleteSelected()
           }
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-      }, [selectedId, images, cards])
+      }, [selectedIds, images, cards])
 
       const onPointerDown = (event) => {
-        if (event.button !== 0) return
         if (event.target != null && typeof event.target.closest === 'function' && event.target.closest('.dsw-plaza-board-toolbar') != null) return
-        const targetEl = typeof event.target.closest === 'function' ? event.target.closest('[data-image-id],[data-card-id]') : null
-        const imgEl = targetEl != null && targetEl.hasAttribute('data-image-id') ? targetEl : null
-        const cardEl = targetEl != null && targetEl.hasAttribute('data-card-id') ? targetEl : null
-        if (imgEl != null) {
-          const imageId = imgEl.getAttribute('data-image-id')
-          const image = images.find((img) => img.id === imageId)
-          if (image != null) {
-            setSelectedId(imageId)
-            dragRef.current = { mode: 'image', itemId: imageId, sx: event.clientX, sy: event.clientY, base: { x: image.x, y: image.y }, view: { ...viewRef.current }, live: null }
+        const vp = viewportRef.current
+        if (event.button === 2) {
+          event.preventDefault()
+          if (vp == null) return
+          dragRef.current = {
+            mode: 'marquee',
+            sx: event.clientX,
+            sy: event.clientY,
+            boardRect: vp.getBoundingClientRect(),
+            additive: event.shiftKey || event.ctrlKey || event.metaKey,
+            baseSelection: selectedIds,
+            moved: false,
           }
-        } else if (cardEl != null) {
-          const cardId = cardEl.getAttribute('data-card-id')
-          const card = cards.find((item) => item.id === cardId)
-          if (card != null) {
-            setSelectedId(cardId)
-            dragRef.current = { mode: 'card', itemId: cardId, sx: event.clientX, sy: event.clientY, base: { x: card.x, y: card.y }, view: { ...viewRef.current }, live: null }
+          if (typeof vp.setPointerCapture === 'function') vp.setPointerCapture(event.pointerId)
+          return
+        }
+        if (event.button !== 0) return
+        const targetEl = typeof event.target.closest === 'function' ? event.target.closest('[data-image-id],[data-card-id]') : null
+        const itemId = targetEl != null
+          ? (targetEl.getAttribute('data-image-id') || targetEl.getAttribute('data-card-id'))
+          : null
+        const item = itemId == null
+          ? null
+          : (images.find((img) => img.id === itemId) ?? cards.find((card) => card.id === itemId) ?? null)
+        if (item != null) {
+          const additive = event.shiftKey || event.ctrlKey || event.metaKey
+          if (additive) {
+            toggleSelection(itemId)
+            return
+          }
+          const nextSelection = selectedIdSet.has(itemId) ? selectedIds : [itemId]
+          if (!selectedIdSet.has(itemId)) setSelectedIds([itemId])
+          setSelectedId(itemId)
+          dragRef.current = {
+            mode: 'items',
+            sx: event.clientX,
+            sy: event.clientY,
+            view: { ...viewRef.current },
+            ids: nextSelection,
+            bases: basePositions(nextSelection),
+            live: null,
           }
         } else {
-          setSelectedId(null)
-          dragRef.current = { mode: 'pan', sx: event.clientX, sy: event.clientY, view: { ...viewRef.current } }
+          dragRef.current = {
+            mode: 'pan',
+            sx: event.clientX,
+            sy: event.clientY,
+            view: { ...viewRef.current },
+            moved: false,
+          }
         }
-        if (typeof viewportRef.current.setPointerCapture === 'function') viewportRef.current.setPointerCapture(event.pointerId)
+        if (vp != null && typeof vp.setPointerCapture === 'function') vp.setPointerCapture(event.pointerId)
       }
 
       const onPointerMove = (event) => {
@@ -2490,23 +2542,61 @@ window.__ModuleLoader__.load({
         const dx = event.clientX - d.sx
         const dy = event.clientY - d.sy
         if (d.mode === 'pan') {
+          if (!d.moved && Math.abs(dx) + Math.abs(dy) > 3) d.moved = true
           commit({ ...d.view, ox: d.view.ox + dx, oy: d.view.oy + dy })
-        } else {
-          const live = { x: d.base.x + dx / d.view.scale, y: d.base.y + dy / d.view.scale }
-          d.live = live
-          setDrag({ mode: d.mode, itemId: d.itemId, x: live.x, y: live.y })
+          return
+        }
+        if (d.mode === 'items') {
+          const positions = {}
+          for (const id of d.ids) {
+            const base = d.bases[id]
+            if (base != null) positions[id] = { x: base.x + dx / d.view.scale, y: base.y + dy / d.view.scale }
+          }
+          d.live = positions
+          setDrag(positions)
+          return
+        }
+        if (d.mode === 'marquee') {
+          if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return
+          d.moved = true
+          const b = d.boardRect
+          const left = Math.min(d.sx, event.clientX) - b.left
+          const top = Math.min(d.sy, event.clientY) - b.top
+          const right = Math.max(d.sx, event.clientX) - b.left
+          const bottom = Math.max(d.sy, event.clientY) - b.top
+          setMarquee({ x: left, y: top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) })
+          const vp = viewportRef.current
+          if (vp == null) return
+          const hits = []
+          vp.querySelectorAll('[data-image-id],[data-card-id]').forEach((el) => {
+            const r = el.getBoundingClientRect()
+            if (r.right < b.left + left || r.left > b.left + right
+              || r.bottom < b.top + top || r.top > b.top + bottom) return
+            const id = el.getAttribute('data-image-id') || el.getAttribute('data-card-id')
+            if (id != null) hits.push(id)
+          })
+          const nextSelection = d.additive ? [...new Set([...d.baseSelection, ...hits])] : hits
+          setSelectedIds(nextSelection)
+          setSelectedId((prev) => (prev != null && nextSelection.includes(prev)
+            ? prev
+            : (nextSelection[nextSelection.length - 1] ?? null)))
         }
       }
 
-      const endDrag = () => {
+      const endDrag = (event) => {
         const d = dragRef.current
         dragRef.current = null
-        if (d != null && d.mode === 'image' && d.live != null) {
-          patchImages(images.map((img) => (img.id === d.itemId ? { ...img, x: d.live.x, y: d.live.y } : img)))
+        if (d == null) return
+        if (d.mode === 'pan' && event != null && event.type === 'pointerup' && !d.moved) clearSelection()
+        if (d.mode === 'items' && d.live != null) {
+          const moved = d.live
+          onChange({
+            ...(recordRef.current ?? {}),
+            images: images.map((img) => (moved[img.id] != null ? { ...img, x: moved[img.id].x, y: moved[img.id].y } : img)),
+            cards: cards.map((card) => (moved[card.id] != null ? { ...card, x: moved[card.id].x, y: moved[card.id].y } : card)),
+          })
         }
-        if (d != null && d.mode === 'card' && d.live != null) {
-          patchCards(cards.map((card) => (card.id === d.itemId ? { ...card, x: d.live.x, y: d.live.y } : card)))
-        }
+        if (d.mode === 'marquee') setMarquee(null)
         setDrag(null)
       }
 
@@ -2579,25 +2669,41 @@ window.__ModuleLoader__.load({
         onPointerDown,
         onPointerMove,
         onPointerUp: endDrag,
+        onPointerCancel: endDrag,
         onPointerLeave: endDrag,
+        onContextMenu: (event) => event.preventDefault(),
         onDragOver,
         onDrop,
       },
         h('div', { className: 'dsw-plaza-board-world', style: { transform: 'translate(' + view.ox + 'px,' + view.oy + 'px) scale(' + view.scale + ')' } },
           images.map((img) => h(BoardImage, {
             key: img.id,
-            image: (drag != null && drag.mode === 'image' && drag.itemId === img.id ? { ...img, x: drag.x, y: drag.y } : img),
+            image: drag != null && drag[img.id] != null ? { ...img, x: drag[img.id].x, y: drag[img.id].y } : img,
             sessionId,
-            selected: img.id === selectedId,
+            selected: selectedIdSet.has(img.id),
           })),
           cards.map((card) => h(CardBox, {
             key: card.id,
-            cardBox: (drag != null && drag.mode === 'card' && drag.itemId === card.id ? { ...card, x: drag.x, y: drag.y } : card),
+            cardBox: drag != null && drag[card.id] != null ? { ...card, x: drag[card.id].x, y: drag[card.id].y } : card,
             sessionId,
-            selected: card.id === selectedId,
+            selected: selectedIdSet.has(card.id),
             showAnnotations,
-            onSelect: () => setSelectedId(card.id),
+            onSelect: (id, event) => {
+              const additive = event != null && (event.shiftKey || event.ctrlKey || event.metaKey)
+              if (additive) {
+                toggleSelection(id)
+                return
+              }
+              if (!selectedIdSet.has(id)) setSelectedIds([card.id])
+              setSelectedId(card.id)
+            },
           }))),
+        marquee != null
+          ? h('div', {
+              className: 'dsw-plaza-marquee',
+              style: { left: marquee.x + 'px', top: marquee.y + 'px', width: marquee.width + 'px', height: marquee.height + 'px' },
+            })
+          : null,
         boardNotice != null
           ? h('div', { className: cx('dsw-plaza-board-notice', boardNotice.error && 'dsw-plaza-board-notice-error') }, boardNotice.text)
           : null,
@@ -2616,7 +2722,7 @@ window.__ModuleLoader__.load({
                 onClick: () => setShowAnnotations((value) => !value),
               }, 'T')
             : null,
-          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.deleteImage, 'aria-label': en.deleteImage, disabled: selectedId == null, onClick: removeSelected }, '🗑')))
+          h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.deleteImage, 'aria-label': en.deleteImage, disabled: selectedIds.length === 0, onClick: deleteSelected }, '🗑')))
     }
 
     function PlazaPage(props) {

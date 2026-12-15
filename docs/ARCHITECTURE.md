@@ -123,8 +123,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     boxes share the board's drag/select/delete handling with images, and the
     provider's `serialize` returns `{ images, cards, view }`. The canvas
     registers `registerOpenFile` for the Open dialog and calls `onFocus` with
-    the selected node id; the `PureRefDetails` editor panel (replacing the old
-    file tree) shows that node's metadata, preview, and full text.
+    the focused node id; the `PureRefDetails` editor panel (replacing the old
+    file tree) shows that node's metadata, preview, and full text. Selection is
+    a multi-select set (Shift/Ctrl/Cmd-click toggles, right-drag marquee selects
+    intersecting nodes); dragging a selected node moves every selected node, and
+    Delete/Backspace or the toolbar trash acts on the whole set. A pan on empty
+    space preserves selection, while a click on empty space clears it.
 
 ## Data flow
 
