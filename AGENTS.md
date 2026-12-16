@@ -153,12 +153,14 @@ pointer), rewritten on every state/config change.
   ['plaza']` and, in `apply`, call `ctx.plaza.registerProvider({ id, label,
   description, transform(data) })`; return its disposer in `ctx.effect`.
 - **Register a data view (Client side):** `inject: ['plazaClient']`, then
-  `ctx.plazaClient.register({ id, label, canvas, editor, openable })`.
-  `canvas` receives `{ record, status, onChange, plaza, providerId,
+  `ctx.plazaClient.register({ id, label, canvas, editor, openable, hideConfigSave })`.
+  `canvas` receives `{ record, status, onChange, plaza, providerId, sessionId,
   registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor`
   receives `{ record, status, onChange, plaza, providerId, sessionId,
   focusedId, detailLanguage, onDetailLanguageChange }`. Set `openable: true` to
-  enable the top-bar Open button. The global detail language selector
+  enable the top-bar Open button. Set `hideConfigSave: true` to omit Plaza's
+  editor-head Save configuration path row when the provider imports
+  configuration elsewhere (KGV does this). The global detail language selector
   (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
   `localStorage`; each selected locale reads `card.translations[locale]`, and
   missing translations show the exact unavailable message.

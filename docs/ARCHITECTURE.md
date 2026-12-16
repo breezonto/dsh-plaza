@@ -65,13 +65,16 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 ### Browser half — `client.js`
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
-   - `register({ id, label, canvas, editor, openable })` — dependent Client
+   - `register({ id, label, canvas, editor, openable, hideConfigSave })` — dependent Client
      plugins call this; `canvas`/`editor` are React components. `canvas`
-     receives `{ record, status, onChange, plaza, providerId, registerCapture,
-     registerSerialize, registerOpenFile, onFocus }`; `editor` receives
+     receives `{ record, status, onChange, plaza, providerId, sessionId,
+     registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor` receives
      `{ record, status, onChange, plaza, providerId, sessionId, focusedId,
      detailLanguage, onDetailLanguageChange }`.
-     `openable: true` enables the top-bar **Open** file picker.
+     `openable: true` enables the top-bar **Open** file picker;
+     `hideConfigSave: true` omits the Save configuration path row from the
+     editor head (used by providers such as KGV whose configuration is imported
+     through Open).
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
    - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
      `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
@@ -88,7 +91,8 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    (`Input Box | Browse Path | Save Button`), which calls the provider's
    registered `serialize` (or falls back to the record), merges common metadata
    (provider/tab ids, label, saved time, and the editor `open`/`width`
-   settings), and POSTs it to `/api/plaza/config`. The same component has a
+   settings), and POSTs it to `/api/plaza/config`. A provider can suppress this
+   row with `hideConfigSave: true`. The same component has a
    `background` variant used behind an active Conversation.
 4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
    label left/right to reorder against a before/after drop indicator). The tab

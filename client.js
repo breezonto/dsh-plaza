@@ -1345,6 +1345,10 @@ window.__ModuleLoader__.load({
       const { validTabs, displayActiveId } = plazaTabView(tabs, activeTabId, providers)
       const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
       const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
+      const hideConfigSave = activeProvider !== null && activeProvider.hideConfigSave === true
+      React.useEffect(() => {
+        if (hideConfigSave) setBrowserOpen(false)
+      }, [hideConfigSave])
       const mountedSession = useCurrentSession()
       const sessionList = typeof useSessions === 'function' ? useSessions((state) => state) : null
       const fallbackSession = sessionList != null && Array.isArray(sessionList.ids) && sessionList.ids.length > 0
@@ -1738,45 +1742,47 @@ window.__ModuleLoader__.load({
                   'aria-label': 'Resize editor width',
                   onPointerDown: onResizePointerDown,
                 }),
-                h('div', { className: 'dsw-plaza-editor-head' },
-                  activeTab === null
-                    ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
-                    : h('div', { className: 'dsw-plaza-editor-head-col' },
-                        h('div', { className: 'dsw-plaza-savecfg' },
-                          h('input', {
-                            type: 'text',
-                            className: 'dsw-plaza-savecfg-input',
-                            value: configPath,
-                            placeholder: en.saveConfigPathPlaceholder,
-                            title: en.saveConfigPathLabel,
-                            'aria-label': en.saveConfigPathLabel,
-                            spellCheck: false,
-                            onChange: (event) => setConfigPath(event.target.value),
-                          }),
-                          h('button', {
-                            type: 'button',
-                            className: 'dsw-plaza-savecfg-btn',
-                            title: en.browsePath,
-                            onClick: () => setBrowserOpen((value) => !value),
-                          }, en.browsePath),
-                          h('button', {
-                            type: 'button',
-                            className: 'dsw-plaza-savecfg-save',
-                            title: en.saveConfigTitle,
-                            disabled: configBusy,
-                            onClick: saveConfig,
-                          }, en.saveConfig),
-                        ),
-                        browserOpen
-                          ? h(PathBrowser, {
-                              sessionId,
-                              initial: configPath,
-                              onSelect: (dir) => { setConfigPath(dir); setBrowserOpen(false) },
-                              onClose: () => setBrowserOpen(false),
-                            })
-                          : null,
-                      ),
-                ),
+                activeTab !== null && hideConfigSave
+                  ? null
+                  : h('div', { className: 'dsw-plaza-editor-head' },
+                      activeTab === null
+                        ? h('div', { className: 'dsw-plaza-editor-title' }, en.editor)
+                        : h('div', { className: 'dsw-plaza-editor-head-col' },
+                            h('div', { className: 'dsw-plaza-savecfg' },
+                              h('input', {
+                                type: 'text',
+                                className: 'dsw-plaza-savecfg-input',
+                                value: configPath,
+                                placeholder: en.saveConfigPathPlaceholder,
+                                title: en.saveConfigPathLabel,
+                                'aria-label': en.saveConfigPathLabel,
+                                spellCheck: false,
+                                onChange: (event) => setConfigPath(event.target.value),
+                              }),
+                              h('button', {
+                                type: 'button',
+                                className: 'dsw-plaza-savecfg-btn',
+                                title: en.browsePath,
+                                onClick: () => setBrowserOpen((value) => !value),
+                              }, en.browsePath),
+                              h('button', {
+                                type: 'button',
+                                className: 'dsw-plaza-savecfg-save',
+                                title: en.saveConfigTitle,
+                                disabled: configBusy,
+                                onClick: saveConfig,
+                              }, en.saveConfig),
+                            ),
+                            browserOpen
+                              ? h(PathBrowser, {
+                                  sessionId,
+                                  initial: configPath,
+                                  onSelect: (dir) => { setConfigPath(dir); setBrowserOpen(false) },
+                                  onClose: () => setBrowserOpen(false),
+                                })
+                              : null,
+                          ),
+                    ),
                 h('div', { className: 'dsw-plaza-editor-body' },
                   activeTab === null || activeProvider === null
                     ? null
@@ -1832,6 +1838,10 @@ window.__ModuleLoader__.load({
 
     function shellQuote(value) {
       return "'" + String(value).replace(/'/g, "'\\''") + "'"
+    }
+    /** Remove terminal color/control sequences before showing shell output in the UI. */
+    function stripAnsi(value) {
+      return String(value ?? '').replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
     }
     function basename(path) {
       const parts = String(path).split('/')
@@ -2177,7 +2187,7 @@ window.__ModuleLoader__.load({
         const si = output.indexOf(s)
         const ei = output.indexOf(e, si >= 0 ? si : 0)
         if (si < 0 || ei < 0) return ''
-        return output.slice(si + s.length, ei)
+        return stripAnsi(output.slice(si + s.length, ei))
       })
       shellQueue = run.catch(() => {})
       return run
@@ -2282,7 +2292,7 @@ window.__ModuleLoader__.load({
         if (cwd == null || sessionId == null || remote == null) return undefined
         let cancelled = false
         setEntries({ status: 'loading', dirs: [], files: [] })
-        runShell(sessionId, 'ls -1p --color=never -- ' + shellQuote(cwd))
+        runShell(sessionId, 'command ls -1p --color=never -- ' + shellQuote(cwd))
           .then((out) => {
             if (cancelled) return
             restoredRef.current = false
@@ -2525,7 +2535,7 @@ window.__ModuleLoader__.load({
         if (cwd == null || sessionId == null || remote == null) return
         let cancelled = false
         setEntries({ status: 'loading', dirs: [] })
-        runShell(sessionId, 'ls -1p --color=never -- ' + shellQuote(cwd))
+        runShell(sessionId, 'command ls -1p --color=never -- ' + shellQuote(cwd))
           .then((out) => {
             if (cancelled) return
             const dirs = []
