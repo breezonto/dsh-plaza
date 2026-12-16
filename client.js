@@ -5,8 +5,6 @@ window.__ModuleLoader__.load({
     const ReactDOM = require('react-dom')
     const h = React.createElement
 
-    const PANEL_ID = 'plaza'
-
     /** Observable DOM seat used by portals that render into the chat header. */
     function createNodeHostStore() {
       let node = null
@@ -28,7 +26,6 @@ window.__ModuleLoader__.load({
     const plazaHeaderActionsHost = createNodeHostStore()
 
     const en = {
-      panel: 'Plaza',
       title: 'Plaza',
       addTab: 'Add tab',
       closeTab: 'Close tab',
@@ -164,23 +161,6 @@ window.__ModuleLoader__.load({
 
     function cx(...parts) {
       return parts.filter(Boolean).join(' ')
-    }
-
-    const NOOP_WORKSPACE_SELECTED = async () => {}
-
-    /** Sidebar entry glyph: a small plaza / grid mark. */
-    function PlazaIcon({ size = 18, active = false }) {
-      const s = typeof size === 'number' ? size : 18
-      const color = active ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-label-secondary)'
-      return h('svg', {
-        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
-        style: { display: 'block' },
-      },
-        h('rect', { x: 1.5, y: 1.5, width: 6.2, height: 6.2, rx: 1.4, fill: 'none', stroke: color, strokeWidth: 1.4 }),
-        h('rect', { x: 10.3, y: 1.5, width: 6.2, height: 6.2, rx: 1.4, fill: 'none', stroke: color, strokeWidth: 1.4 }),
-        h('rect', { x: 1.5, y: 10.3, width: 6.2, height: 6.2, rx: 1.4, fill: 'none', stroke: color, strokeWidth: 1.4 }),
-        h('rect', { x: 10.3, y: 10.3, width: 6.2, height: 6.2, rx: 1.4, fill: 'none', stroke: color, strokeWidth: 1.4 }),
-      )
     }
 
     /** Editor toggle glyph: a right side-panel mark; the right half fills when open. */
@@ -651,9 +631,9 @@ window.__ModuleLoader__.load({
     }
 
     // ---- Shared Plaza tab state -----------------------------------------
-    // The Plaza panel and the chat-session background both edit the same
-    // persisted tab set. One module-level store keeps the header tab strip,
-    // the background view, and the standalone panel from drifting apart.
+    // The chat header's tab strip and the background view edit the same
+    // persisted tab set. One module-level store keeps them from drifting
+    // apart.
     function createPlazaTabStore() {
       let state = {
         tabs: [],
@@ -937,11 +917,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /**
-     * The Plaza tab strip shared by the standalone panel header and the chat
-     * session's Conversation View tab row. Both surfaces edit the same
-     * persisted tab state.
-     */
+    /** The Plaza tab strip mounted in the chat session's Conversation View tab row. */
     function PlazaTabBar({ addFirst = false } = {}) {
       const providers = usePlazaProviders()
       const tabState = usePlazaTabState()
@@ -3317,33 +3293,10 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', className: 'dsw-plaza-board-btn', title: en.deleteImage, 'aria-label': en.deleteImage, disabled: selectedIds.length === 0, onClick: deleteSelected }, '🗑')))
     }
 
-    // ---- Plaza Conversation overlay (reuses the shipped chat scroll and composer) ----
-    function PlazaChatViews({ renderSlot }) {
-      return renderSlot('conversation.session', { view: 'chat' })
-    }
-
-    function PlazaChatConversation({ renderFactorySlot }) {
-      return renderFactorySlot('conversation.content', {
-        variant: 'embedded',
-        phase: 'active',
-        hero: false,
-        onWorkspaceSelected: NOOP_WORKSPACE_SELECTED,
-      }, { slots: { views: PlazaChatViews } })
-    }
-
-    function PlazaPage(props) {
-      return h(PlazaErrorBoundary, null, h(PlazaView, {
-        useSessions: props?.useSessions,
-        SessionProvider: props?.SessionProvider,
-        renderSlot: props?.renderSlot,
-        retainSession: props?.retainSession,
-      }))
-    }
-
     // ---- Chat-session integration ---------------------------------------
     // Plaza's tab strip rides in the Conversation View tab row while the full
     // Plaza workspace sits behind the chat content. The tab store is the single
-    // source of truth shared by both seats and by the standalone Plaza panel.
+    // source of truth for both views.
     function PlazaViewTabs() {
       return h(React.Fragment, null, styles, h(PlazaTabBar, { addFirst: true }))
     }
@@ -3576,22 +3529,6 @@ window.__ModuleLoader__.load({
 
         ctx.effect(() => ctx.reflect.provide('plazaClient', plaza), 'plaza: client service')
 
-        ctx.slots.inject('main', () => ctx.slots.register({
-          name: 'main',
-          key: PANEL_ID,
-          children: { 'plaza.chat.conversation': { kind: 'single', scope: 'session' } },
-          inject: () => ({
-            retainSession: (sessionId) => ctx.sessions.retain(sessionId, {
-              source: 'plaza',
-              facets: { conversation: true },
-            }),
-          }),
-        }, PlazaPage))
-
-        ctx.slots.inject('plaza.chat.conversation', () => ctx.slots.register({
-          name: 'plaza.chat.conversation',
-        }, PlazaChatConversation))
-
         ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
           name: 'conversation.hero.frame',
           id: 'plaza-background',
@@ -3608,13 +3545,6 @@ window.__ModuleLoader__.load({
           id: 'plaza-utilities',
           order: -11,
         }, PlazaHeaderUtilities))
-
-        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist',
-          id: PANEL_ID,
-          order: 9,
-          label: () => en.panel,
-        }, PlazaIcon))
       },
     }
   },

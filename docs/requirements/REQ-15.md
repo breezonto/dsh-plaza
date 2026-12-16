@@ -5,14 +5,14 @@
 Turn Plaza into the surface behind a normal Conversation: the chat content
 overlays the Plaza workspace, Plaza's tabs move into the chat header, and a
 header toggle hides or shows the chat overlay. The standalone Plaza panel keeps
-working for now.
+working in the initial implementation; REQ-18 later removed it.
 
 ## Motivation
 
 The long-term integration removes the separate Plaza sidebar entry. A chat
 session should use the open Plaza tabs as its workspace, while the Conversation
 remains the place where the user talks to the agent. This step introduces that
-composite surface without deleting the old panel.
+composite surface; REQ-18 later deleted the old panel.
 
 ## Behaviour
 
@@ -26,10 +26,9 @@ composite surface without deleting the old panel.
   rendered at the right end of the Conversation View tab row, after **Chat**,
   **Trajectory**, and the **...** More launcher. The add button sits
   immediately before the Plaza tabs. They operate on the same persisted tab
-  set as the standalone Plaza panel, and their registration keeps that row
-  mounted even with a single View.
+  set, and their registration keeps that row mounted even with a single View.
 - The Plaza tabs use the Conversation View tab typography and active-underline
-  treatment instead of the standalone panel's rounded active pill. A selected
+  treatment instead of the legacy rounded active pill. A selected
   (open) Plaza tab uses a violet accent so it remains distinct from the blue
   selected Chat tab; its close glyph uses the same color as its tab. The
   chat-overlay toggle and the four Plaza header actions share the same 28px
@@ -57,7 +56,7 @@ composite surface without deleting the old panel.
   chat is hidden.
 - The chat overlay visibility applies only while the Plaza background is
   active. Its hidden state is kept per Session while valid tabs exist
-  (switching Session or main panel preserves it); removing the last valid tab
+  (switching Session preserves it); removing the last valid tab
   clears it so the chat returns visible. A session without an active Plaza tab
   always shows the chat overlay.
 - The Plaza tab strip's add button stays available in the View tab row with no
@@ -66,7 +65,7 @@ composite surface without deleting the old panel.
 - Blank/home Sessions do not render the View/Plaza tab row and keep the default
   background.
 - The standalone Plaza panel and its existing embedded Conversation overlay
-  (REQ-14) are unchanged in behaviour.
+  (REQ-14) were kept initially; REQ-18 removed them.
 
 ## Design notes / constraints
 
@@ -87,13 +86,13 @@ composite surface without deleting the old panel.
   target and underline to fit. The selected underline uses the violet
   `--dsw-alias-state-done-primary` token; each close glyph follows its tab
   label's color. The trailing tab bar is a right-aligned group whose add button
-  precedes the Plaza tabs; the standalone panel keeps its original tabs-first
-  order. The chat toggle and the portaled Plaza actions use the header
-  utilities' 28px square, 8px radius, and neutral icon color.
+  precedes the Plaza tabs; the legacy standalone branch kept its original
+  tabs-first order until REQ-18. The chat toggle and the portaled Plaza actions
+  use the header utilities' 28px square, 8px radius, and neutral icon color.
 - A module-level tab store in `client.js` is the single source of truth for the
   tab list, active-tab pointer, boot flag, background availability, and
-  chat-overlay state. `PlazaView`, the standalone tab strip, and the View-row
-  trailing component all subscribe to it, and its mutating operations write
+  chat-overlay state. `PlazaView` and the View-row trailing component subscribe
+  to it, and its mutating operations write
   through the existing `/api/plaza` state route.
 - The background Plaza view is the same `PlazaView` in a `background` variant.
   It disables the REQ-14 embedded chat path and uses the shared tab store. It
@@ -119,8 +118,8 @@ composite surface without deleting the old panel.
 - The chat overlay hidden flag is local in-memory state, not storage schema.
 - `react-dom` is a shared platform module in the Client module table; it is
   used only for the header action portal.
-- This branch intentionally keeps the Plaza sidebar entry and the old Plaza
-  panel.
+- The initial implementation kept the Plaza sidebar entry and the old Plaza
+  panel; REQ-18 removed them.
 
 ## Acceptance criteria
 
@@ -128,8 +127,7 @@ composite surface without deleting the old panel.
   transcript; without one the default background is used.
 - [x] The Plaza tab strip is right-aligned in the Conversation View tab row,
   after Chat, Trajectory, and More, with its add button immediately before the
-  tabs; the header stays at two rows and the tab set is shared with the
-  standalone Plaza panel.
+  tabs; the header stays at two rows and the tab set is persisted.
 - [x] Plaza tabs visually match the Conversation View tabs, the selected Plaza
   tab uses a distinct violet accent, each close glyph matches its tab, and the
   chat-overlay toggle matches the neighboring header utilities in size and

@@ -9,12 +9,16 @@ editor, snapshot, settings) and the shared machinery (provider registry,
 cross-session persistence, the abstract `transform → corpora` contract) that
 dependent plugins register into.
 
-**Where is the Plaza button?**
-In the left sidebar, between **Corpora** and **Automation tasks** (order 9).
+**Where is Plaza?**
+There is no separate Plaza sidebar button or standalone page. Plaza appears as
+the workspace behind an active Conversation when at least one Plaza tab is
+open. Add tabs with **+** in the Conversation View row, and use **Hide chat**
+to reveal the workspace.
 
 **Why is the Plaza view empty?**
 Because no dependent plugin is installed, or no tab is open. Install
-`dsh-babylon` / `dsh-kgv`, then click `+` to open a tab.
+`dsh-babylon` / `dsh-kgv`, then click `+` in the Conversation View row to open
+a tab.
 
 **How do tabs persist across chat sessions?**
 The tab list (order + active tab), per-tab records, provider metadata, and
@@ -30,7 +34,7 @@ dependent plugin implements. It turns the plugin's data into LLM-readable text
 `POST /api/plaza/:providerId/transform` and the client `plaza.transform(id, record)`.
 
 **How do I view an OCR card-model album on the Workbench board?**
-In a Workbench tab, click **Open** in the top bar next to the camera, search for
+In a Workbench tab, click **Open** in the Plaza header actions next to the camera, search for
 `cards.json`, and open it (dragging it onto the board also works). Each card
 becomes its own box showing the page image, OCR text-block overlays, dashed
 sub-picture overlays, and the card caption. Use the `T` toolbar button to
@@ -62,16 +66,6 @@ Left-dragging empty space pans the board without changing the selection;
 selection is cleared only by a click (press and release without dragging) on
 empty space.
 
-**How does the Plaza chat overlay work?**
-Use the composer button at the canvas bottom-left to show or hide the embedded
-Conversation. Plaza retains a session reference (the current session by
-default) and renders DSH's real composer. The **Session** selector and **Show
-scroll** / **Hide scroll** button sit at the composer's top-left; the scroll
-button controls whether the message scroll is displayed. The message scroll
-uses an opaque overlay over the canvas. Hiding the composer hides the whole
-chat surface, including the selector and scroll. Connecting the active Plaza
-tab into the session context is future work.
-
 **How does Plaza sit behind a chat session?**
 When the current Conversation is active and Plaza has at least one valid tab,
 the Plaza workspace is painted behind the chat content. The Plaza tab strip
@@ -92,8 +86,8 @@ sidebar controls are disabled and gray while the chat is hidden. An extra
 full-area veil plus the chat's own
 scrim keep message text legible over background images while the chat is
 shown. The chat stays mounted while hidden, so its scroll and draft survive.
-With no Plaza tab, the chat uses the normal default background. The standalone
-Plaza panel and its composer overlay still exist.
+With no Plaza tab, the chat uses the normal default background. There is no
+standalone Plaza sidebar page.
 
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`
@@ -176,7 +170,8 @@ it only answers the authenticated page; unauthenticated requests get 401.
   Tab Manager state (open tabs + active-tab pointer) that Plaza maintains.
 - **Storage unit** — the `plaza` KV unit (`records`, `meta`, `state` tables)
   under the JSON backend (`$DSH_HOME/storages/plaza.json`).
-- **`sidebar.panellist`** — the left-sidebar panel list (icon + label); each id
-  addresses the matching `main` panel.
-- **`main`** — the root-scoped central panel slot (keyed by panel id).
+- **`sidebar.panellist`** — the left-sidebar panel list (icon + label); Plaza
+  no longer registers an entry.
+- **`main`** — the root-scoped central panel slot (keyed by panel id); Plaza
+  no longer registers a page.
 - **`webServer`** — the Host HTTP carrier; Plaza registers `/api/plaza` on it.
