@@ -53,6 +53,14 @@ records, metadata, and settings across chat sessions.
   selected card (default `en-US`); a missing translation shows
   "The language selected not available now". Card footers always show the
   original OCR text.
+- **Chat overlay** — a composer button at the canvas bottom-left shows/hides
+  the embedded Conversation, reusing DSH's message scroll and composer. With
+  the composer shown, a **Session** selector and a **Show scroll** / **Hide
+  scroll** button sit at its top-left; the scroll button controls the message
+  scroll. The message scroll overlays the canvas with an opaque surface.
+  Hiding the composer hides the whole chat surface. The selector currently
+  chooses which session's conversation is shown; wiring the active Plaza tab
+  into the session context is future work.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editor (for Workbench, the selected-node details); toggle it with
   the panel icon, resize by dragging its left edge.
@@ -96,6 +104,10 @@ this directory (`install_bundle`).
 5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
 6. Click the **gear** to open settings and set the snapshot **Output path**.
+7. Click the composer button at the canvas bottom-left to show/hide the
+   embedded conversation. With the composer shown, use the **Session**
+   selector and **Show scroll** / **Hide scroll** button next to it; the
+   message scroll opens over an opaque canvas overlay.
 
 ## Architecture
 

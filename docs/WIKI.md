@@ -62,6 +62,16 @@ Left-dragging empty space pans the board without changing the selection;
 selection is cleared only by a click (press and release without dragging) on
 empty space.
 
+**How does the Plaza chat overlay work?**
+Use the composer button at the canvas bottom-left to show or hide the embedded
+Conversation. Plaza retains a session reference (the current session by
+default) and renders DSH's real composer. The **Session** selector and **Show
+scroll** / **Hide scroll** button sit at the composer's top-left; the scroll
+button controls whether the message scroll is displayed. The message scroll
+uses an opaque overlay over the canvas. Hiding the composer hides the whole
+chat surface, including the selector and scroll. Connecting the active Plaza
+tab into the session context is future work.
+
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`
 function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to

@@ -14,7 +14,8 @@ resizable right-side editor**, a **snapshot** (camera) button, a **settings**
 (gear) button with an in-viewport settings page, and a **built-in "Workbench"
 data view** (a PureRef-style pan/zoom board; a top-bar **Open** button opens a
 searchable file picker, and the right-side editor is the selected-node detail
-panel). Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
+panel), plus an embedded **Conversation overlay** reusing the shipped chat
+message scroll and composer over the canvas. Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
 data views; Plaza persists tabs, records, metadata, and settings across chat
 sessions, and starts with no tab auto-opened.
 
@@ -131,6 +132,21 @@ pointer), rewritten on every state/config change.
   (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
   `localStorage`; each selected locale reads `card.translations[locale]`, and
   missing translations show the exact unavailable message.
+- **Chat overlay:** a bottom-left composer toggle shows/hides the selected
+  Session's Conversation via the `conversation.content` factory
+  (`variant: 'embedded'`), with the messages and composer reused from DSH Chat.
+  The main `plaza` entry declares the session-scoped child slot
+  `plaza.chat.conversation`; `PlazaView` retains a `SessionReference`
+  (`ctx.sessions.retain`, source `plaza`) and wraps the slot in
+  `SessionProvider`. Composer visibility and message-scroll visibility are
+  local state in `PlazaView`. Until a session switch completes, the previous
+  retained reference stays rendered so the overlay does not unmount. The
+  **Session** selector and **Show scroll** / **Hide scroll** button are
+  Plaza-owned controls anchored above the real composer (its height is measured
+  with a `ResizeObserver`), and the message scroll paints over an opaque
+  overlay. Hiding the composer removes both controls and the scroll. The
+  selector changes which Session's conversation is displayed, not yet the
+  Plaza context delivered to the agent.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can

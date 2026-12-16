@@ -84,6 +84,13 @@ only rebuilds while the dev watcher runs).
     selected. If that card has no translation for the language, the panel shows
     `The language selected not available now`; card footers remain in the
     original language. Refresh to confirm the selection persists.
+16. Click the composer button at the canvas bottom-left: the Conversation opens
+    with the real composer, the **Session** selector, and the **Show scroll** /
+    **Hide scroll** button next to it. Click **Hide scroll**: the message scroll
+    disappears and the canvas becomes interactive; click **Show scroll** to
+    restore the opaque scroll overlay. Pick another session and confirm the
+    conversation switches. Hide the composer with the bottom-left button and
+    confirm the scroll and selector also disappear.
 
 ## Making a plugin depend on Plaza
 

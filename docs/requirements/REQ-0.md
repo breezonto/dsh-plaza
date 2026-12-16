@@ -24,6 +24,7 @@
 | 13 | Group all Workbench detail-panel node fields into a foldable **Metadata** section. | ✅ |
 | 14 | Workbench detail panel offers a global language selector with exactly four card-model locales (no Original option), persisting the choice and showing the unavailable message for missing translations. | ✅ |
 | 15 | New tabs default to `<provider> 0`, `<provider> 1`, … per type; tab renaming happens only via the top-bar tab (double-click or F2). | ✅ |
+| 16 | Reuse the shipped Conversation message scroll and composer in Plaza: bottom-left composer toggle, session selector and scroll toggle at the composer top-left, and an opaque message-scroll overlay. | ✅ |
 
 ## Non-functional requirements
 

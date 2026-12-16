@@ -133,6 +133,25 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     intersecting nodes); dragging a selected node moves every selected node, and
     Delete/Backspace or the toolbar trash acts on the whole set. A pan on empty
     space preserves selection, while a click on empty space clears it.
+12. **Conversation overlay** — `PlazaPage`'s `main` registration declares a
+    session-scoped child slot `plaza.chat.conversation` and injects
+    `retainSession` (`ctx.sessions.retain` with source `plaza`).
+    `PlazaView` owns the chat visibility state, retains the selected
+    `SessionReference`, and wraps the child slot in `SessionProvider`.
+    `PlazaChatConversation` renders the shipped
+    `renderFactorySlot('conversation.content', { variant: 'embedded', phase:
+    'active', hero: false }, { slots: { views: PlazaChatViews } })`, so both the
+    message scroll and the composer are the real DSH Conversation components.
+    The whole chat surface is shown by a bottom-left composer toggle and is
+    hidden by default. The message scroll paints over an opaque canvas overlay
+    (`data-messages-collapsed="false"`). The **Session** selector and **Show
+    scroll** / **Hide scroll** button render together above the composer; the
+    scroll button sets `data-messages-collapsed`, hiding the transcript via CSS
+    while keeping it mounted. A `ResizeObserver` publishes the composer height
+    as a local CSS property so that bar stays at the composer's top-left.
+    Hiding the composer hides the transcript, bar, and selector with it. A
+    session change retains the next reference before swapping, keeping the
+    overlay mounted and the selector focused.
 
 ## Data flow
 
