@@ -177,7 +177,9 @@ pointer), rewritten on every state/config change.
   and selected underline (with a violet selected accent); each close glyph
   follows its tab's color. The right-aligned trailing group places the add
   button before the tabs, and the header toggle shares the neighbors' 28px
-  neutral icon-button treatment. The
+  neutral icon-button treatment. Ctrl+Enter toggles the same overlay state when
+  focus is outside editable controls and open menus/dialogs; the chat
+  composer's own Ctrl+Enter send/steer binding is preserved. The
   background workspace is `inert` while the chat
   is shown; the chat content has its own scrim and an added
   full-content veil above the Plaza workspace. The main occurrence always

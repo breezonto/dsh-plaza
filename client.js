@@ -3548,6 +3548,7 @@ window.__ModuleLoader__.load({
           'aria-label': en.chatOverlayLabel,
           'aria-pressed': chatHidden ? 'false' : 'true',
           'aria-controls': 'dsw-plaza-chat-surface',
+          'aria-keyshortcuts': 'Control+Enter',
           title: chatHidden ? en.chatOverlayShow : en.chatOverlayHide,
           onClick: () => plazaTabStore.setChatHidden(sessionId, !chatHidden),
         }, h(ChatIcon)))
@@ -3566,6 +3567,27 @@ window.__ModuleLoader__.load({
         if (typeof sessionId !== 'string') return undefined
         plazaTabStore.setChatOverlayAvailable(sessionId, active)
         return () => { plazaTabStore.setChatOverlayAvailable(sessionId, false) }
+      }, [active, sessionId])
+
+      // Ctrl+Enter toggles the chat overlay from the page. Editable controls and
+      // open menus/dialogs keep their own key handling, preserving the chat
+      // composer's existing Ctrl+Enter send/steer binding.
+      React.useEffect(() => {
+        if (!active || typeof sessionId !== 'string') return undefined
+        const onKeyDown = (event) => {
+          if (event.repeat || event.isComposing || event.defaultPrevented) return
+          if (event.key !== 'Enter' || !event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+          const target = event.composedPath().find((node) => node instanceof Element)
+          if (target instanceof Element && target.closest(
+            'input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="textbox"], [role="menu"], [role="dialog"], [role="alertdialog"], [aria-modal="true"]',
+          ) !== null) return
+          const state = plazaTabStore.getSnapshot()
+          if (state.chatAvailableBySession[sessionId] !== true) return
+          event.preventDefault()
+          plazaTabStore.setChatHidden(sessionId, state.chatHiddenBySession[sessionId] !== true)
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
       }, [active, sessionId])
 
       React.useEffect(() => {

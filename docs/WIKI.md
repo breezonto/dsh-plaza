@@ -80,7 +80,10 @@ no longer has a top bar of its own. The
 utilities, immediately left of the Session-panel toggle, and hides the
 transcript and composer while keeping the header visible. It also hides the
 **Chat**/**Trajectory** view tabs and the **...** launcher, leaving the Plaza
-tabs in the shared row. Once the chat is hidden, the four Plaza action buttons
+tabs in the shared row. **Ctrl+Enter** toggles the same state when focus is
+outside an editable field or open menu/dialog; the chat composer's own
+Ctrl+Enter send/steer binding is preserved. Once the chat is hidden, the four
+Plaza action buttons
 (**Open**, **Snapshot**, **Settings**, editor toggle) appear immediately to the
 left of that toggle and the Plaza
 canvas/editor become interactive. The Session panel, More actions, and Open

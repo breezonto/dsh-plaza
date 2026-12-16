@@ -181,7 +181,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     at two rows even with a single View. Its trailing tab labels use the View
     tabs' typography and selected underline, with a violet selected accent;
     each close glyph matches its tab's color. The header's chat toggle uses the
-    same neutral 28px icon-button treatment as the other utilities. A
+    same neutral 28px icon-button treatment as the other utilities, and
+    Ctrl+Enter toggles the same overlay state when focus is outside editable
+    controls and open menus/dialogs; the composer's existing Ctrl+Enter
+    send/steer binding is preserved. A
     `conversation.session.header.utilities` entry (`id: 'plaza-utilities'`,
     order `-11`, immediately before `session-panel` at `-10`) renders the
     **Show chat** / **Hide chat** toggle and a portal host for the four Plaza

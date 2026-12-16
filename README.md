@@ -66,9 +66,11 @@ records, metadata, and settings across chat sessions.
   each close glyph matches its tab's color. Its **Open**, **Snapshot**,
   **Settings**, and editor buttons appear in the chat header's right-side
   utilities when the Plaza surface is revealed. The **Show chat** / **Hide
-  chat** toggle sits in
-  that same right side, immediately left of the Session-panel toggle, and uses
-  the same 28px neutral icon-button treatment as the other utilities. Hiding
+  chat** toggle sits in that same right side, immediately left of the
+  Session-panel toggle, and uses the same 28px neutral icon-button treatment
+  as the other utilities. **Ctrl+Enter** toggles the same state while focus is
+  outside an editable field or open menu/dialog; the composer's own
+  Ctrl+Enter send/steer binding is preserved. Hiding
   the chat keeps the header visible, hides the Conversation View tabs and More
   while leaving the Plaza tabs, and makes the Plaza canvas and editor
   interactive. The chat header's Session panel, More actions, and Open sidebar
@@ -119,10 +121,11 @@ this directory (`install_bundle`).
    to close a tab, double-click a tab (or press `F2`) to rename it, or drag a
    tab to reorder it.
 2. Press **Hide chat** in the header's right-side utilities (just left of the
-   Session-panel toggle) to reveal and interact with the Plaza workspace. The
-   four Plaza action buttons then appear to its left, the Chat/Trajectory tabs
-   hide while the Plaza tabs remain, and the Session panel, More actions, and
-   Open sidebar controls are disabled and gray.
+   Session-panel toggle)—or press **Ctrl+Enter** outside an editable field or
+   open menu/dialog—to reveal and interact with the Plaza workspace. The four
+   Plaza action buttons then appear to its left, the Chat/Trajectory tabs hide
+   while the Plaza tabs remain, and the Session panel, More actions, and Open
+   sidebar controls are disabled and gray.
 3. Use the right-side panel for the active provider's editor (or, in Workbench,
    details for the selected node).
 4. In a **Workbench** tab, click **Open** next to the camera and search for a

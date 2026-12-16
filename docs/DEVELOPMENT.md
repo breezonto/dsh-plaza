@@ -102,7 +102,10 @@ only rebuilds while the dev watcher runs).
     on the added readability veil over the Plaza background. Press **Hide
     chat** again: the transcript and composer disappear while the chat header
     and the shared View/Plaza tab row stay, the Plaza canvas becomes
-    interactive, and the four Plaza action buttons return. Remove every Plaza
+    interactive, and the four Plaza action buttons return. With focus outside
+    an editable field or open menu/dialog, press **Ctrl+Enter**: it toggles the
+    same state. With the chat composer focused, **Ctrl+Enter** must keep DSH's
+    send/steer behavior. Remove every Plaza
     tab and confirm the Conversation returns to its default background; add a
     tab again and confirm the hidden state does not come back by itself. In the
     header, confirm **Chat**, **Trajectory**, the **...** launcher, and the
