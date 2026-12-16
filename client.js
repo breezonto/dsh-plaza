@@ -3351,7 +3351,37 @@ window.__ModuleLoader__.load({
         if (header === null) return undefined
         if (chatHidden) header.dataset.plazaChatHidden = 'true'
         else delete header.dataset.plazaChatHidden
-        return () => { delete header.dataset.plazaChatHidden }
+        if (!chatHidden) return () => { delete header.dataset.plazaChatHidden }
+
+        // The chat-only header controls stay visible while Plaza owns the
+        // surface, but they cannot act on the hidden Conversation. Disable the
+        // Session panel, More actions, and Open right sidebar triggers natively
+        // so they also get the shared disabled treatment (and gray labels).
+        // The observer reapplies the state if React re-renders a control while
+        // the chat remains hidden.
+        const disabled = new Set()
+        const disable = () => {
+          for (const control of header.querySelectorAll(
+            '[data-session-panel-toggle], [data-context-menu-trigger], [data-sidebar-right-expand]',
+          )) {
+            if (!(control instanceof HTMLButtonElement) || control.disabled) continue
+            control.disabled = true
+            disabled.add(control)
+          }
+        }
+        disable()
+        const observer = new MutationObserver(disable)
+        observer.observe(header, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['disabled'],
+        })
+        return () => {
+          observer.disconnect()
+          for (const control of disabled) control.disabled = false
+          delete header.dataset.plazaChatHidden
+        }
       }, [chatHidden])
 
       if (!available) return null

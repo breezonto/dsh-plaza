@@ -87,7 +87,9 @@ transcript and composer while keeping the header visible. It also hides the
 tabs in the shared row. Once the chat is hidden, the four Plaza action buttons
 (**Open**, **Snapshot**, **Settings**, editor toggle) appear immediately to the
 left of that toggle and the Plaza
-canvas/editor become interactive. An extra full-area veil plus the chat's own
+canvas/editor become interactive. The Session panel, More actions, and Open
+sidebar controls are disabled and gray while the chat is hidden. An extra
+full-area veil plus the chat's own
 scrim keep message text legible over background images while the chat is
 shown. The chat stays mounted while hidden, so its scroll and draft survive.
 With no Plaza tab, the chat uses the normal default background. The standalone

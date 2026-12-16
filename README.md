@@ -76,8 +76,10 @@ records, metadata, and settings across chat sessions.
   the same 28px neutral icon-button treatment as the other utilities. Hiding
   the chat keeps the header visible, hides the Conversation View tabs and More
   while leaving the Plaza tabs, and makes the Plaza canvas and editor
-  interactive; showing it restores the chat overlay over an additional
-  readability veil.
+  interactive. The chat header's Session panel, More actions, and Open sidebar
+  controls are disabled and gray while the chat is hidden. Showing the chat
+  restores those controls and the chat overlay over an additional readability
+  veil.
   With no Plaza tab, the chat keeps the default background. The standalone
   Plaza panel is still available.
 - **Foldable, resizable editor** — a right-side overlay holding the active
@@ -139,7 +141,9 @@ this directory (`install_bundle`).
    header's right-side utilities (just left of the Session-panel toggle) to
    reveal and interact with the Plaza workspace; the four Plaza action buttons
    then appear to its left, and the Chat/Trajectory tabs hide while the Plaza
-   tabs remain. Use **Show chat** to restore the chat overlay.
+   tabs remain. While the chat is hidden, the Session panel, More actions, and
+   Open sidebar header controls are disabled and gray. Use **Show chat** to
+   restore the chat overlay.
 
 ## Architecture
 

@@ -200,6 +200,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     widget state survive. The title row and the shared tab row stay visible;
     the Conversation View tabs and their More launcher are hidden through
     attributes on the active Conversation's header, leaving the Plaza tabs.
+    The same header state disables the Session panel, More actions, and
+    right-sidebar expand buttons with the native `disabled` attribute so they
+    use the shared disabled treatment while the chat is hidden; a
+    MutationObserver keeps the buttons disabled if the header re-renders.
     When hidden, the background workspace becomes interactive and the Plaza
     editor returns. The background publishes per-session availability;
     the header toggle only appears while it is true. The hidden state is kept

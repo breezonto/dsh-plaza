@@ -88,6 +88,11 @@ toggle.
     portal host for the four Plaza action buttons, which the background
     `PlazaView` teleports into while the chat overlay is hidden. The background
     Plaza view itself renders no top bar.
+    While the chat overlay is hidden, the Session panel, More actions, and
+    right-sidebar expand controls in the chat header are disabled natively so
+    they take the shared disabled (gray) treatment; they return to their
+    normal state when the chat is shown. The disabled state is reapplied
+    through a header MutationObserver if the header controls re-render.
     The required DSH change lives on the DSH checkout's
     `feat/backgroud-plaza` branch.
 
