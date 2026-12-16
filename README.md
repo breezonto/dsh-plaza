@@ -37,7 +37,9 @@ records, metadata, and settings across chat sessions.
   imports its cards, and opening an image places it on the board (dragging
   works too). Each card is an isolated box with its image, OCR/picture
   overlays, and caption; picture-card albums render the crop itself and the
-  footer expands/collapses. The
+  footer expands/collapses. Each card's top-left caption and page provenance
+  read like `p0019-01 [page19]`, and its top-right `···` menu offers copy and
+  delete actions. The
   right-side panel shows details for the selected node, with its fields grouped
   in a foldable **Metadata** section. Shift/Ctrl-click (or
   right-drag a marquee) selects multiple nodes; drag any selected node to move

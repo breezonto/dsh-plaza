@@ -137,7 +137,11 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     toggle hides/shows them. Picture-card albums (`classification: "picture"`)
     render the crop as the card image and typically have no overlays; the
     footer is a disclosure button that expands/collapses `card.text`. Card
-    boxes share the board's drag/select/delete handling with images, and the
+    boxes share the board's drag/select/delete handling with images. Each
+    card's top margin shows `<caption> [pageN]` at the left and a `···` actions
+    menu at the right; the menu portals to `document.body` so the card's
+    transform and clipping cannot affect it, and offers copy ID/text and
+    delete. Classification remains in the details panel. The
     provider's `serialize` returns `{ images, cards, view }`. The canvas
     registers `registerOpenFile` for the Open dialog and calls `onFocus` with
     the focused node id; the `PureRefDetails` editor panel (replacing the old

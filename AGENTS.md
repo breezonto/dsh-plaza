@@ -136,7 +136,10 @@ pointer), rewritten on every state/config change.
   `T` toolbar button. Picture-card albums (`pocr album --cards picture`,
   `classification: "picture"`) render the cropped image itself; their empty
   `text_blocks` means no overlays. The footer is a disclosure button that
-  expands/collapses the card text. Re-importing an album whose card-id set
+  expands/collapses the card text. Each card's top margin shows the caption and
+  page provenance as `<caption> [pageN]` on the left and a `···` actions menu on
+  the right (copy ID/text, delete); classification remains in the details
+  panel. Re-importing an album whose card-id set
   changed replaces its old boxes (call it a reload); unchanged albums are
   deduplicated as before. The detail panel's text area has the global
   `en-US`/`zh-Hans`/`ja-JP`/`es-ES` selector (no Original option; default

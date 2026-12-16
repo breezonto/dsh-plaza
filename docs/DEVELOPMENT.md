@@ -78,7 +78,11 @@ only rebuilds while the dev watcher runs).
     the page to confirm the boxes and positions restore.
 12. Select a board image or card: the right-side panel shows its details and
     preview. The panel no longer contains a file tree; the file picker lives in
-    the **Open** dialog.
+    the **Open** dialog. A card's top margin reads `<caption> [pageN]` at the
+    left; its top-right `···` opens a menu with **Copy card ID**, **Copy card
+    text** (when present), and **Delete card**. Copy actions show a notice;
+    **Delete card** removes only that card. Classification remains in the
+    details panel.
 13. Shift/Ctrl-click several images/cards and drag one — the whole selection
     moves; Delete/Backspace or the trash removes the whole selection. Hold the
     right mouse button and drag a marquee over nodes to select them. Left-drag

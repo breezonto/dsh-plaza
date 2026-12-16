@@ -26,6 +26,7 @@
 | 15 | New tabs default to `<provider> 0`, `<provider> 1`, … per type; tab renaming happens only via the top-bar tab (double-click or F2). | ✅ |
 | 16 | Reuse the shipped Conversation message scroll and composer in a standalone Plaza workspace (bottom-left composer toggle, session selector, scroll toggle, and opaque message-scroll overlay). | Retired (REQ-18) |
 | 17 | Render Plaza behind an active Conversation when the Plaza tab set has a valid active tab; put the Plaza tabs at the right end of the Conversation View tab row after Chat, Trajectory, and the More launcher, with the add button before the tabs, move the four Plaza action buttons to the chat header utilities, put the show/hide chat-overlay toggle immediately left of the Session-panel toggle, hide the Conversation View tabs while the chat overlay is hidden, add a readability veil between Plaza and chat, fall back to the default background with no Plaza tab, and retire the standalone sidebar entry/main panel (REQ-18). | 🚧 |
+| 18 | Each Workbench card's top margin shows `caption [pageN]` on the left and a `···` card actions menu on the right (copy ID/text, delete); classification remains in the details panel. | 🚧 |
 
 ## Non-functional requirements
 

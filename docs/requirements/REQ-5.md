@@ -3,6 +3,10 @@
 > **UI note:** the file explorer referenced below was moved out of the
 > right-side panel into the top-bar **Open** dialog by [REQ-7](REQ-7.md). The
 > card import/reload rules are unchanged.
+>
+> **UI note (REQ-19):** the card header now shows the caption and page
+> provenance as `caption [pageN]` at the top-left, with a `···` actions menu at
+> the top-right. Classification remains in the details panel.
 
 ## Summary
 

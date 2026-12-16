@@ -82,6 +82,13 @@ window.__ModuleLoader__.load({
       cardNoText: 'No text',
       cardTextShow: 'Show card text',
       cardTextHide: 'Hide card text',
+      cardActions: 'Card actions',
+      copyCardId: 'Copy card ID',
+      copyCardText: 'Copy card text',
+      deleteCard: 'Delete card',
+      cardIdCopied: 'Card ID copied',
+      cardTextCopied: 'Card text copied',
+      copyFailed: 'Could not copy to clipboard',
       detailTitle: 'Details',
       detailMetadata: 'Metadata',
       detailSelect: 'Select a node to see its details.',
@@ -307,6 +314,9 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary); font-size: 13px; line-height: 22px; padding: 5px 10px;
         border-radius: 6px; cursor: pointer; white-space: nowrap; }
       .dsw-plaza-menu-item:hover { background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-menu-item-danger { color: var(--dsw-alias-state-error-primary); }
+      .dsw-plaza-menu-sep { height: 1px; margin: 4px 2px; background: var(--dsw-alias-border-l1); }
+      .dsw-plaza-card-menu { z-index: 1200; }
       .dsw-plaza-menu-empty { padding: 6px 10px; font-size: 12px; color: var(--dsw-alias-label-secondary); white-space: normal; }
       .dsw-plaza-iconbtn { appearance: none; border: 1px solid transparent; background: transparent;
         color: var(--dsw-alias-label-secondary); width: 28px; height: 28px; display: inline-flex;
@@ -537,14 +547,13 @@ window.__ModuleLoader__.load({
         background: color-mix(in srgb, var(--dsw-alias-brand-primary) 12%, transparent); pointer-events: none; }
       .dsw-plaza-card { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; background: var(--dsw-alias-bg-layer-1); border: 1px solid var(--dsw-alias-border-l1); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: move; overflow: hidden; user-select: none; }
       .dsw-plaza-card-selected { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; z-index: 2; }
-      .dsw-plaza-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 28px; padding: 0 8px; box-sizing: border-box; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
-      .dsw-plaza-card-id { font-weight: 600; color: var(--dsw-alias-label-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .dsw-plaza-card-meta { display: flex; align-items: center; gap: 4px; flex: none; white-space: nowrap; }
-      .dsw-plaza-card-badge { font-size: 9px; line-height: 14px; padding: 0 5px; border-radius: 999px; border: 1px solid currentColor; text-transform: lowercase; }
-      .dsw-plaza-card-badge-artwork { color: #c084fc; }
-      .dsw-plaza-card-badge-captioned { color: #60a5fa; }
-      .dsw-plaza-card-badge-text { color: #fbbf24; }
-      .dsw-plaza-card-badge-picture { color: #34d399; }
+      .dsw-plaza-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; height: 28px; padding: 0 6px 0 8px; box-sizing: border-box; border-bottom: 1px solid var(--dsw-alias-border-l1); font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-card-title { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .dsw-plaza-card-id { font-weight: 600; color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-card-provenance { color: var(--dsw-alias-label-secondary); }
+      .dsw-plaza-card-menu-btn { appearance: none; flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--dsw-alias-label-secondary); font-size: 16px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+      .dsw-plaza-card-menu-btn:hover, .dsw-plaza-card-menu-btn[aria-expanded="true"] { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+      .dsw-plaza-card-menu-btn:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
       .dsw-plaza-card-stage { position: relative; width: 100%; overflow: hidden; background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-card-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
       .dsw-plaza-card-stage-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8px; box-sizing: border-box; text-align: center; font-size: 11px; line-height: 16px; color: var(--dsw-alias-label-tertiary); word-break: break-word; }
@@ -2595,8 +2604,13 @@ window.__ModuleLoader__.load({
      * sub-picture boxes, and a caption footer. The box stores only its album
      * reference and layout; cards.json remains the source of truth.
      */
-    function CardBox({ cardBox, sessionId, selected, showAnnotations, onSelect }) {
+    function CardBox({ cardBox, sessionId, selected, showAnnotations, onSelect, onDeleteCard, onNotice }) {
       const [textOpen, setTextOpen] = React.useState(false)
+      const [menuOpen, setMenuOpen] = React.useState(false)
+      const [menuPos, setMenuPos] = React.useState(null)
+      const menuRef = React.useRef(null)
+      const menuButtonRef = React.useRef(null)
+      const menuId = React.useId()
       const album = useCardAlbum(sessionId, cardBox.albumPath)
       const card = cardBox !== null && album.status === 'ready' && album.doc != null && Array.isArray(album.doc.cards)
         ? (album.doc.cards.find((item) => item !== null && typeof item === 'object' && item.id === cardBox.cardId) ?? null)
@@ -2619,9 +2633,6 @@ window.__ModuleLoader__.load({
         ? card.image.height
         : (Number.isFinite(cardBox.imageHeight) && cardBox.imageHeight > 0 ? cardBox.imageHeight : 1585)
       const page = Number.isFinite(card?.page) ? card.page : cardBox.page
-      const classification = typeof card?.classification === 'string' && card.classification !== ''
-        ? card.classification
-        : cardBox.classification
       const text = card !== null && typeof card.text === 'string' ? card.text : ''
 
       let stageNote = null
@@ -2633,6 +2644,123 @@ window.__ModuleLoader__.load({
         else stageNote = en.loading
       }
 
+      const titleText = cardBox.cardId + (page != null ? ' [page' + page + ']' : '')
+
+      const closeMenu = (restoreFocus = false) => {
+        setMenuOpen(false)
+        if (restoreFocus && menuButtonRef.current !== null) menuButtonRef.current.focus({ preventScroll: true })
+      }
+
+      React.useEffect(() => {
+        if (!menuOpen) return undefined
+        const menu = menuRef.current
+        if (menu !== null) {
+          const first = menu.querySelector('[role="menuitem"]')
+          if (first !== null) first.focus()
+        }
+        const onDown = (event) => {
+          if (menuRef.current !== null && menuRef.current.contains(event.target)) return
+          if (menuButtonRef.current !== null && menuButtonRef.current.contains(event.target)) return
+          setMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          closeMenu(true)
+        }
+        const close = () => closeMenu(true)
+        document.addEventListener('pointerdown', onDown, true)
+        window.addEventListener('keydown', onKey)
+        window.addEventListener('resize', close)
+        window.addEventListener('wheel', close, { capture: true, passive: true })
+        window.addEventListener('scroll', close, true)
+        return () => {
+          document.removeEventListener('pointerdown', onDown, true)
+          window.removeEventListener('keydown', onKey)
+          window.removeEventListener('resize', close)
+          window.removeEventListener('wheel', close, true)
+          window.removeEventListener('scroll', close, true)
+        }
+      }, [menuOpen])
+
+      React.useLayoutEffect(() => {
+        if (!menuOpen || menuPos === null) return
+        const menu = menuRef.current
+        if (menu === null) return
+        const rect = menu.getBoundingClientRect()
+        let nextTop = menuPos.top
+        let nextRight = menuPos.right
+        if (rect.bottom > window.innerHeight - 8) nextTop -= rect.bottom - (window.innerHeight - 8)
+        if (rect.top < 8) nextTop += 8 - rect.top
+        if (rect.left < 8) nextRight -= 8 - rect.left
+        if (rect.right > window.innerWidth - 8) nextRight += rect.right - (window.innerWidth - 8)
+        if (nextTop !== menuPos.top || nextRight !== menuPos.right) {
+          setMenuPos({ top: nextTop, right: nextRight })
+        }
+      }, [menuOpen, menuPos])
+
+      const toggleMenu = (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (menuOpen) {
+          closeMenu()
+          return
+        }
+        const button = menuButtonRef.current
+        if (button === null) return
+        const rect = button.getBoundingClientRect()
+        const estimatedHeight = 120
+        const below = rect.bottom + 6
+        const top = below + estimatedHeight > window.innerHeight - 8
+          ? Math.max(8, rect.top - 6 - estimatedHeight)
+          : below
+        setMenuPos({ top, right: Math.max(8, window.innerWidth - rect.right) })
+        setMenuOpen(true)
+      }
+
+      const copyValue = (value, successMessage) => {
+        closeMenu(true)
+        if (typeof navigator === 'undefined' || navigator.clipboard == null || typeof navigator.clipboard.writeText !== 'function') {
+          if (typeof onNotice === 'function') onNotice(en.copyFailed, true)
+          return
+        }
+        navigator.clipboard.writeText(value)
+          .then(() => { if (typeof onNotice === 'function') onNotice(successMessage) })
+          .catch(() => { if (typeof onNotice === 'function') onNotice(en.copyFailed, true) })
+      }
+
+      const deleteCard = () => {
+        closeMenu()
+        if (typeof onDeleteCard === 'function') onDeleteCard(cardBox.id)
+      }
+
+      const handleMenuKeyDown = (event) => {
+        event.stopPropagation()
+        const menu = menuRef.current
+        if (menu === null) return
+        const items = Array.from(menu.querySelectorAll('[role="menuitem"]'))
+        if (event.key === 'Escape' || event.key === 'Tab') {
+          event.preventDefault()
+          closeMenu(true)
+          return
+        }
+        if (items.length === 0) return
+        const current = items.indexOf(document.activeElement)
+        if (event.key === 'ArrowDown') {
+          event.preventDefault()
+          items[current < 0 ? 0 : (current + 1) % items.length].focus()
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault()
+          items[current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length].focus()
+        } else if (event.key === 'Home') {
+          event.preventDefault()
+          items[0].focus()
+        } else if (event.key === 'End') {
+          event.preventDefault()
+          items[items.length - 1].focus()
+        }
+      }
+
       return h('div', {
         className: cx('dsw-plaza-card', selected && 'dsw-plaza-card-selected', textOpen && 'dsw-plaza-card-expanded'),
         'data-card-id': cardBox.id,
@@ -2642,12 +2770,21 @@ window.__ModuleLoader__.load({
         },
       },
         h('div', { className: 'dsw-plaza-card-head' },
-          h('span', { className: 'dsw-plaza-card-id', title: cardBox.cardId }, cardBox.cardId),
-          h('span', { className: 'dsw-plaza-card-meta' },
-            page != null ? h('span', null, 'page ' + page) : null,
-            classification != null && classification !== ''
-              ? h('span', { className: 'dsw-plaza-card-badge dsw-plaza-card-badge-' + String(classification).toLowerCase() }, classification)
-              : null)),
+          h('span', { className: 'dsw-plaza-card-title', title: titleText },
+            h('span', { className: 'dsw-plaza-card-id' }, cardBox.cardId),
+            page != null ? h('span', { className: 'dsw-plaza-card-provenance' }, ' [page' + page + ']') : null),
+          h('button', {
+            type: 'button',
+            ref: menuButtonRef,
+            className: 'dsw-plaza-card-menu-btn',
+            'aria-label': en.cardActions,
+            'aria-haspopup': 'menu',
+            'aria-expanded': menuOpen ? 'true' : 'false',
+            'aria-controls': menuId,
+            title: en.cardActions,
+            onPointerDown: (event) => event.stopPropagation(),
+            onClick: toggleMenu,
+          }, h('span', { 'aria-hidden': true }, '···'))),
         h('div', { className: 'dsw-plaza-card-stage', style: { aspectRatio: width + ' / ' + height } },
           ready
             ? h('img', { className: 'dsw-plaza-card-img', src: url, alt: cardBox.cardId, draggable: false })
@@ -2669,10 +2806,47 @@ window.__ModuleLoader__.load({
                   if (typeof onSelect === 'function') onSelect(cardBox.id, event)
                   if (!(event.shiftKey || event.ctrlKey || event.metaKey)) setTextOpen((value) => !value)
                 },
-              },
+                },
                 h('span', { className: 'dsw-plaza-card-foot-caret', 'aria-hidden': true }, textOpen ? '▾' : '▸'),
                 h('span', { className: 'dsw-plaza-card-foot-text' }, text))
-            : h('div', { className: 'dsw-plaza-card-foot-empty' }, card !== null ? en.cardNoText : '')))
+            : h('div', { className: 'dsw-plaza-card-foot-empty' }, card !== null ? en.cardNoText : '')),
+        menuOpen && menuPos !== null
+          ? ReactDOM.createPortal(
+              h('div', {
+                id: menuId,
+                className: 'dsw-plaza-menu dsw-plaza-card-menu',
+                role: 'menu',
+                'aria-label': en.cardActions,
+                ref: menuRef,
+                tabIndex: -1,
+                style: { position: 'fixed', top: `${menuPos.top}px`, right: `${menuPos.right}px` },
+                onKeyDown: handleMenuKeyDown,
+                onPointerDown: (event) => event.stopPropagation(),
+                onClick: (event) => event.stopPropagation(),
+              },
+                h('button', {
+                  type: 'button',
+                  role: 'menuitem',
+                  className: 'dsw-plaza-menu-item',
+                  onClick: () => copyValue(cardBox.cardId, en.cardIdCopied),
+                }, en.copyCardId),
+                text !== ''
+                  ? h('button', {
+                      type: 'button',
+                      role: 'menuitem',
+                      className: 'dsw-plaza-menu-item',
+                      onClick: () => copyValue(text, en.cardTextCopied),
+                    }, en.copyCardText)
+                  : null,
+                h('div', { className: 'dsw-plaza-menu-sep', role: 'separator' }),
+                h('button', {
+                  type: 'button',
+                  role: 'menuitem',
+                  className: 'dsw-plaza-menu-item dsw-plaza-menu-item-danger',
+                  onClick: deleteCard,
+                }, en.deleteCard)),
+              document.body)
+          : null)
     }
 
     // ---- Workbench selected-node detail panel (the right-side panel body) ----
@@ -3008,6 +3182,19 @@ window.__ModuleLoader__.load({
         clearSelection()
       }
 
+      const deleteCard = (cardId) => {
+        const current = recordRef.current ?? {}
+        const currentCards = Array.isArray(current.cards) ? current.cards : []
+        onChange({
+          ...current,
+          images: recordImages(current),
+          cards: currentCards.filter((card) => card.id !== cardId),
+        })
+        const remaining = selectedIds.filter((id) => id !== cardId)
+        if (remaining.length !== selectedIds.length) setSelectedIds(remaining)
+        setSelectedId((prev) => (prev === cardId ? (remaining[remaining.length - 1] ?? null) : prev))
+      }
+
       // Wheel zoom (non-passive so preventDefault stops page zoom).
       React.useEffect(() => {
         const vp = viewportRef.current
@@ -3265,6 +3452,8 @@ window.__ModuleLoader__.load({
               if (!selectedIdSet.has(id)) setSelectedIds([card.id])
               setSelectedId(card.id)
             },
+            onDeleteCard: deleteCard,
+            onNotice: showBoardNotice,
           }))),
         marquee != null
           ? h('div', {

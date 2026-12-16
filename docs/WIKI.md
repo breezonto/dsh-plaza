@@ -39,12 +39,14 @@ In a Workbench tab, click **Open** in the Plaza header actions next to the camer
 becomes its own box showing the page image, OCR text-block overlays, dashed
 sub-picture overlays, and the card caption. Use the `T` toolbar button to
 toggle the overlays; drag a box to move it and Delete/Backspace to remove it.
+Each card's top margin shows `<caption> [pageN]` at the left and a `···` menu
+at the right for copying its ID/text or deleting the card.
 Albums generated with `pocr album --cards picture` have one card per cropped
 illustration: the crop is the box image and the footer caret expands/collapses
 its text. Selecting a node shows its metadata, preview, and full text in the
 right-side panel; the metadata fields live in a foldable **Metadata** section;
 the file tree is no longer in that panel—it lives in the
-top-bar **Open** dialog.
+**Open** dialog in the Plaza header actions.
 
 **How do I change the language of the card text?**
 In the Workbench detail panel's **Text** section, use the language selector.
@@ -106,7 +108,7 @@ pretty-printed JSON. An empty path falls back to `$DSH_HOME/plaza-configs`.
 **How are new tabs named?**
 Each provider type numbers its tabs from 0: **Workbench 0**, **Workbench 1**,
 **Knowledge Graph 0**, and so on, based on the currently open tabs of that
-type. Rename a tab by double-clicking its label in the top bar; empty names
+type. Rename a tab by double-clicking its label in the Conversation View row; empty names
 are ignored and Escape cancels the edit. With a tab focused, `F2` opens the
 same rename input.
 
