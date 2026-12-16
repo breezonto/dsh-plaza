@@ -72,6 +72,27 @@ uses an opaque overlay over the canvas. Hiding the composer hides the whole
 chat surface, including the selector and scroll. Connecting the active Plaza
 tab into the session context is future work.
 
+**How does Plaza sit behind a chat session?**
+When the current Conversation is active and Plaza has at least one valid tab,
+the Plaza workspace is painted behind the chat content. The Plaza tab strip
+(including rename, reorder, and close) is right-aligned at the far right of the
+Conversation View tab row, after **Chat**, **Trajectory**, and the **...**
+launcher, with its add button immediately before the tabs; each close glyph
+matches its tab's color. The header stays at two rows and the Plaza background
+no longer has a top bar of its own. The
+**Show chat** / **Hide chat** button sits in the chat header's right-side
+utilities, immediately left of the Session-panel toggle, and hides the
+transcript and composer while keeping the header visible. It also hides the
+**Chat**/**Trajectory** view tabs and the **...** launcher, leaving the Plaza
+tabs in the shared row. Once the chat is hidden, the four Plaza action buttons
+(**Open**, **Snapshot**, **Settings**, editor toggle) appear immediately to the
+left of that toggle and the Plaza
+canvas/editor become interactive. An extra full-area veil plus the chat's own
+scrim keep message text legible over background images while the chat is
+shown. The chat stays mounted while hidden, so its scroll and draft survive.
+With no Plaza tab, the chat uses the normal default background. The standalone
+Plaza panel and its composer overlay still exist.
+
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`
 function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to

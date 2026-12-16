@@ -77,9 +77,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
      `fetch` wrappers over the Host route. All mutating requests run through one
      promise chain so writes cannot interleave in the storage backend.
-3. **`PlazaView`** (registered into `main`, key `plaza`) — owns `providers`
-   (subscribed to `plazaClient`), the tab list + active tab id, the loaded
-   `record`, the editor open/width, the view mode (`plaza` | `settings`), the
+3. **`PlazaView`** (registered into `main`, key `plaza`) — reads the tab list +
+   active tab id from the shared tab store (item 13), owns `providers`
+   (subscribed to `plazaClient`), the loaded `record`, the editor open/width,
+   the view mode (`plaza` | `settings`), the
    settings, the focused node id, the Open dialog state, and the snapshot
    toast. It renders the header (title, tab manager, open/snapshot/settings/
    editor icons) and the body (canvas + editor, the Open dialog, or the
@@ -87,10 +88,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    (`Input Box | Browse Path | Save Button`), which calls the provider's
    registered `serialize` (or falls back to the record), merges common metadata
    (provider/tab ids, label, saved time, and the editor `open`/`width`
-   settings), and POSTs it to `/api/plaza/config`.
-4. **`Tab`** — the inline tab (double-click to rename, drag a label left/right
-   to reorder against a before/after drop indicator); both rename and reorder
-   persist via `putState`.
+   settings), and POSTs it to `/api/plaza/config`. The same component has a
+   `background` variant used behind an active Conversation.
+4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
+   label left/right to reorder against a before/after drop indicator). The tab
+   bar is shared by the standalone Plaza header and the chat header; its
+   operations go through the shared tab store, which persists via `putState`.
 5. **`SettingsPage` / `SettingField`** — driven by the module-level
    `SETTINGS_SCHEMA` array (sections of fields), so future settings are added as
    data, not markup.
@@ -109,6 +112,16 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 10. **Slots registered**:
    - `sidebar.panellist` — `id: 'plaza'`, `order: 9`, `label: 'Plaza'`.
    - `main` — `key: 'plaza'`.
+   - `conversation.hero.frame` — HOC id `plaza-background`, wrapping the
+     Conversation scroll body to render the Plaza background.
+   - `conversation.session.header.views.trailing` — id `plaza-tabs`, rendering
+     the right-aligned Plaza tab strip (add button before the tabs) after the
+     Conversation View tabs and their More launcher; its registration keeps
+     that row mounted.
+   - `conversation.session.header.utilities` — id `plaza-utilities`, order
+     `-11`, rendering the chat-overlay toggle and the portal host for Plaza's
+     four action buttons; it sits immediately before the `session-panel`
+     utility at `-10`.
 11. **Workbench card-model boxes** — `InfiniteCanvasView` renders `record.images`
     (plain board images) and `record.cards` (card-model boxes). Opening a
     `cards.json` (via the top-bar **Open** dialog or drag/drop) reads the album
@@ -152,6 +165,48 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     Hiding the composer hides the transcript, bar, and selector with it. A
     session change retains the next reference before swapping, keeping the
     overlay mounted and the selector focused.
+13. **Chat-session background** — `createPlazaTabStore` is a module-level
+    external store for the tab list, active-tab pointer, boot flag, and
+    per-session availability and `chatHiddenBySession` maps. The standalone
+    Plaza header, the chat header's View-row trailing component, and the chat
+    header's Plaza utility component all subscribe to it. The
+    `conversation.hero.frame`
+    HOC layer (`id: 'plaza-background'`) wraps every main Conversation
+    occurrence in a stable stage, even when inactive, so switching a Plaza tab
+    on or off never remounts the chat subtree; the stage and chat surface are
+    `display: contents` while inactive. Embedded chat occurrences pass through
+    untouched. When the Conversation is active and the store has a valid tab,
+    the stage renders `PlazaView` in its `background` variant behind the chat
+    content, marks the background workspace `inert` while the chat is shown,
+    and paints an added full-content readability veil plus the chat surface's
+    own scrim over the Plaza workspace. With no valid tab the background is
+    absent and the default surface remains. The
+    `conversation.session.header.views.trailing` entry (`id: 'plaza-tabs'`)
+    renders the right-aligned shared tab strip, with its add control before
+    the tabs, after the View tabs and their More launcher; it keeps the header
+    at two rows even with a single View. Its trailing tab labels use the View
+    tabs' typography and selected underline, with a violet selected accent;
+    each close glyph matches its tab's color. The header's chat toggle uses the
+    same neutral 28px icon-button treatment as the other utilities. A
+    `conversation.session.header.utilities` entry (`id: 'plaza-utilities'`,
+    order `-11`, immediately before `session-panel` at `-10`) renders the
+    **Show chat** / **Hide chat** toggle and a portal host for the four Plaza
+    action buttons. The background `PlazaView` renders no top bar of its own;
+    while the chat is hidden it portals its Open/Snapshot/Settings/editor
+    buttons into that host via `react-dom`. Hiding the chat sets an attribute on
+    the active Conversation's content that hides the width handles, and marks
+    the chat surface `visibility: hidden` and `opacity: 0` with pointer events
+    disabled instead of unmounting or `display: none`, so scroll, composer, and
+    widget state survive. The title row and the shared tab row stay visible;
+    the Conversation View tabs and their More launcher are hidden through
+    attributes on the active Conversation's header, leaving the Plaza tabs.
+    When hidden, the background workspace becomes interactive and the Plaza
+    editor returns. The background publishes per-session availability;
+    the header toggle only appears while it is true. The hidden state is kept
+    per Session while valid tabs exist; removing the last valid tab clears it.
+    `PlazaView`'s `background` variant
+    disables the REQ-14 embedded-chat path so the two chat surfaces cannot
+    recurse.
 
 ## Data flow
 
@@ -212,8 +267,9 @@ PlazaView
   boundary.
 - **Storage writes are not internally serialized** → the client serializes all
   mutating requests through one promise chain.
-- **Static client module table** → only `require('react')`; all UI is
-  `React.createElement` + theme tokens.
+- **Static client module table** → only the shared platform modules
+  (`require('react')` and `require('react-dom')` for the header portal); all UI
+  is `React.createElement` + theme tokens.
 - **WebGL canvas capture** → providers register a `capture` function for a
   reliable screenshot; Plaza's generic fallback is `canvas.toDataURL` (works
   with `preserveDrawingBuffer: true`).

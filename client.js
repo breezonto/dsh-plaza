@@ -2,9 +2,30 @@ window.__ModuleLoader__.load({
   id: '@local/dsh-plaza',
   factory(require) {
     const React = require('react')
+    const ReactDOM = require('react-dom')
     const h = React.createElement
 
     const PANEL_ID = 'plaza'
+
+    /** Observable DOM seat used by portals that render into the chat header. */
+    function createNodeHostStore() {
+      let node = null
+      const listeners = new Set()
+      return {
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+        getSnapshot() { return node },
+        set(next) {
+          if (node === next) return
+          node = next
+          for (const listener of listeners) listener()
+        },
+      }
+    }
+
+    const plazaHeaderActionsHost = createNodeHostStore()
 
     const en = {
       panel: 'Plaza',
@@ -22,6 +43,10 @@ window.__ModuleLoader__.load({
       chatHideComposer: 'Hide composer',
       chatShowScroll: 'Show scroll',
       chatHideScroll: 'Hide scroll',
+      plazaTabs: 'Plaza tabs',
+      chatOverlayLabel: 'Chat overlay',
+      chatOverlayShow: 'Show chat',
+      chatOverlayHide: 'Hide chat to show Plaza controls',
       snapshot: 'Snapshot',
       openFile: 'Open file',
       openSearchPlaceholder: 'Search files in this folder…',
@@ -284,10 +309,11 @@ window.__ModuleLoader__.load({
       .dsw-plaza-tab-label:active, .dsw-plaza-tab-dragging .dsw-plaza-tab-label { cursor: grabbing; }
       .dsw-plaza-tab-label:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 1px; }
       .dsw-plaza-tab-active .dsw-plaza-tab-label { color: var(--dsw-alias-label-primary); }
+      .dsw-plaza-tab-active .dsw-plaza-tab-close { color: var(--dsw-alias-label-primary); }
       .dsw-plaza-tab-close { appearance: none; border: 0; background: transparent; color: var(--dsw-alias-label-secondary);
         width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
         border-radius: 4px; cursor: pointer; font-size: 15px; line-height: 1; padding: 0; flex: none; }
-      .dsw-plaza-tab-close:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-3, rgba(0,0,0,0.08)); }
+      .dsw-plaza-tab-close:hover { background: var(--dsw-alias-bg-layer-3, rgba(0,0,0,0.08)); }
       .dsw-plaza-addwrap { flex: none; }
       .dsw-plaza-tab-input { width: 130px; box-sizing: border-box; background: var(--dsw-alias-bg-base);
         color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-brand-primary);
@@ -366,6 +392,92 @@ window.__ModuleLoader__.load({
       .dsw-plaza-composer-toggle:hover { background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-composer-toggle-active { color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
       .dsw-plaza-composer-toggle:disabled { opacity: 0.45; cursor: default; }
+      [data-conversation-trailing] .dsw-plaza-iconbtn { width: 24px; height: 24px; }
+      /* Match the Conversation View tabs while retaining the scroll container
+         that houses a long Plaza tab list. The tabs' 35px vertical target
+         reaches 10px above the row like a View tab; the negative container
+         margins keep the row's 25px layout height and let the underline sit
+         just below it without being clipped by horizontal overflow. The
+         scroller's left padding and offsetting margin keep the first tab's
+         left hit area inside the scrollport while aligning its text. */
+      [data-conversation-trailing] .dsw-plaza-tabs {
+        --dsw-plaza-tab-active: var(--dsw-alias-state-done-primary, #7c3aed);
+        flex: 0 1 auto; box-sizing: border-box; height: 37px; margin: -10px 0 -2px -10px;
+        gap: 16px; padding: 0 0 0 10px; overflow-x: auto; align-items: flex-start;
+        scrollbar-width: none;
+      }
+      [data-conversation-trailing] .dsw-plaza-tabs::-webkit-scrollbar { display: none; }
+      [data-conversation-trailing] .dsw-plaza-tab {
+        height: 35px; box-sizing: border-box; align-items: flex-start; gap: 0; padding: 0;
+        border: 0; border-radius: 0; background: transparent;
+      }
+      [data-conversation-trailing] .dsw-plaza-tab:hover,
+      [data-conversation-trailing] .dsw-plaza-tab-active { background: transparent; }
+      [data-conversation-trailing] .dsw-plaza-tab-active { border-color: transparent; }
+      [data-conversation-trailing] .dsw-plaza-tab-label {
+        position: relative; display: inline-flex; align-items: flex-start; align-self: flex-start;
+        box-sizing: border-box; height: 35px; margin: 0 0 0 -10px; padding: 10px 0 9px 10px;
+        border-radius: 0; color: var(--dsw-alias-label-tertiary);
+        font-size: 13px; font-weight: 500; line-height: 16px;
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-label::after {
+        content: ''; position: absolute; left: 10px; right: 0; bottom: -1px; height: 2px;
+        border-radius: 2px; background: transparent;
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-active .dsw-plaza-tab-label {
+        color: var(--dsw-plaza-tab-active);
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-active .dsw-plaza-tab-label::after {
+        background: var(--dsw-plaza-tab-active);
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-close {
+        width: 20px; height: 20px; margin-top: 8px; color: var(--dsw-alias-label-tertiary);
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-active .dsw-plaza-tab-close {
+        color: var(--dsw-plaza-tab-active);
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-close:hover {
+        background: transparent;
+      }
+      [data-conversation-trailing] .dsw-plaza-tab-label:focus-visible,
+      [data-conversation-trailing] .dsw-plaza-tab-close:focus-visible {
+        outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: -2px; }
+      [data-conversation-trailing] .dsw-plaza-addwrap {
+        align-self: flex-start; margin: -4px 0 0 0;
+      }
+      [data-conversation-trailing] .dsw-plaza-tabbar-right {
+        display: flex; flex: 0 1 auto; align-items: flex-start; gap: 12px;
+        min-width: 0; min-height: 25px; margin-left: auto;
+      }
+      .dsw-plaza-header-utilities { display: inline-flex; align-items: center; gap: 8px; }
+      .dsw-plaza-header-utilities .dsw-plaza-iconbtn,
+      .dsw-plaza-header-utilities .dsw-plaza-openbtn {
+        box-sizing: border-box; width: 28px; height: 28px; padding: 0; border: 0;
+        border-radius: var(--dsw-radius-sm, 8px);
+      }
+      .dsw-plaza-header-utilities .dsw-plaza-iconbtn:not(.dsw-plaza-iconbtn-active):hover,
+      .dsw-plaza-header-utilities .dsw-plaza-openbtn:hover {
+        color: var(--dsw-alias-label-secondary);
+        background: var(--dsw-alias-interactive-bg-hover);
+      }
+      .dsw-plaza-header-actions-host { display: inline-flex; align-items: center; gap: 4px; }
+      .dsw-plaza-header-actions-host:empty { display: none; }
+      .dsw-plaza-bg-stage { position: relative; display: flex; flex: 1; min-width: 0; min-height: 0; }
+      .dsw-plaza-bg-stage[data-background="false"] { display: contents; }
+      .dsw-plaza-bg-stage[data-background="false"] > .dsw-plaza-bg-chat { display: contents; }
+      .dsw-plaza-bg-workspace { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column;
+        min-width: 0; min-height: 0; }
+      .dsw-plaza-bg-workspace > .dsw-plaza-root { flex: 1; height: auto; min-height: 0; }
+      .dsw-plaza-bg-chat { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
+        min-width: 0; min-height: 0;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent); }
+      .dsw-plaza-bg-veil { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+        background: color-mix(in srgb, var(--dsw-alias-bg-base) 80%, transparent); }
+      .dsw-plaza-bg-chat[data-chat-hidden="true"] { visibility: hidden; opacity: 0; pointer-events: none; }
+      [data-conversation-content][data-plaza-chat-hidden="true"] [data-width-handle] { display: none !important; }
+      header[data-plaza-chat-hidden="true"] [data-conversation-tabs-row] > [data-conversation-tabs],
+      header[data-plaza-chat-hidden="true"] [data-conversation-tabs-row] > *:has([data-conversation-views-more]) {
+        display: none !important; }
       .dsw-plaza-modal-backdrop { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center;
         justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0,0,0,0.35); }
       .dsw-plaza-open-dialog { width: min(720px, 92%); height: min(72vh, 600px); max-height: 92%; display: flex;
@@ -538,6 +650,160 @@ window.__ModuleLoader__.load({
       return provider?.label || tab.providerId
     }
 
+    // ---- Shared Plaza tab state -----------------------------------------
+    // The Plaza panel and the chat-session background both edit the same
+    // persisted tab set. One module-level store keeps the header tab strip,
+    // the background view, and the standalone panel from drifting apart.
+    function createPlazaTabStore() {
+      let state = {
+        tabs: [],
+        activeTabId: null,
+        booted: false,
+        chatAvailableBySession: {},
+        chatHiddenBySession: {},
+      }
+      const listeners = new Set()
+      let loadStarted = false
+      const emit = () => {
+        for (const listener of listeners) listener()
+      }
+      const update = (patch) => {
+        state = { ...state, ...patch }
+        emit()
+      }
+      const persist = (tabs, activeTabId) => {
+        if (plazaApi === null) return
+        void plazaApi.putState({ tabs, activeTabId }).catch(() => undefined)
+      }
+      return {
+        subscribe(listener) {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+        getSnapshot() { return state },
+        ensureLoaded() {
+          if (loadStarted || plazaApi === null) return
+          loadStarted = true
+          const api = plazaApi
+          api.getState()
+            .then((result) => {
+              if (plazaApi !== api) return
+              update({
+                tabs: Array.isArray(result?.tabs) ? result.tabs : [],
+                activeTabId: typeof result?.activeTabId === 'string' ? result.activeTabId : null,
+                booted: true,
+              })
+            })
+            .catch(() => {
+              if (plazaApi === api) update({ booted: true })
+            })
+        },
+        addTab(tab) {
+          const tabs = [...state.tabs, tab]
+          update({ tabs, activeTabId: tab.id })
+          persist(tabs, tab.id)
+        },
+        removeTab(tabId) {
+          const index = state.tabs.findIndex((tab) => tab.id === tabId)
+          if (index < 0) return
+          const tabs = state.tabs.filter((tab) => tab.id !== tabId)
+          let activeTabId = state.activeTabId
+          if (activeTabId === tabId) {
+            const neighbor = tabs[index] ?? tabs[index - 1] ?? null
+            activeTabId = neighbor === null ? null : neighbor.id
+          }
+          update({ tabs, activeTabId })
+          persist(tabs, activeTabId)
+          if (plazaApi !== null) void plazaApi.deleteTab(tabId).catch(() => undefined)
+        },
+        activateTab(tabId) {
+          if (tabId === state.activeTabId) return
+          update({ activeTabId: tabId })
+          persist(state.tabs, tabId)
+        },
+        renameTab(tabId, nextLabel) {
+          const label = String(nextLabel ?? '').trim()
+          if (label === '') return
+          const tabs = state.tabs.map((tab) => (tab.id === tabId ? { ...tab, label } : tab))
+          update({ tabs })
+          persist(tabs, state.activeTabId)
+        },
+        reorderTab(sourceId, targetId, after) {
+          if (sourceId === targetId) return null
+          const fromIndex = state.tabs.findIndex((tab) => tab.id === sourceId)
+          if (fromIndex < 0) return null
+          const moved = state.tabs[fromIndex]
+          const tabs = state.tabs.filter((tab) => tab.id !== sourceId)
+          const targetIndex = tabs.findIndex((tab) => tab.id === targetId)
+          if (targetIndex < 0) return null
+          const newIndex = targetIndex + (after ? 1 : 0)
+          tabs.splice(newIndex, 0, moved)
+          update({ tabs })
+          persist(tabs, state.activeTabId)
+          return { tabs, newIndex, moved }
+        },
+        setChatHidden(sessionId, hidden) {
+          if (typeof sessionId !== 'string' || sessionId === '') return
+          if (hidden && state.chatAvailableBySession[sessionId] !== true) return
+          const current = state.chatHiddenBySession[sessionId] === true
+          if (current === hidden) return
+          const chatHiddenBySession = { ...state.chatHiddenBySession }
+          if (hidden) chatHiddenBySession[sessionId] = true
+          else delete chatHiddenBySession[sessionId]
+          update({ chatHiddenBySession })
+        },
+        setChatOverlayAvailable(sessionId, available) {
+          if (typeof sessionId !== 'string' || sessionId === '') return
+          const current = state.chatAvailableBySession[sessionId] === true
+          const chatAvailableBySession = { ...state.chatAvailableBySession }
+          let changed = false
+          if (available) {
+            if (!current) {
+              chatAvailableBySession[sessionId] = true
+              changed = true
+            }
+          } else if (current) {
+            delete chatAvailableBySession[sessionId]
+            changed = true
+          }
+          if (changed) update({ chatAvailableBySession })
+        },
+        clearChatHidden() {
+          if (Object.keys(state.chatHiddenBySession).length === 0) return
+          update({ chatHiddenBySession: {} })
+        },
+      }
+    }
+
+    const plazaTabStore = createPlazaTabStore()
+
+    function usePlazaTabState() {
+      React.useEffect(() => { plazaTabStore.ensureLoaded() }, [])
+      return React.useSyncExternalStore(plazaTabStore.subscribe, plazaTabStore.getSnapshot)
+    }
+
+    function usePlazaProviders() {
+      const [providers, setProviders] = React.useState(() => (plazaApi === null ? [] : plazaApi.getSnapshot()))
+      React.useEffect(() => {
+        if (plazaApi === null) {
+          setProviders([])
+          return undefined
+        }
+        setProviders(plazaApi.getSnapshot())
+        return plazaApi.subscribe(() => setProviders(plazaApi.getSnapshot()))
+      }, [])
+      return providers
+    }
+
+    /** Valid tabs and the id the surface should display for the persisted state. */
+    function plazaTabView(tabs, activeTabId, providers) {
+      const validTabs = tabs.filter((tab) => providers.some((provider) => provider.id === tab.providerId))
+      const displayActiveId = validTabs.some((tab) => tab.id === activeTabId)
+        ? activeTabId
+        : (validTabs[0]?.id ?? null)
+      return { validTabs, displayActiveId }
+    }
+
     function Tab({
       tab, label, active, onSelect, onClose, onRename,
       dragging, dropHint, onDragStartTab, onDragEndTab, onDragOverTab, onDragLeaveTab,
@@ -662,13 +928,241 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           className: 'dsw-plaza-tab-close',
-          'aria-label': en.closeTab,
-          title: en.closeTab,
+          'aria-label': `${en.closeTab} ${label}`,
+          title: `${en.closeTab} ${label}`,
           draggable: false,
           onDragStart: (event) => event.preventDefault(),
           onClick: () => onClose(tab.id),
         }, '×'),
       )
+    }
+
+    /**
+     * The Plaza tab strip shared by the standalone panel header and the chat
+     * session's Conversation View tab row. Both surfaces edit the same
+     * persisted tab state.
+     */
+    function PlazaTabBar({ addFirst = false } = {}) {
+      const providers = usePlazaProviders()
+      const tabState = usePlazaTabState()
+      const { validTabs, displayActiveId } = plazaTabView(tabState.tabs, tabState.activeTabId, providers)
+      const [menuOpen, setMenuOpen] = React.useState(false)
+      const [menuPos, setMenuPos] = React.useState(null)
+      const [dragTabId, setDragTabId] = React.useState(null)
+      const [dropHint, setDropHint] = React.useState(null)
+      const [tabAnnouncement, setTabAnnouncement] = React.useState('')
+      const menuRef = React.useRef(null)
+      const menuListRef = React.useRef(null)
+      const addButtonRef = React.useRef(null)
+      const tabsRef = React.useRef(null)
+
+      // Menu dismissal on outside pointerdown / Escape / scroll / resize.
+      React.useEffect(() => {
+        if (!menuOpen) return
+        const onDown = (event) => {
+          if (menuRef.current !== null && !menuRef.current.contains(event.target)) setMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key === 'Escape') setMenuOpen(false)
+        }
+        const close = () => setMenuOpen(false)
+        document.addEventListener('pointerdown', onDown)
+        document.addEventListener('keydown', onKey)
+        window.addEventListener('resize', close)
+        window.addEventListener('scroll', close, true)
+        return () => {
+          document.removeEventListener('pointerdown', onDown)
+          document.removeEventListener('keydown', onKey)
+          window.removeEventListener('resize', close)
+          window.removeEventListener('scroll', close, true)
+        }
+      }, [menuOpen])
+
+      React.useEffect(() => {
+        if (!menuOpen) return
+        const list = menuListRef.current
+        if (list === null) return
+        const first = list.querySelector('button')
+        if (first !== null) first.focus()
+        else list.focus()
+      }, [menuOpen])
+
+      React.useEffect(() => {
+        if (validTabs.length > 0) return
+        plazaTabStore.clearChatHidden()
+      }, [validTabs.length])
+
+      React.useEffect(() => {
+        const scroller = tabsRef.current
+        if (scroller === null) return
+        const activeLabel = scroller.querySelector('[role="tab"][aria-selected="true"]')
+        if (activeLabel === null) return
+        const activeTab = activeLabel.closest('.dsw-plaza-tab') ?? activeLabel
+        const activeClose = activeTab.querySelector('.dsw-plaza-tab-close')
+        const scrollerRect = scroller.getBoundingClientRect()
+        const labelRect = activeLabel.getBoundingClientRect()
+        const tabRect = activeTab.getBoundingClientRect()
+        const closeRect = activeClose === null ? null : activeClose.getBoundingClientRect()
+        const left = closeRect === null ? labelRect.left : Math.min(labelRect.left, tabRect.left, closeRect.left)
+        const right = closeRect === null ? labelRect.right : Math.max(labelRect.right, tabRect.right, closeRect.right)
+        if (left < scrollerRect.left) scroller.scrollLeft -= scrollerRect.left - left
+        else if (right > scrollerRect.right) scroller.scrollLeft += right - scrollerRect.right
+      }, [displayActiveId, validTabs.length])
+
+      const addTab = (providerId) => {
+        const provider = providers.find((item) => item.id === providerId)
+        if (provider === undefined) return
+        const id = nextTabId(providerId, tabState.tabs)
+        plazaTabStore.addTab({ id, providerId, label: tabLabel(provider, providerId, tabState.tabs) })
+        setMenuOpen(false)
+        if (addButtonRef.current !== null) addButtonRef.current.focus()
+      }
+
+      const reorderTab = (sourceId, targetId, after) => {
+        const result = plazaTabStore.reorderTab(sourceId, targetId, after)
+        if (result === null) return
+        setTabAnnouncement(`${en.tabMoved} ${result.newIndex + 1} of ${result.tabs.length}: ${resolveTabLabel(result.moved, providers)}`)
+      }
+
+      const moveTabBy = (tabId, delta) => {
+        const index = tabState.tabs.findIndex((tab) => tab.id === tabId)
+        if (index < 0) return
+        const target = tabState.tabs[index + delta]
+        if (target === undefined) return
+        reorderTab(tabId, target.id, delta > 0)
+      }
+
+      const startTabDrag = (tabId) => {
+        setDragTabId(tabId)
+        setDropHint(null)
+        setMenuOpen(false)
+      }
+
+      const endTabDrag = () => {
+        setDragTabId(null)
+        setDropHint(null)
+      }
+
+      const dragOverTab = (tabId, after) => {
+        if (dragTabId === null || dragTabId === tabId) return
+        setDropHint((prev) => (prev !== null && prev.tabId === tabId && prev.after === after
+          ? prev
+          : { tabId, after }))
+      }
+
+      const dragLeaveTab = (tabId) => {
+        setDropHint((prev) => (prev !== null && prev.tabId === tabId ? null : prev))
+      }
+
+      const dropTab = (sourceId, targetId, after) => {
+        reorderTab(sourceId, targetId, after)
+        endTabDrag()
+      }
+
+      const toggleMenu = () => {
+        if (menuOpen) {
+          setMenuOpen(false)
+          return
+        }
+        const el = addButtonRef.current
+        if (el === null) return
+        const rect = el.getBoundingClientRect()
+        setMenuPos({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) })
+        setMenuOpen(true)
+      }
+
+      const handleMenuKeyDown = (event) => {
+        const list = menuListRef.current
+        if (list === null) return
+        const items = Array.from(list.querySelectorAll('button'))
+        if (event.key === 'Escape') {
+          event.preventDefault()
+          setMenuOpen(false)
+          if (addButtonRef.current !== null) addButtonRef.current.focus()
+          return
+        }
+        if (items.length === 0) return
+        const current = items.indexOf(document.activeElement)
+        if (event.key === 'ArrowDown') {
+          event.preventDefault()
+          items[(current + 1 + items.length) % items.length].focus()
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault()
+          items[(current - 1 + items.length) % items.length].focus()
+        } else if (event.key === 'Home') {
+          event.preventDefault()
+          items[0].focus()
+        } else if (event.key === 'End') {
+          event.preventDefault()
+          items[items.length - 1].focus()
+        }
+      }
+
+      const tabList = h('div', {
+        ref: tabsRef,
+        className: 'dsw-plaza-tabs',
+        role: 'tablist',
+        'aria-label': en.plazaTabs,
+      },
+        validTabs.map((tab) => h(Tab, {
+          key: tab.id,
+          tab,
+          label: resolveTabLabel(tab, providers),
+          active: tab.id === displayActiveId,
+          onSelect: (tabId) => plazaTabStore.activateTab(tabId),
+          onClose: (tabId) => plazaTabStore.removeTab(tabId),
+          onRename: (tabId, label) => plazaTabStore.renameTab(tabId, label),
+          dragging: tab.id === dragTabId,
+          dropHint,
+          onDragStartTab: startTabDrag,
+          onDragEndTab: endTabDrag,
+          onDragOverTab: dragOverTab,
+          onDragLeaveTab: dragLeaveTab,
+          onDropTab: dropTab,
+          onMoveTab: moveTabBy,
+        })))
+
+      const addControl = h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
+        h('button', {
+          type: 'button',
+          ref: addButtonRef,
+          className: 'dsw-plaza-iconbtn',
+          'aria-label': en.addTab,
+          'aria-haspopup': 'menu',
+          'aria-expanded': menuOpen ? 'true' : 'false',
+          title: en.addTab,
+          onClick: toggleMenu,
+        }, h(AddTabIcon)),
+        menuOpen && menuPos !== null
+          ? h('div', {
+              className: 'dsw-plaza-menu',
+              role: 'menu',
+              ref: menuListRef,
+              tabIndex: -1,
+              onKeyDown: handleMenuKeyDown,
+              style: { position: 'fixed', top: `${menuPos.top}px`, right: `${menuPos.right}px` },
+            },
+              providers.length === 0
+                ? h('div', { className: 'dsw-plaza-menu-empty' }, en.menuEmpty)
+                : providers.map((provider) => h('button', {
+                    type: 'button',
+                    role: 'menuitem',
+                    className: 'dsw-plaza-menu-item',
+                    key: provider.id,
+                    onClick: () => addTab(provider.id),
+                  }, provider.label || provider.id)))
+          : null)
+
+      const status = h('span', { className: 'dsw-plaza-sr-only', role: 'status', 'aria-live': 'polite' }, tabAnnouncement)
+
+      if (addFirst) {
+        return h('div', { className: 'dsw-plaza-tabbar-right' },
+          addControl,
+          validTabs.length > 0 ? tabList : null,
+          status)
+      }
+
+      return h(React.Fragment, null, tabList, addControl, status)
     }
 
     // -------------------------------------------------------------------
@@ -766,12 +1260,18 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function PlazaView({ useSessions, SessionProvider, renderSlot, retainSession }) {
+    function PlazaView({ variant = 'panel', showChrome = true, useSessions, SessionProvider, renderSlot, retainSession }) {
       const api = plazaApi
-      const [providers, setProviders] = React.useState(() => (api === null ? [] : api.getSnapshot()))
-      const [tabs, setTabs] = React.useState([])
-      const [activeTabId, setActiveTabId] = React.useState(null)
-      const [booted, setBooted] = React.useState(false)
+      const background = variant === 'background'
+      const providers = usePlazaProviders()
+      const tabState = usePlazaTabState()
+      const headerActionsHost = React.useSyncExternalStore(
+        plazaHeaderActionsHost.subscribe,
+        plazaHeaderActionsHost.getSnapshot,
+      )
+      const tabs = tabState.tabs
+      const activeTabId = tabState.activeTabId
+      const booted = tabState.booted
       // The tab record/status are tagged with the tab id they were loaded for.
       // This lets us derive a *per-active-tab* view below so provider views never
       // observe a stale record (from the previously active tab) during the one
@@ -779,11 +1279,6 @@ window.__ModuleLoader__.load({
       const [tabRecord, setTabRecord] = React.useState({ tabId: null, status: 'idle', record: null })
       const [editorOpen, setEditorOpen] = React.useState(true)
       const [editorWidth, setEditorWidth] = React.useState(340)
-      const [menuOpen, setMenuOpen] = React.useState(false)
-      const [menuPos, setMenuPos] = React.useState(null)
-      const [dragTabId, setDragTabId] = React.useState(null)
-      const [dropHint, setDropHint] = React.useState(null)
-      const [tabAnnouncement, setTabAnnouncement] = React.useState('')
       const [viewMode, setViewMode] = React.useState('plaza')
       const [settings, setSettings] = React.useState({ outputPath: '' })
       const [snapshotBusy, setSnapshotBusy] = React.useState(false)
@@ -799,8 +1294,6 @@ window.__ModuleLoader__.load({
       const [configBusy, setConfigBusy] = React.useState(false)
       const [browserOpen, setBrowserOpen] = React.useState(false)
       const resizeRef = React.useRef(null)
-      const menuRef = React.useRef(null)
-      const addButtonRef = React.useRef(null)
       const canvasRef = React.useRef(null)
       const captureRef = React.useRef(null)
       const serializeRef = React.useRef(null)
@@ -814,28 +1307,13 @@ window.__ModuleLoader__.load({
         writeDetailLanguage(detailLanguage)
       }, [detailLanguage])
 
+      // A modal Plaza surface must not stay open (and inert) behind a shown
+      // chat overlay; closing it lets the toolbar action start cleanly next time.
       React.useEffect(() => {
-        if (api === null) return
-        setProviders(api.getSnapshot())
-        return api.subscribe(() => setProviders(api.getSnapshot()))
-      }, [api])
-
-      // Restore the persisted Tab Manager state once on mount.
-      React.useEffect(() => {
-        if (api === null) return
-        let cancelled = false
-        api.getState()
-          .then((state) => {
-            if (cancelled) return
-            setTabs(Array.isArray(state.tabs) ? state.tabs : [])
-            setActiveTabId(typeof state.activeTabId === 'string' ? state.activeTabId : null)
-            setBooted(true)
-          })
-          .catch(() => {
-            if (!cancelled) setBooted(true)
-          })
-        return () => { cancelled = true }
-      }, [api])
+        if (!background || showChrome) return
+        setOpenDialog(false)
+        setBrowserOpen(false)
+      }, [background, showChrome])
 
       // Load persisted settings once on mount.
       React.useEffect(() => {
@@ -864,32 +1342,7 @@ window.__ModuleLoader__.load({
         return () => clearTimeout(timer)
       }, [notice])
 
-      // Menu dismissal on outside pointerdown / Escape / scroll / resize.
-      React.useEffect(() => {
-        if (!menuOpen) return
-        const onDown = (event) => {
-          if (menuRef.current !== null && !menuRef.current.contains(event.target)) setMenuOpen(false)
-        }
-        const onKey = (event) => {
-          if (event.key === 'Escape') setMenuOpen(false)
-        }
-        const close = () => setMenuOpen(false)
-        document.addEventListener('pointerdown', onDown)
-        document.addEventListener('keydown', onKey)
-        window.addEventListener('resize', close)
-        window.addEventListener('scroll', close, true)
-        return () => {
-          document.removeEventListener('pointerdown', onDown)
-          document.removeEventListener('keydown', onKey)
-          window.removeEventListener('resize', close)
-          window.removeEventListener('scroll', close, true)
-        }
-      }, [menuOpen])
-
-      const validTabs = tabs.filter((tab) => providers.some((provider) => provider.id === tab.providerId))
-      const displayActiveId = validTabs.some((tab) => tab.id === activeTabId)
-        ? activeTabId
-        : (validTabs[0]?.id ?? null)
+      const { validTabs, displayActiveId } = plazaTabView(tabs, activeTabId, providers)
       const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
       const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
       const mountedSession = useCurrentSession()
@@ -911,11 +1364,11 @@ window.__ModuleLoader__.load({
       }, [chatReference])
 
       React.useEffect(() => {
-        if (!chatOpen || viewMode !== 'plaza' || chatSessionId == null) setChatReference(null)
-      }, [chatOpen, viewMode, chatSessionId])
+        if (background || !chatOpen || viewMode !== 'plaza' || chatSessionId == null) setChatReference(null)
+      }, [background, chatOpen, viewMode, chatSessionId])
 
       React.useEffect(() => {
-        if (!chatOpen || viewMode !== 'plaza' || chatSessionId == null) return
+        if (background || !chatOpen || viewMode !== 'plaza' || chatSessionId == null) return
         if (chatReference != null && chatReference.id === chatSessionId) return
         if (typeof retainSessionRef.current !== 'function') return
         let reference
@@ -925,9 +1378,9 @@ window.__ModuleLoader__.load({
           return
         }
         setChatReference({ id: chatSessionId, reference })
-      }, [chatOpen, viewMode, chatSessionId, chatReference])
+      }, [background, chatOpen, viewMode, chatSessionId, chatReference])
 
-      const activeChatReference = chatOpen && viewMode === 'plaza' && chatSessionId != null && chatReference != null
+      const activeChatReference = !background && chatOpen && viewMode === 'plaza' && chatSessionId != null && chatReference != null
         ? chatReference.reference
         : null
       const chatOverlayActive = activeChatReference !== null
@@ -1032,114 +1485,6 @@ window.__ModuleLoader__.load({
           .catch(() => { if (!cancelled) { setTabRecord({ tabId: displayActiveId, status: 'error', record: null }) } })
         return () => { cancelled = true }
       }, [api, displayActiveId])
-
-      const persistState = (nextTabs, nextActive) => {
-        if (api === null) return
-        void api.putState({ tabs: nextTabs, activeTabId: nextActive }).catch(() => undefined)
-      }
-
-      const addTab = (providerId) => {
-        const provider = providers.find((item) => item.id === providerId)
-        if (provider === undefined) return
-        const id = nextTabId(providerId, tabs)
-        const tab = { id, providerId, label: tabLabel(provider, providerId, tabs) }
-        const nextTabs = [...tabs, tab]
-        setTabs(nextTabs)
-        setActiveTabId(id)
-        setMenuOpen(false)
-        persistState(nextTabs, id)
-      }
-
-      const removeTab = (tabId) => {
-        const index = tabs.findIndex((tab) => tab.id === tabId)
-        if (index < 0) return
-        const nextTabs = tabs.filter((tab) => tab.id !== tabId)
-        let nextActive = activeTabId
-        if (activeTabId === tabId) {
-          const neighbor = nextTabs[index] ?? nextTabs[index - 1] ?? null
-          nextActive = neighbor === null ? null : neighbor.id
-        }
-        setTabs(nextTabs)
-        setActiveTabId(nextActive)
-        persistState(nextTabs, nextActive)
-        if (api !== null) void api.deleteTab(tabId).catch(() => undefined)
-      }
-
-      const activateTab = (tabId) => {
-        if (tabId === activeTabId) return
-        setActiveTabId(tabId)
-        persistState(tabs, tabId)
-      }
-
-      const renameTab = (tabId, nextLabel) => {
-        const trimmed = String(nextLabel ?? '').trim()
-        if (trimmed === '') return
-        const nextTabs = tabs.map((tab) => (tab.id === tabId ? { ...tab, label: trimmed } : tab))
-        setTabs(nextTabs)
-        persistState(nextTabs, activeTabId)
-      }
-
-      const reorderTab = (sourceId, targetId, after) => {
-        if (sourceId === targetId) return
-        const fromIndex = tabs.findIndex((tab) => tab.id === sourceId)
-        if (fromIndex < 0) return
-        const moved = tabs[fromIndex]
-        const nextTabs = tabs.filter((tab) => tab.id !== sourceId)
-        const targetIndex = nextTabs.findIndex((tab) => tab.id === targetId)
-        if (targetIndex < 0) return
-        nextTabs.splice(targetIndex + (after ? 1 : 0), 0, moved)
-        setTabs(nextTabs)
-        persistState(nextTabs, activeTabId)
-        const newIndex = targetIndex + (after ? 1 : 0)
-        setTabAnnouncement(`${en.tabMoved} ${newIndex + 1} of ${nextTabs.length}: ${resolveTabLabel(moved, providers)}`)
-      }
-
-      const moveTabBy = (tabId, delta) => {
-        const index = tabs.findIndex((tab) => tab.id === tabId)
-        if (index < 0) return
-        const target = tabs[index + delta]
-        if (target === undefined) return
-        reorderTab(tabId, target.id, delta > 0)
-      }
-
-      const startTabDrag = (tabId) => {
-        setDragTabId(tabId)
-        setDropHint(null)
-        setMenuOpen(false)
-      }
-
-      const endTabDrag = () => {
-        setDragTabId(null)
-        setDropHint(null)
-      }
-
-      const dragOverTab = (tabId, after) => {
-        if (dragTabId === null || dragTabId === tabId) return
-        setDropHint((prev) => (prev !== null && prev.tabId === tabId && prev.after === after
-          ? prev
-          : { tabId, after }))
-      }
-
-      const dragLeaveTab = (tabId) => {
-        setDropHint((prev) => (prev !== null && prev.tabId === tabId ? null : prev))
-      }
-
-      const dropTab = (sourceId, targetId, after) => {
-        reorderTab(sourceId, targetId, after)
-        endTabDrag()
-      }
-
-      const toggleMenu = () => {
-        if (menuOpen) {
-          setMenuOpen(false)
-          return
-        }
-        const el = addButtonRef.current
-        if (el === null) return
-        const rect = el.getBoundingClientRect()
-        setMenuPos({ top: rect.bottom + 6, right: Math.max(8, window.innerWidth - rect.right) })
-        setMenuOpen(true)
-      }
 
       const registerCapture = React.useCallback((fn) => { captureRef.current = fn }, [])
       const registerSerialize = React.useCallback((fn) => { serializeRef.current = fn }, [])
@@ -1256,90 +1601,50 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('div', { className: 'dsw-plaza-root' },
+      const headerActions = h(React.Fragment, null,
+        h('button', {
+          type: 'button',
+          className: 'dsw-plaza-openbtn',
+          'aria-label': en.openFile,
+          title: en.openFile,
+          disabled: activeTab === null || activeProvider === null || !activeProvider.openable || viewMode === 'settings',
+          onClick: () => setOpenDialog(true),
+        }, h(OpenIcon)),
+        h('button', {
+          type: 'button',
+          className: 'dsw-plaza-iconbtn',
+          'aria-label': en.snapshot,
+          title: en.snapshot,
+          disabled: snapshotBusy || activeTab === null || viewMode === 'settings',
+          onClick: takeSnapshot,
+        }, h(SnapshotIcon)),
+        h('button', {
+          type: 'button',
+          className: cx('dsw-plaza-iconbtn', viewMode === 'settings' && 'dsw-plaza-iconbtn-active'),
+          'aria-label': en.settings,
+          'aria-pressed': viewMode === 'settings' ? 'true' : 'false',
+          title: en.settings,
+          onClick: toggleSettings,
+        }, h(SettingsIcon)),
+        h('button', {
+          type: 'button', className: 'dsw-plaza-iconbtn',
+          'aria-expanded': editorOpen ? 'true' : 'false',
+          'aria-label': editorOpen ? en.fold : en.unfold,
+          title: editorOpen ? en.fold : en.unfold,
+          onClick: () => setEditorOpen((value) => !value),
+        }, h(PanelToggleIcon, { open: editorOpen })),
+      )
+
+      return h('div', { className: cx('dsw-plaza-root', background && 'dsw-plaza-root-background') },
         styles,
-        h('div', { className: 'dsw-plaza-header' },
+        background && showChrome && headerActionsHost !== null
+          ? ReactDOM.createPortal(headerActions, headerActionsHost)
+          : null,
+        !background && showChrome ? h('div', { className: 'dsw-plaza-header' },
           h('div', { className: 'dsw-plaza-title' }, en.title),
-          h('div', { className: 'dsw-plaza-tabs', role: 'tablist' },
-            validTabs.map((tab) => h(Tab, {
-              key: tab.id,
-              tab,
-              label: resolveTabLabel(tab, providers),
-              active: tab.id === displayActiveId,
-              onSelect: activateTab,
-              onClose: removeTab,
-              onRename: renameTab,
-              dragging: tab.id === dragTabId,
-              dropHint,
-              onDragStartTab: startTabDrag,
-              onDragEndTab: endTabDrag,
-              onDragOverTab: dragOverTab,
-              onDragLeaveTab: dragLeaveTab,
-              onDropTab: dropTab,
-              onMoveTab: moveTabBy,
-            })),
-            h('div', { className: 'dsw-plaza-addwrap', ref: menuRef },
-              h('button', {
-                type: 'button',
-                ref: addButtonRef,
-                className: 'dsw-plaza-iconbtn',
-                'aria-label': en.addTab,
-                'aria-haspopup': 'menu',
-                'aria-expanded': menuOpen ? 'true' : 'false',
-                title: en.addTab,
-                onClick: toggleMenu,
-              }, h(AddTabIcon)),
-              menuOpen && menuPos !== null
-                ? h('div', {
-                    className: 'dsw-plaza-menu',
-                    role: 'menu',
-                    style: { position: 'fixed', top: `${menuPos.top}px`, right: `${menuPos.right}px` },
-                  },
-                    providers.length === 0
-                      ? h('div', { className: 'dsw-plaza-menu-empty' }, en.menuEmpty)
-                      : providers.map((provider) => h('button', {
-                          type: 'button',
-                          role: 'menuitem',
-                          className: 'dsw-plaza-menu-item',
-                          key: provider.id,
-                          onClick: () => addTab(provider.id),
-                        }, provider.label || provider.id)))
-                : null,
-            ),
-          ),
-          h('span', { className: 'dsw-plaza-sr-only', role: 'status', 'aria-live': 'polite' }, tabAnnouncement),
-          h('button', {
-            type: 'button',
-            className: 'dsw-plaza-openbtn',
-            'aria-label': en.openFile,
-            title: en.openFile,
-            disabled: activeTab === null || activeProvider === null || !activeProvider.openable || viewMode === 'settings',
-            onClick: () => setOpenDialog(true),
-          }, h(OpenIcon)),
-          h('button', {
-            type: 'button',
-            className: 'dsw-plaza-iconbtn',
-            'aria-label': en.snapshot,
-            title: en.snapshot,
-            disabled: snapshotBusy || activeTab === null || viewMode === 'settings',
-            onClick: takeSnapshot,
-          }, h(SnapshotIcon)),
-          h('button', {
-            type: 'button',
-            className: cx('dsw-plaza-iconbtn', viewMode === 'settings' && 'dsw-plaza-iconbtn-active'),
-            'aria-label': en.settings,
-            'aria-pressed': viewMode === 'settings' ? 'true' : 'false',
-            title: en.settings,
-            onClick: toggleSettings,
-          }, h(SettingsIcon)),
-          h('button', {
-            type: 'button', className: 'dsw-plaza-iconbtn',
-            'aria-expanded': editorOpen ? 'true' : 'false',
-            'aria-label': editorOpen ? en.fold : en.unfold,
-            title: editorOpen ? en.fold : en.unfold,
-            onClick: () => setEditorOpen((value) => !value),
-          }, h(PanelToggleIcon, { open: editorOpen })),
-        ),
+          h(PlazaTabBar),
+          headerActions,
+        ) : null,
         h('div', { className: 'dsw-plaza-body' },
           viewMode === 'settings'
             ? h(SettingsPage, {
@@ -1358,7 +1663,7 @@ window.__ModuleLoader__.load({
                   : h('div', {
                       className: 'dsw-plaza-canvas',
                       ref: canvasRef,
-                      inert: chatOverlayActive && !messagesCollapsed ? '' : undefined,
+                      inert: chatOverlayActive && !messagesCollapsed ? 'inert' : undefined,
                     },
                       h(activeProvider.canvas, {
                         key: activeTab.id,
@@ -1406,7 +1711,7 @@ window.__ModuleLoader__.load({
                     onClick: () => setMessagesCollapsed((value) => !value),
                   }, messagesCollapsed ? en.chatShowScroll : en.chatHideScroll)))
             : null,
-          viewMode === 'plaza'
+          !background && viewMode === 'plaza'
             ? h('button', {
                 type: 'button',
                 ref: chatButtonRef,
@@ -1422,9 +1727,9 @@ window.__ModuleLoader__.load({
           viewMode === 'plaza'
             ? h('div', {
                 className: cx('dsw-plaza-editor', !editorOpen && 'dsw-plaza-editor-folded'),
-                style: { width: `${editorWidth}px` },
+                style: { width: `${editorWidth}px`, display: showChrome ? undefined : 'none' },
                 'aria-hidden': editorOpen ? 'false' : 'true',
-                inert: editorOpen ? undefined : '',
+                inert: editorOpen ? undefined : 'inert',
               },
                 h('div', {
                   className: 'dsw-plaza-resizer',
@@ -3025,6 +3330,112 @@ window.__ModuleLoader__.load({
       }))
     }
 
+    // ---- Chat-session integration ---------------------------------------
+    // Plaza's tab strip rides in the Conversation View tab row while the full
+    // Plaza workspace sits behind the chat content. The tab store is the single
+    // source of truth shared by both seats and by the standalone Plaza panel.
+    function PlazaViewTabs() {
+      return h(React.Fragment, null, styles, h(PlazaTabBar, { addFirst: true }))
+    }
+
+    function PlazaHeaderUtilities({ sessionId }) {
+      const tabState = usePlazaTabState()
+      const available = typeof sessionId === 'string' && tabState.chatAvailableBySession[sessionId] === true
+      const chatHidden = available && tabState.chatHiddenBySession[sessionId] === true
+      const utilityRef = React.useRef(null)
+      const hostRef = React.useCallback((node) => { plazaHeaderActionsHost.set(node) }, [])
+
+      React.useEffect(() => {
+        const root = utilityRef.current
+        const header = root === null ? null : root.closest('header')
+        if (header === null) return undefined
+        if (chatHidden) header.dataset.plazaChatHidden = 'true'
+        else delete header.dataset.plazaChatHidden
+        return () => { delete header.dataset.plazaChatHidden }
+      }, [chatHidden])
+
+      if (!available) return null
+
+      return h('div', { className: 'dsw-plaza-header-utilities', ref: utilityRef },
+        chatHidden
+          ? h('span', { className: 'dsw-plaza-header-actions-host', ref: hostRef })
+          : null,
+        h('button', {
+          type: 'button',
+          className: 'dsw-plaza-iconbtn',
+          'aria-label': en.chatOverlayLabel,
+          'aria-pressed': chatHidden ? 'false' : 'true',
+          'aria-controls': 'dsw-plaza-chat-surface',
+          title: chatHidden ? en.chatOverlayShow : en.chatOverlayHide,
+          onClick: () => plazaTabStore.setChatHidden(sessionId, !chatHidden),
+        }, h(ChatIcon)))
+    }
+
+    function PlazaBackdrop({ phase, children }) {
+      const providers = usePlazaProviders()
+      const tabState = usePlazaTabState()
+      const { validTabs } = plazaTabView(tabState.tabs, tabState.activeTabId, providers)
+      const sessionId = useCurrentSession()
+      const active = phase === 'active' && validTabs.length > 0
+      const chatHidden = active && typeof sessionId === 'string' && tabState.chatHiddenBySession[sessionId] === true
+      const stageRef = React.useRef(null)
+
+      React.useEffect(() => {
+        if (typeof sessionId !== 'string') return undefined
+        plazaTabStore.setChatOverlayAvailable(sessionId, active)
+        return () => { plazaTabStore.setChatOverlayAvailable(sessionId, false) }
+      }, [active, sessionId])
+
+      React.useEffect(() => {
+        if (!active) return undefined
+        const stage = stageRef.current
+        const content = stage === null ? null : stage.closest('[data-conversation-content]')
+        if (content === null) return undefined
+        if (chatHidden) content.dataset.plazaChatHidden = 'true'
+        else delete content.dataset.plazaChatHidden
+        return () => { delete content.dataset.plazaChatHidden }
+      }, [active, chatHidden])
+
+      return h(React.Fragment, null,
+        styles,
+        h('div', {
+          className: 'dsw-plaza-bg-stage',
+          'data-background': active ? 'true' : 'false',
+          'data-chat-hidden': chatHidden ? 'true' : 'false',
+          ref: stageRef,
+        },
+          active ? h('div', {
+            key: 'workspace',
+            className: 'dsw-plaza-bg-workspace',
+            'aria-hidden': chatHidden ? undefined : 'true',
+            inert: chatHidden ? undefined : 'inert',
+          }, h(PlazaErrorBoundary, null, h(PlazaView, {
+            variant: 'background',
+            showChrome: chatHidden,
+          }))) : null,
+          active && !chatHidden
+            ? h('div', { key: 'veil', className: 'dsw-plaza-bg-veil', 'aria-hidden': 'true' })
+            : null,
+          h('div', {
+            key: 'chat',
+            id: 'dsw-plaza-chat-surface',
+            className: 'dsw-plaza-bg-chat',
+            'data-chat-hidden': chatHidden ? 'true' : 'false',
+            inert: chatHidden ? 'inert' : undefined,
+          }, children)))
+    }
+
+    /**
+     * Decorative HOC layer around the main Conversation body. Embedded chat
+     * widgets pass through untouched; the main occurrence always gets the
+     * stable stage wrapper so the chat subtree is never remounted when a
+     * Plaza tab appears or the home becomes an active transcript.
+     */
+    function PlazaBackgroundFrame({ variant, phase, children }) {
+      if (variant !== 'main') return children
+      return h(PlazaBackdrop, { phase }, children)
+    }
+
     async function fetchJson(url, options = {}) {
       const response = await fetch(url, {
         method: options.method ?? 'GET',
@@ -3100,6 +3511,20 @@ window.__ModuleLoader__.load({
 
         plazaApi = plaza
 
+        // Provider plugins can disappear while no Plaza tab strip is mounted
+        // (blank home, another main panel). Drop stale hidden flags as soon as
+        // the global valid-tab set becomes empty, independently of the UI.
+        ctx.effect(() => {
+          const check = () => {
+            const state = plazaTabStore.getSnapshot()
+            const providerList = plaza.getSnapshot()
+            const hasValidTab = state.tabs.some((tab) => providerList.some((provider) => provider.id === tab.providerId))
+            if (!hasValidTab) plazaTabStore.clearChatHidden()
+          }
+          check()
+          return plaza.subscribe(check)
+        }, 'plaza: clear hidden chat on empty tab set')
+
         // Built-in "Workbench" data view — the default tab type.
         plaza.register({
           id: CANVAS_PROVIDER_ID,
@@ -3126,6 +3551,23 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('plaza.chat.conversation', () => ctx.slots.register({
           name: 'plaza.chat.conversation',
         }, PlazaChatConversation))
+
+        ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
+          name: 'conversation.hero.frame',
+          id: 'plaza-background',
+        }, PlazaBackgroundFrame))
+
+        ctx.slots.inject('conversation.session.header.views.trailing', () => ctx.slots.register({
+          name: 'conversation.session.header.views.trailing',
+          id: 'plaza-tabs',
+          order: 0,
+        }, PlazaViewTabs))
+
+        ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
+          name: 'conversation.session.header.utilities',
+          id: 'plaza-utilities',
+          order: -11,
+        }, PlazaHeaderUtilities))
 
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
           name: 'sidebar.panellist',

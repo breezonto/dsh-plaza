@@ -25,11 +25,13 @@
 | 14 | Workbench detail panel offers a global language selector with exactly four card-model locales (no Original option), persisting the choice and showing the unavailable message for missing translations. | ✅ |
 | 15 | New tabs default to `<provider> 0`, `<provider> 1`, … per type; tab renaming happens only via the top-bar tab (double-click or F2). | ✅ |
 | 16 | Reuse the shipped Conversation message scroll and composer in Plaza: bottom-left composer toggle, session selector and scroll toggle at the composer top-left, and an opaque message-scroll overlay. | ✅ |
+| 17 | Render Plaza behind an active Conversation when the Plaza tab set has a valid active tab; put the Plaza tabs at the right end of the Conversation View tab row after Chat, Trajectory, and the More launcher, with the add button before the tabs, move the four Plaza action buttons to the chat header utilities, put the show/hide chat-overlay toggle immediately left of the Session-panel toggle, hide the Conversation View tabs while the chat overlay is hidden, add a readability veil between Plaza and chat, fall back to the default background with no Plaza tab, and keep the standalone Plaza panel for now. | 🚧 |
 
 ## Non-functional requirements
 
-- **Zero build step:** plain JavaScript, no npm dependencies; the client half uses
-  only `require('react')`.
+- **Zero build step:** plain JavaScript, no npm dependencies; the client half
+  uses only the shared platform modules (`require('react')` and
+  `require('react-dom')` for the header portal).
 - **Extensibility:** a dependent plugin adds one Host `registerProvider` call and
   one Client `plazaClient.register` call; Plaza's tab/canvas/editor shell is
   unchanged.

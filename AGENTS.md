@@ -17,7 +17,10 @@ searchable file picker, and the right-side editor is the selected-node detail
 panel), plus an embedded **Conversation overlay** reusing the shipped chat
 message scroll and composer over the canvas. Dependent plugins (`dsh-babylon`, `dsh-kgv`) register more
 data views; Plaza persists tabs, records, metadata, and settings across chat
-sessions, and starts with no tab auto-opened.
+sessions, and starts with no tab auto-opened. On an active Conversation, Plaza
+also renders as the workspace behind the chat content when Plaza has a valid
+tab; the chat header carries the Plaza tabs and a show/hide chat-overlay
+toggle.
 
 ## Critical DSH constraints (do not re-learn these the hard way)
 
@@ -30,8 +33,9 @@ sessions, and starts with no tab auto-opened.
    `ctx.reflect.provide('plazaClient', api)` (wrapped in `ctx.effect`); a
    dependent plugin declares `inject: ['plazaClient']` and reads
    `ctx.plazaClient`. `ctx.provide` only reaches the plugin's own subtree.
-3. **A static bundle's client half can only `require('react')`** (and the other
-   platform modules). It cannot import `@deepseek-ai/dsh-*`, use
+3. **A static bundle's client half may only require the shared platform
+   modules** (`react`, and `react-dom` for the header portal). It cannot import
+   `@deepseek-ai/dsh-*`, use
    `host.call`/`harness.handle`, or register a Typert Remote without build
    tooling. This is why Plaza's Host↔Client data path is a plain `webServer`
    HTTP route (`/api/plaza`), not a Remote namespace.
@@ -65,6 +69,27 @@ sessions, and starts with no tab auto-opened.
     `@deepseek-ai/dsh-api-terminal-controller`,
     `@deepseek-ai/dsh-client-ui-sidebar-right`, and the client `inject` keys
     `remote`, `remote.workspaceFiles`, `remote.terminal`, `sidebarRight`.
+11. **The chat-session background needs three Conversation extension points.**
+    `conversation.hero.frame` is the root-scoped hoc around the scroll body;
+    its owner props are `{ hero, variant, phase }`, so Plaza's
+    `plaza-background` layer passes embedded occurrences through and wraps
+    every main occurrence in a stable stage (inactive stages are
+    `display: contents`) so the chat subtree never remounts. The background
+    itself renders only in the active phase with a valid tab.
+    `conversation.session.header.views.trailing` is a root-scoped list rendered
+    after the Conversation View tabs and their More launcher; Plaza's
+    `plaza-tabs` entry renders a right-aligned tab strip there with the add
+    button before the tabs, and that
+    registration keeps the View tab row mounted even with a single View. The
+    header therefore stays at two rows: title row, then the View/Plaza tab row.
+    The existing `conversation.session.header.utilities` slot carries Plaza's
+    `plaza-utilities` entry at order `-11`, immediately left of the
+    `session-panel` utility at `-10`. It renders the chat-overlay toggle and a
+    portal host for the four Plaza action buttons, which the background
+    `PlazaView` teleports into while the chat overlay is hidden. The background
+    Plaza view itself renders no top bar.
+    The required DSH change lives on the DSH checkout's
+    `feat/backgroud-plaza` branch.
 
 ## Where things live
 
@@ -147,6 +172,35 @@ pointer), rewritten on every state/config change.
   overlay. Hiding the composer removes both controls and the scroll. The
   selector changes which Session's conversation is displayed, not yet the
   Plaza context delivered to the agent.
+- **Chat-session background:** `PlazaView` has a `background` variant, and the
+  `plaza-background` `conversation.hero.frame` layer renders it behind the
+  chat content while the chat surface stays mounted. A module-level tab store
+  (`createPlazaTabStore`) owns the tab list, active-tab pointer, boot flag, and
+  per-session `chatHiddenBySession`/availability maps; the `plaza-tabs` entry
+  in the View row's trailing list renders the shared tab strip, and the
+  `plaza-utilities` header
+  entry (order `-11`, immediately before `session-panel` at `-10`) renders the
+  **Show chat** / **Hide chat** toggle plus a portal host for the four Plaza
+  action buttons. The background `PlazaView` portals its Open/Snapshot/
+  Settings/editor buttons into that host while the chat overlay is hidden, and
+  renders no Plaza top bar itself. While the chat is hidden the Conversation
+  View tabs and their More launcher are hidden, but the shared tab row and its
+  Plaza tabs stay visible. The trailing tabs reuse the View tabs' label style
+  and selected underline (with a violet selected accent); each close glyph
+  follows its tab's color. The right-aligned trailing group places the add
+  button before the tabs, and the header toggle shares the neighbors' 28px
+  neutral icon-button treatment. The
+  background workspace is `inert` while the chat
+  is shown; the chat content has its own scrim and an added
+  full-content veil above the Plaza workspace. The main occurrence always
+  renders a stable stage (`display: contents` while inactive), so activating a
+  Plaza tab never remounts the chat. With no valid tab the stage has no
+  background and the default surface remains. The header toggle appears only
+  while the background HOC publishes the Session as available; the hidden
+  state is kept per Session while valid tabs exist, and removing the last
+  valid tab clears it. The old standalone Plaza panel (with its own top bar)
+  and its embedded chat overlay remain; removing the sidebar entry is future
+  work.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can

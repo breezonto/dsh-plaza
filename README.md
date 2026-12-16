@@ -61,6 +61,25 @@ records, metadata, and settings across chat sessions.
   Hiding the composer hides the whole chat surface. The selector currently
   chooses which session's conversation is shown; wiring the active Plaza tab
   into the session context is future work.
+- **Chat-session background** — when the current Conversation is active and
+  Plaza has at least one valid tab, the Plaza workspace renders behind the
+  chat content. Plaza's tab strip sits at the right end of the Conversation
+  View tab row, after **Chat**, **Trajectory**, and the **...** launcher, with
+  its add button immediately before the tabs; the header stays at two rows.
+  The tabs use the View tabs' label style and selected underline, with a violet
+  selected accent so the open Plaza tab stays distinct from the blue Chat tab;
+  each close glyph matches its tab's color. Its **Open**, **Snapshot**,
+  **Settings**, and editor
+  buttons move into the chat header's right-side utilities and appear when the
+  Plaza surface is revealed. The **Show chat** / **Hide chat** toggle sits in
+  that same right side, immediately left of the Session-panel toggle, and uses
+  the same 28px neutral icon-button treatment as the other utilities. Hiding
+  the chat keeps the header visible, hides the Conversation View tabs and More
+  while leaving the Plaza tabs, and makes the Plaza canvas and editor
+  interactive; showing it restores the chat overlay over an additional
+  readability veil.
+  With no Plaza tab, the chat keeps the default background. The standalone
+  Plaza panel is still available.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editor (for Workbench, the selected-node details); toggle it with
   the panel icon, resize by dragging its left edge.
@@ -79,6 +98,12 @@ records, metadata, and settings across chat sessions.
 - DeepSeek Harness `^0.2.3-alpha.2`.
 - The Web GUI (the plugin is a browser bundle), the `storage` backend, and the
   `webServer` service (all ship with DSH).
+- For the chat-session background integration, a DSH build whose Conversation
+  package provides the `conversation.session.header.views.trailing` list slot
+  (with its presence hook for keeping the View row mounted) and the
+  `variant`/`phase` owner props on `conversation.hero.frame` (the DSH changes
+  on branch `feat/backgroud-plaza`). Without those slots the plugin
+  still provides the standalone Plaza panel and its embedded chat overlay.
 
 ## Install
 
@@ -108,6 +133,13 @@ this directory (`install_bundle`).
    embedded conversation. With the composer shown, use the **Session**
    selector and **Show scroll** / **Hide scroll** button next to it; the
    message scroll opens over an opaque canvas overlay.
+8. In an active chat session, Plaza tabs appear at the right end of the
+   Conversation View tab row, after **Chat**, **Trajectory**, and the **...**
+   launcher, with **+** immediately before them. Use **Hide chat** in the
+   header's right-side utilities (just left of the Session-panel toggle) to
+   reveal and interact with the Plaza workspace; the four Plaza action buttons
+   then appear to its left, and the Chat/Trajectory tabs hide while the Plaza
+   tabs remain. Use **Show chat** to restore the chat overlay.
 
 ## Architecture
 
