@@ -28,6 +28,15 @@ const UNIT = { name: 'plaza', version: 1, tables: ['records', 'meta', 'state'], 
 /** Tab ids become per-record keys; keep them path-safe. */
 const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/
 const isSafeKey = (value) => typeof value === 'string' && SAFE_KEY_RE.test(value)
+const DEFAULT_FONT_SIZE = 13
+const FONT_SIZE_MIN = 10
+const FONT_SIZE_MAX = 18
+const clampFontSize = (value) => Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(value)))
+const readFontSize = (value) => {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) ? clampFontSize(parsed) : null
+}
 
 /**
  * The built-in "Workbench" data view. Its tab carries `providerId: 'canvas'`, so
@@ -324,14 +333,17 @@ export default class Plaza extends Service {
     const outputPath = saved !== null && typeof saved.outputPath === 'string' && saved.outputPath.trim() !== ''
       ? saved.outputPath.trim()
       : defaultOutputPath()
-    return { outputPath }
+    const fontSize = readFontSize(saved?.fontSize) ?? DEFAULT_FONT_SIZE
+    return { outputPath, fontSize }
   }
 
   async putSettings(input) {
     const raw = input !== null && typeof input === 'object' && typeof input.outputPath === 'string'
       ? input.outputPath.trim()
       : ''
-    const settings = { outputPath: raw === '' ? defaultOutputPath() : raw }
+    const fontSize = readFontSize(input !== null && typeof input === 'object' ? input.fontSize : undefined)
+      ?? DEFAULT_FONT_SIZE
+    const settings = { outputPath: raw === '' ? defaultOutputPath() : raw, fontSize }
     const unit = await this.open()
     await unit.putRecord('state', 'settings', settings)
     return settings

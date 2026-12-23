@@ -75,11 +75,15 @@ records, metadata, and settings across chat sessions.
   When folded, a narrow right-edge **Editor** rail remains so the panel can be
   reopened without reaching for the header. The canvas permanently reserves the
   rail gutter so provider content keeps a stable width across editor toggles.
-  Resize by dragging its left edge.
+  The panel and rail can start below a provider-reported top inset (the KGD
+  document tab bar) so they do not cover that bar. Resize by dragging its left
+  edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
 - **Settings** — the gear button opens an in-viewport settings page; currently
-  it configures the snapshot output path, with an extensible section layout.
+  it configures an **Appearance → Font size** base (10–18 px, default 13),
+  which scales Plaza and all dependent plugins, and the snapshot output path,
+  with an extensible section layout.
 - **Cross-session persistence** — tabs, records, metadata, and settings are
   stored in the DSH storage backend (`$DSH_HOME/storages/plaza.json`).
 - **Abstract transform contract** — each provider implements
@@ -120,7 +124,8 @@ this directory (`install_bundle`).
    board to see its details in the right panel.
 5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
-6. Click the **gear** to open settings and set the snapshot **Output path**.
+6. Click the **gear** to open settings, set the **Font size** and snapshot
+   **Output path**, and confirm dependent plugin views scale with the font size.
 7. Return to the original browser tab for the chat session; Plaza no longer
    overlays it.
 

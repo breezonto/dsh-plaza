@@ -31,6 +31,8 @@
 | 20 | Add a circular icon-only **Open Plaza** button beside **New Session** that opens a new browser tab on the standalone Plaza panel (left sidebar hidden), where dependent plugins' data-view tabs and UI render. | ✅ (REQ-22) |
 | 21 | The right-side editor is folded/unfolded only from the Plaza header (no in-panel fold button); when folded, the right-edge Editor rail reopens it. | ✅ (REQ-23) |
 | 22 | The Plaza canvas keeps a constant 34px right gutter in both editor states so provider content (especially the centered document editor) does not resize/jitter when the right-side editor toggles. | ✅ (REQ-24) |
+| 23 | The right-side editor panel and rail can start below a provider-reported top inset, so they do not cover a provider's tab bar. | ✅ (REQ-25) |
+| 24 | A Plaza settings font-size value scales Plaza and all dependent plugin UI text. | ✅ (REQ-26) |
 
 ## Non-functional requirements
 

@@ -112,7 +112,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
   provider reuses the provider id, so legacy records keep binding).
 - `meta` — provider metadata, keyed by provider id.
 - `state` — the tab-manager state (`tabs`, `activeTabId` under key `tabs`) and
-  the settings (`{ outputPath }` under key `settings`), and per-tab config
+  the settings (`{ outputPath, fontSize }` under key `settings`), and per-tab config
   pointers (`{ [tabId]: filePath }` under key `configPaths`).
 
 Plaza also maintains `$DSH_HOME/plaza-tabs.json`, a common JSON mirror of the
@@ -153,7 +153,8 @@ pointer), rewritten on every state/config change.
 - **Register a data view (Client side):** `inject: ['plazaClient']`, then
   `ctx.plazaClient.register({ id, label, canvas, editor, openable, hideConfigSave })`.
   `canvas` receives `{ record, status, onChange, plaza, providerId, sessionId,
-  registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor`
+  registerCapture, registerSerialize, registerOpenFile, registerPanelInset,
+  onFocus }`; `editor`
   receives `{ record, status, onChange, plaza, providerId, sessionId,
   focusedId, detailLanguage, onDetailLanguageChange }`. Set `openable: true` to
   enable the **Open** button in the Plaza header actions. Set `hideConfigSave: true` to omit Plaza's
@@ -165,11 +166,25 @@ pointer), rewritten on every state/config change.
 - **Editor toggle:** the Plaza header's editor icon is the only fold/unfold
   control (providers using `hideConfigSave` get a compact titled head). The
   editor head has no fold button; a previous in-panel fold button caused
-  visible jitter and was removed (REQ-23). When folded, a full-height
-  right-edge `dsw-plaza-editor-rail` button reopens it and the canvas wrapper
+  visible jitter and was removed (REQ-23). When folded, a right-edge
+  `dsw-plaza-editor-rail` button (from the current top inset to the bottom)
+  reopens it and the canvas wrapper
   always reserves a 34px right gutter (not only while folded), keeping
   provider content such as the centered document editor from resizing during
   editor toggles (REQ-24).
+- **Provider top inset:** a canvas provider can call
+  `registerPanelInset(px)` (an optional provider contract callback) to tell
+  Plaza where the right-side editor panel and rail should start. KGD measures
+  its document tab bar and reports its height so the panel starts below the
+  tab bar and does not cover it; the inset is recalculated on resize
+  (REQ-25). The panel height stays `body height - inset`.
+- **Font size setting:** the Plaza settings page has an **Appearance** section
+  with a **Font size (px)** number field (10–18, default 13). The value sets
+  `--dsw-plaza-font-size` and `--dsw-plaza-font-scale` (fontSize / 13) on the
+  Plaza root and `document.documentElement`. Plaza and dependent plugins scale
+  their `font-size`/`line-height` declarations with
+  `calc(<px> * var(--dsw-plaza-font-scale, 1))`; new dependent-plugin styles
+  should follow that pattern so the setting affects them too (REQ-26).
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus
