@@ -29,7 +29,8 @@ longer needed.
 - Remove the editor-head fold button, its ref, and the focus-transfer effect
   from `PlazaView`.
 - Remove the rail's focus-transfer flag; the rail only sets `editorOpen` true.
-- Keep the existing `dsw-plaza-editor-rail` styling and 34px canvas gutter.
+- Keep the existing `dsw-plaza-editor-rail` styling and 34px canvas gutter
+  (made invariant across editor states by [REQ-24](REQ-24.md)).
 
 ## Acceptance criteria
 

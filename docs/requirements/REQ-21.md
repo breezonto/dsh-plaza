@@ -29,8 +29,9 @@ header.
 - The head contains a fold button. Clicking it collapses the editor.
 - When the editor is collapsed, a narrow full-height **Editor** rail remains
   on the right edge. Clicking anywhere on the rail reopens the editor.
-- While the rail is visible, the canvas wrapper leaves a 34px right gutter for
-  it, so the rail does not cover provider canvas content.
+- The canvas wrapper reserves a 34px right gutter in both editor states, so
+  the rail does not cover provider canvas content and toggling the editor never
+  resizes the canvas (REQ-24).
 - The existing header action toggle continues to work and mirrors the same
   `editorOpen` state.
 - Folding through the new in-panel button moves keyboard focus to the rail;
@@ -44,8 +45,8 @@ header.
 
 ## Design notes / constraints
 
-- The editor remains a Plaza overlay; while folded, the canvas wrapper reserves
-  the rail width. No provider API or register contract changes.
+- The editor remains a Plaza overlay; the canvas wrapper always reserves the
+  rail width. No provider API or register contract changes.
 - The rail is rendered in `PlazaView`'s body only when the view is in Plaza
   mode, chrome is visible, and the editor is folded.
 - `hideConfigSave` still suppresses only the Save configuration row; it no

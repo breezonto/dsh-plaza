@@ -1531,7 +1531,10 @@ window.__ModuleLoader__.load({
                   : h('div', {
                       className: 'dsw-plaza-canvas',
                       ref: canvasRef,
-                      style: editorRailVisible ? { right: 'var(--dsw-plaza-editor-rail-width)' } : undefined,
+                      // Always reserve the rail gutter so provider content (for
+                      // example the centered document editor) keeps a stable
+                      // width while the editor folds and unfolds.
+                      style: { right: 'var(--dsw-plaza-editor-rail-width)' },
                       inert: chatOverlayActive && !messagesCollapsed ? 'inert' : undefined,
                     },
                       h(activeProvider.canvas, {

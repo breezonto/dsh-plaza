@@ -73,8 +73,9 @@ records, metadata, and settings across chat sessions.
   provider's editor (for Workbench, the selected-node details); toggle it with
   the panel icon in the Plaza header.
   When folded, a narrow right-edge **Editor** rail remains so the panel can be
-  reopened without reaching for the header, and the canvas reserves that rail
-  width. Resize by dragging its left edge.
+  reopened without reaching for the header. The canvas permanently reserves the
+  rail gutter so provider content keeps a stable width across editor toggles.
+  Resize by dragging its left edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
 - **Settings** — the gear button opens an in-viewport settings page; currently

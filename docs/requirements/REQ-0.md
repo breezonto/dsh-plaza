@@ -30,6 +30,7 @@
 | 19 | Ctrl+Enter toggles the chat overlay when Plaza is the active background, outside editable controls and open menus/dialogs; the chat composer's Ctrl+Enter send/steer binding is preserved. | Retired (REQ-22) |
 | 20 | Add a circular icon-only **Open Plaza** button beside **New Session** that opens a new browser tab on the standalone Plaza panel (left sidebar hidden), where dependent plugins' data-view tabs and UI render. | ✅ (REQ-22) |
 | 21 | The right-side editor is folded/unfolded only from the Plaza header (no in-panel fold button); when folded, the right-edge Editor rail reopens it. | ✅ (REQ-23) |
+| 22 | The Plaza canvas keeps a constant 34px right gutter in both editor states so provider content (especially the centered document editor) does not resize/jitter when the right-side editor toggles. | ✅ (REQ-24) |
 
 ## Non-functional requirements
 

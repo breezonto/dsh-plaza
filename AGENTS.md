@@ -167,7 +167,9 @@ pointer), rewritten on every state/config change.
   editor head has no fold button; a previous in-panel fold button caused
   visible jitter and was removed (REQ-23). When folded, a full-height
   right-edge `dsw-plaza-editor-rail` button reopens it and the canvas wrapper
-  reserves a 34px right gutter.
+  always reserves a 34px right gutter (not only while folded), keeping
+  provider content such as the centered document editor from resizing during
+  editor toggles (REQ-24).
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus

@@ -98,9 +98,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    row with `hideConfigSave: true`; the head still renders with the provider
    label. The Plaza header action is the only fold/unfold control. When the
    editor is folded, a full-height right-edge
-   rail remains and reopens it; the canvas wrapper reserves that rail width so
-   the rail does not cover provider content. `PlazaView` is mounted only as the
-   standalone Plaza main panel.
+   rail remains and reopens it; the canvas wrapper always reserves that rail
+   width (in both editor states) so the rail does not cover provider content
+   and provider layouts do not reflow when the editor toggles. `PlazaView` is
+   mounted only as the standalone Plaza main panel.
 4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
    label left/right to reorder against a before/after drop indicator). The tab
    bar is mounted in the standalone Plaza header; its operations go through the
