@@ -10,15 +10,17 @@ cross-session persistence, the abstract `transform → corpora` contract) that
 dependent plugins register into.
 
 **Where is Plaza?**
-There is no separate Plaza sidebar button or standalone page. Plaza appears as
-the workspace behind an active Conversation when at least one Plaza tab is
-open. Add tabs with **+** in the Conversation View row, and use **Hide chat**
-to reveal the workspace.
+Plaza is a standalone main panel in its own browser tab. Click the circular
+icon-only **Open Plaza** button beside **New Session** in the left sidebar; the
+browser opens the current DSH page with `?plaza=1` and selects the Plaza main
+panel. That page hides the left sidebar column so Plaza gets the full window
+width. Add data-view tabs with **+** in the Plaza header. There is no Plaza
+entry in the sidebar panel list, and the chat session does not use Plaza as
+its background.
 
 **Why is the Plaza view empty?**
 Because no dependent plugin is installed, or no tab is open. Install
-`dsh-babylon` / `dsh-kgv`, then click `+` in the Conversation View row to open
-a tab.
+`dsh-babylon` / `dsh-kgv`, then click `+` in the Plaza header to open a tab.
 
 **How do tabs persist across chat sessions?**
 The tab list (order + active tab), per-tab records, provider metadata, and
@@ -68,31 +70,16 @@ Left-dragging empty space pans the board without changing the selection;
 selection is cleared only by a click (press and release without dragging) on
 empty space.
 
-**How does Plaza sit behind a chat session?**
-When the current Conversation is active and Plaza has at least one valid tab,
-the Plaza workspace is painted behind the chat content. The Plaza tab strip
-(including rename, reorder, and close) is right-aligned at the far right of the
-Conversation View tab row, after **Chat**, **Trajectory**, and the **...**
-launcher, with its add button immediately before the tabs; each close glyph
-matches its tab's color. The header stays at two rows and the Plaza background
-no longer has a top bar of its own. The
-**Show chat** / **Hide chat** button sits in the chat header's right-side
-utilities, immediately left of the Session-panel toggle, and hides the
-transcript and composer while keeping the header visible. It also hides the
-**Chat**/**Trajectory** view tabs and the **...** launcher, leaving the Plaza
-tabs in the shared row. **Ctrl+Enter** toggles the same state when focus is
-outside an editable field or open menu/dialog; the chat composer's own
-Ctrl+Enter send/steer binding is preserved. Once the chat is hidden, the four
-Plaza action buttons
-(**Open**, **Snapshot**, **Settings**, editor toggle) appear immediately to the
-left of that toggle and the Plaza
-canvas/editor become interactive. The Session panel, More actions, and Open
-sidebar controls are disabled and gray while the chat is hidden. An extra
-full-area veil plus the chat's own
-scrim keep message text legible over background images while the chat is
-shown. The chat stays mounted while hidden, so its scroll and draft survive.
-With no Plaza tab, the chat uses the normal default background. There is no
-standalone Plaza sidebar page.
+**How does Plaza sit beside a chat session?**
+It does not sit behind one. The chat session keeps its normal default
+background; Plaza lives in a separate browser tab opened by **Open Plaza**.
+That tab selects the Plaza main panel, hides the left sidebar, and shows
+Plaza's own header with the
+data-view tab strip (add, rename, reorder, close) and the **Open**,
+**Snapshot**, **Settings**, and editor buttons. Dependent plugins' data views
+register into `plazaClient` and therefore appear as tabs and canvases in this
+same tab. The original chat tab has no Plaza tab strip, header utilities,
+**Show chat** / **Hide chat** toggle, or Ctrl+Enter Plaza toggle.
 
 **How do snapshots work?**
 The camera button captures the active view (a provider-registered `capture`
@@ -111,7 +98,7 @@ pretty-printed JSON. An empty path falls back to `$DSH_HOME/plaza-configs`.
 **How are new tabs named?**
 Each provider type numbers its tabs from 0: **Workbench 0**, **Workbench 1**,
 **Knowledge Graph 0**, and so on, based on the currently open tabs of that
-type. Rename a tab by double-clicking its label in the Conversation View row; empty names
+type. Rename a tab by double-clicking its label in the Plaza header; empty names
 are ignored and Escape cancels the edit. With a tab focused, `F2` opens the
 same rename input.
 
@@ -176,7 +163,9 @@ it only answers the authenticated page; unauthenticated requests get 401.
 - **Storage unit** — the `plaza` KV unit (`records`, `meta`, `state` tables)
   under the JSON backend (`$DSH_HOME/storages/plaza.json`).
 - **`sidebar.panellist`** — the left-sidebar panel list (icon + label); Plaza
-  no longer registers an entry.
+  no longer registers an entry there.
 - **`main`** — the root-scoped central panel slot (keyed by panel id); Plaza
-  no longer registers a page.
+  registers its standalone page under the `plaza` key.
+- **`sidebar.session.action`** — HOC around the New Session row, where Plaza
+  adds the **Open Plaza** button.
 - **`webServer`** — the Host HTTP carrier; Plaza registers `/api/plaza` on it.

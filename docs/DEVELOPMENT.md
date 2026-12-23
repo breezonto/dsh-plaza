@@ -22,35 +22,35 @@ restart:
    `target: 'include:plaza'`, `enabled: true`. (`application: applied` is the
    authoritative signal.)
 3. Verify registration live: `cordis_inspect` → `Slots.listSubTree`,
-   `{ root: 'main' }` and `{ root: 'sidebar.panellist' }` (expect no Plaza
-   entry). Then check
-   `{ root: 'conversation.hero.frame' }` (expect `id: 'plaza-background'`) and
-   `{ root: 'conversation.session.header.views.trailing' }` (expect
-   `id: 'plaza-tabs'`). Also check
-   `{ root: 'conversation.session.header.utilities' }` (expect
-   `id: 'plaza-utilities'`, `order: -11`, immediately before `session-panel`).
-   The trailing slot and the `variant`/`phase` owner props on
-   `conversation.hero.frame` require the DSH build from this branch.
+   `{ root: 'main' }` (expect the keyed `plaza` entry) and
+   `{ root: 'sidebar.panellist' }` (expect no Plaza entry). Check
+   `{ root: 'sidebar.session.action' }` for `id: 'plaza-open'`, and confirm
+   that `{ root: 'conversation.hero.frame' }`,
+   `{ root: 'conversation.session.header.views.trailing' }`, and
+   `{ root: 'conversation.session.header.utilities' }` have no Plaza entry.
 
 If the browser page has not picked up the change, hard-refresh it (client HMR
 only rebuilds while the dev watcher runs).
 
 ## Manual test checklist
 
-1. Open an active chat session. In the Conversation View row, click **+**
-   immediately left of the Plaza tabs. A menu lists registered data views
-   (**3D models**, **Knowledge Graph**); choosing one opens a tab named
-   `<type> 0`, then `<type> 1`, and so on. There is no tab-name field in the
-   right panel, and the left sidebar has no **Plaza** entry.
-2. Click **Hide chat** in the chat header immediately left of the Session-panel
-   toggle. This reveals the Plaza workspace and its action buttons.
+1. In the left sidebar, click the circular icon-only **Open Plaza** button
+   beside **New Session**. A new browser tab opens and selects the standalone
+   Plaza main panel. The Plaza page has no left sidebar column (the chat tab
+   keeps its normal sidebar). There is no **Plaza** entry in the sidebar panel
+   list.
+2. In the Plaza header, click **+**. A menu lists registered data views
+   (**Workbench**, **3D models**, **Knowledge Graph**, **Ontology Documents**);
+   choosing one opens a tab named `<type> 0`, then `<type> 1`, and so on. The
+   provider's UI renders in this browser tab.
 3. Close a tab with `×`; double-click a tab label (or focus it and press `F2`)
    to rename it; drag a tab label left/right to reorder it, then reload to
    confirm the new order persists.
 4. Switch to another Session and return (or reload) — the tabs, order, active
    tab, and data are restored.
-5. Click the editor-toggle icon in the chat header (right side) — the editor folds/unfolds;
-   drag its left edge to resize (240–720 px clamp).
+5. Click the editor-toggle icon in the Plaza header (right side), the fold button
+   in the editor head, or the collapsed right-edge **Editor** rail — the editor
+   folds/unfolds; drag its left edge to resize (240–720 px clamp).
 6. Click the **camera** — a toast reports `Snapshot saved to <path>`; verify the
    PNG exists under the configured output directory (default
    `$DSH_HOME/plaza-snapshots`).
@@ -97,25 +97,13 @@ only rebuilds while the dev watcher runs).
     selected. If that card has no translation for the language, the panel shows
     `The language selected not available now`; card footers remain in the
     original language. Refresh to confirm the selection persists.
-16. Press **Show chat** to restore the overlay; the chat scroll position should
-    survive (the chat is hidden, not unmounted) and the transcript should sit
-    on the added readability veil over the Plaza background. Press **Hide
-    chat** again: the transcript and composer disappear while the chat header
-    and the shared View/Plaza tab row stay, the Plaza canvas becomes
-    interactive, and the four Plaza action buttons return. With focus outside
-    an editable field or open menu/dialog, press **Ctrl+Enter**: it toggles the
-    same state. With the chat composer focused, **Ctrl+Enter** must keep DSH's
-    send/steer behavior. Remove every Plaza
-    tab and confirm the Conversation returns to its default background; add a
-    tab again and confirm the hidden state does not come back by itself. In the
-    header, confirm **Chat**, **Trajectory**, the **...** launcher, and the
-    Plaza tabs share one row, with the Plaza strip right-aligned at the far
-    right and the add button immediately before the tabs, so the header shows
-    only the title row and that tab row. The Plaza tabs should use the same
-    label type and selected underline as Chat/Trajectory, with a violet
-    selected accent, each close glyph should match its tab's color, and the
-    chat toggle should match the neighboring header utilities in size and
-    neutral color.
+16. In the original chat browser tab, confirm the chat has its normal default
+    background: there is no Plaza workspace, View-row Plaza tab strip, chat
+    header Plaza utility, **Show chat** / **Hide chat** toggle, or
+    Ctrl+Enter Plaza toggle. The embedded Conversation overlay in the Plaza
+    tab still opens from its bottom-left composer button and retains its
+    Session selector and scroll control. Reload the Plaza tab and confirm the
+    `?plaza=1` URL selects Plaza again with its tabs restored.
 
 ## Making a plugin depend on Plaza
 
@@ -186,8 +174,8 @@ And in `package.json`, add `"@local/dsh-plaza"` to `dsh.client.inject`.
 
 - The client half is a single `window.__ModuleLoader__.load` factory; keep
   everything inside it. Only the shared platform modules
-  (`require('react')`, plus `require('react-dom')` for the header action
-  portal) are allowed.
+  (`require('react')`, plus `require('react-dom')` for card action menu
+  portals) are allowed.
 - Register resources inside `apply`/the Service constructor via
   `ctx.effect(...)` and return disposers.
 - Build all markup with `React.createElement` (no JSX) and the theme tokens
@@ -200,13 +188,16 @@ And in `package.json`, add `"@local/dsh-plaza"` to `dsh.client.inject`.
 - Tab state belongs to the module-level `plazaTabStore`; use
   `usePlazaTabState()` and the store operations instead of adding another
   component-local tab array.
-- The standalone embedded Conversation overlay is retired (REQ-18) and must not
-  be re-registered.
-- The background Plaza must not render its own top bar. Its four action
-  buttons go through `plazaHeaderActionsHost` into the chat header's
-  `plaza-utilities` entry, which must stay ordered below the `-10`
-  `session-panel` entry so the chat toggle sits immediately left of the
-  Session-panel toggle.
+- The standalone `main` panel (`key: 'plaza'`) and the embedded Conversation
+  overlay (`plaza.chat.conversation`) are registered; do not re-register the
+  retired chat-session background extension points.
+- The **Open Plaza** button belongs in `sidebar.session.action` and must
+  render the owner's `children` once before its own circular icon-only
+  control; it opens `?plaza=1` in a new browser tab. While the Plaza main
+  panel is active, hide the shell's left sidebar column via
+  `html[data-plaza-surface]` and the marked AppFrame wrappers; do not unmount
+  the sidebar. The Plaza header owns the tab strip and the four action
+  buttons.
 
 ## Useful verification facts
 

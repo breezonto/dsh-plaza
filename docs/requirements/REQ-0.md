@@ -11,8 +11,8 @@
 |---|---|---|
 | 1 | Base plugin: a package other plugins depend on (Host `plaza` service + Client `plazaClient` registry). | ✅ |
 | 2 | Provide the abstract interface to transform/extract a provider's data into LLM-readable text (corpora); the implementation lives in the dependent plugin. | ✅ |
-| 3 | Plaza renders behind an active Conversation; it has no separate left-sidebar entry or standalone page. | ✅ |
-| 4 | Plaza workspace layout behind the Conversation: right-aligned data-view tabs in the Conversation View row, a background preview canvas, and a foldable right-side editor (overlay). | ✅ |
+| 3 | Plaza renders as a standalone, full-width `main` panel in its own browser tab (the shell's left sidebar is hidden there), opened by the circular icon-only **Open Plaza** button beside **New Session**; it has no left-sidebar panel entry and does not render behind a Conversation. | ✅ (REQ-22) |
+| 4 | Plaza workspace layout in its browser tab: a Plaza header with data-view tabs, a preview canvas, and a foldable right-side editor (overlay). | ✅ (REQ-22) |
 | 5 | Persist each provider's data and metadata, accessible across multiple chat sessions (DSH storage backend). | ✅ |
 | 6 | Docs in `docs/` plus this `requirements/` folder. | ✅ |
 | 7 | Resizable editor: the right sidebar resizes to fit its widgets (no horizontal overflow) and can be dragged by its left edge. | ✅ |
@@ -24,16 +24,17 @@
 | 13 | Group all Workbench detail-panel node fields into a foldable **Metadata** section. | ✅ |
 | 14 | Workbench detail panel offers a global language selector with exactly four card-model locales (no Original option), persisting the choice and showing the unavailable message for missing translations. | ✅ |
 | 15 | New tabs default to `<provider> 0`, `<provider> 1`, … per type; tab renaming happens only via the top-bar tab (double-click or F2). | ✅ |
-| 16 | Reuse the shipped Conversation message scroll and composer in a standalone Plaza workspace (bottom-left composer toggle, session selector, scroll toggle, and opaque message-scroll overlay). | Retired (REQ-18) |
-| 17 | Render Plaza behind an active Conversation when the Plaza tab set has a valid active tab; put the Plaza tabs at the right end of the Conversation View tab row after Chat, Trajectory, and the More launcher, with the add button before the tabs, move the four Plaza action buttons to the chat header utilities, put the show/hide chat-overlay toggle immediately left of the Session-panel toggle, hide the Conversation View tabs while the chat overlay is hidden, add a readability veil between Plaza and chat, fall back to the default background with no Plaza tab, and retire the standalone sidebar entry/main panel (REQ-18). | 🚧 |
+| 16 | Reuse the shipped Conversation message scroll and composer in the standalone Plaza workspace (bottom-left composer toggle, session selector, scroll toggle, and opaque message-scroll overlay). | ✅ (retained by REQ-22) |
+| 17 | Render Plaza behind an active Conversation with Plaza tabs in the Conversation View row, Plaza chat-header utilities, and a chat-overlay toggle. | Retired (REQ-22) |
 | 18 | Each Workbench card's top margin shows `caption [pageN]` on the left and a `···` card actions menu on the right (copy ID/text, delete); classification remains in the details panel. | 🚧 |
-| 19 | Ctrl+Enter toggles the chat overlay when Plaza is the active background, outside editable controls and open menus/dialogs; the chat composer's Ctrl+Enter send/steer binding is preserved. | 🚧 |
+| 19 | Ctrl+Enter toggles the chat overlay when Plaza is the active background, outside editable controls and open menus/dialogs; the chat composer's Ctrl+Enter send/steer binding is preserved. | Retired (REQ-22) |
+| 20 | Add a circular icon-only **Open Plaza** button beside **New Session** that opens a new browser tab on the standalone Plaza panel (left sidebar hidden), where dependent plugins' data-view tabs and UI render. | ✅ (REQ-22) |
 
 ## Non-functional requirements
 
 - **Zero build step:** plain JavaScript, no npm dependencies; the client half
   uses only the shared platform modules (`require('react')` and
-  `require('react-dom')` for the header portal).
+  `require('react-dom')` for card menu portals).
 - **Extensibility:** a dependent plugin adds one Host `registerProvider` call and
   one Client `plazaClient.register` call; Plaza's tab/canvas/editor shell is
   unchanged.
@@ -46,9 +47,9 @@
 
 1. **A static bundle cannot register a Typert Remote namespace** — so the
    Host↔Client data path is a `webServer` HTTP route (`/api/plaza`), not a Remote.
-2. **The Plaza workspace is a root-scoped Conversation background layer** — it
-   mounts through `conversation.hero.frame` and the Conversation header slots
-   instead of a `main`/sidebar page; persistence goes through the Host storage
+2. **Plaza is a keyed `main` panel opened from the sidebar** — it mounts
+   through `main` (`key: 'plaza'`) and adds its **Open Plaza** action through
+   the `sidebar.session.action` HOC; persistence goes through the Host storage
    backend.
 3. **Client cross-plugin services use `ctx.reflect.provide`** — `ctx.provide`
    only reaches a plugin's own subtree.

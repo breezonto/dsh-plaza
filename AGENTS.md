@@ -7,24 +7,31 @@
 
 **Plaza** (`@local/dsh-plaza`) is a DeepSeek Harness (DSH) **base plugin** — the
 external data router and previewer that other plugins register into. It
-renders as the workspace behind an active Conversation, with a right-aligned
-**tab strip** in the Conversation View row, a background **canvas** for
-previewing and inspecting data, a **foldable, resizable right-side editor**, a
-**snapshot** (camera) button, a **settings** (gear) button with an in-viewport
-settings page, and a **built-in "Workbench" data view** (a PureRef-style pan/zoom
-board; an **Open** button in the chat header opens a searchable file picker,
-and the right-side editor is the selected-node detail panel). Dependent
+renders as a full-width standalone **Plaza** main panel in its own browser tab
+(the left sidebar is hidden there), opened by the circular icon-only **Open
+Plaza** button beside **New Session**. The tab shows a **tab strip**
+of Plaza data views, a **canvas** for previewing and inspecting data, a
+**foldable, resizable right-side editor**, a **snapshot** (camera) button, a
+**settings** (gear) button with an in-viewport settings page, and a
+**built-in "Workbench" data view** (a PureRef-style pan/zoom board; an **Open**
+button in the Plaza header opens a searchable file picker, and the right-side
+editor is the selected-node detail panel). Dependent
 plugins (`dsh-babylon`, `dsh-kgv`) register more data views; Plaza persists
 tabs, records, metadata, and settings across chat sessions, and starts with no
-tab auto-opened. The plugin does not register a standalone sidebar entry or
-main panel; the Conversation background is its only surface.
+tab auto-opened. Plaza does not render behind the chat session or add a
+left-sidebar panel entry; the standalone main panel is its surface.
 
 ## Critical DSH constraints (do not re-learn these the hard way)
 
-1. **No standalone Plaza page.** Plaza does not register a `main` panel or a
-   `sidebar.panellist` entry. It mounts through `conversation.hero.frame`,
-   `conversation.session.header.views.trailing`, and
-   `conversation.session.header.utilities`.
+1. **Standalone Plaza surface, no chat-session background.** Plaza registers a
+   keyed `main` panel (`key: 'plaza'`) and a `sidebar.session.action` HOC
+   occupant (`id: 'plaza-open'`) for the **Open Plaza** button. It does not
+   register `sidebar.panellist`, `conversation.hero.frame`,
+   `conversation.session.header.views.trailing`, or
+   `conversation.session.header.utilities`. The Open Plaza button opens the
+   current page with `?plaza=1` in a new browser tab, and the Plaza plugin
+   selects its main panel through `ctx.layout.selectPanel('plaza')` on that
+   page.
 2. **Client plugins share services with `ctx.reflect.provide`, not
    `ctx.provide`.** The base plugin publishes the client registry with
    `ctx.reflect.provide('plazaClient', api)` (wrapped in `ctx.effect`); a
@@ -62,39 +69,34 @@ main panel; the Conversation background is its only surface.
     `@deepseek-ai/dsh-api-terminal-controller`,
     `@deepseek-ai/dsh-client-ui-sidebar-right`, and the client `inject` keys
     `remote`, `remote.workspaceFiles`, `remote.terminal`, `sidebarRight`.
-9. **The chat-session background needs three Conversation extension points.**
-    `conversation.hero.frame` is the root-scoped hoc around the scroll body;
-    its owner props are `{ hero, variant, phase }`, so Plaza's
-    `plaza-background` layer passes embedded occurrences through and wraps
-    every main occurrence in a stable stage (inactive stages are
-    `display: contents`) so the chat subtree never remounts. The background
-    itself renders only in the active phase with a valid tab.
-    `conversation.session.header.views.trailing` is a root-scoped list rendered
-    after the Conversation View tabs and their More launcher; Plaza's
-    `plaza-tabs` entry renders a right-aligned tab strip there with the add
-    button before the tabs, and that
-    registration keeps the View tab row mounted even with a single View. The
-    header therefore stays at two rows: title row, then the View/Plaza tab row.
-    The existing `conversation.session.header.utilities` slot carries Plaza's
-    `plaza-utilities` entry at order `-11`, immediately left of the
-    `session-panel` utility at `-10`. It renders the chat-overlay toggle and a
-    portal host for the four Plaza action buttons, which the background
-    `PlazaView` teleports into while the chat overlay is hidden. The background
-    Plaza view itself renders no top bar.
-    While the chat overlay is hidden, the Session panel, More actions, and
-    right-sidebar expand controls in the chat header are disabled natively so
-    they take the shared disabled (gray) treatment; they return to their
-    normal state when the chat is shown. The disabled state is reapplied
-    through a header MutationObserver if the header controls re-render.
-    The required DSH change lives on the DSH checkout's
-    `feat/backgroud-plaza` branch.
+9. **Opening Plaza in a browser tab.** The `sidebar.session.action` HOC owner
+   props are `{ wide }`; the occupant must render `children` (the shell's New
+   Session control) once and then the **Open Plaza** control in the same flex
+   row. The control has no visible caption: it is a circular icon-only button
+   in both the expanded and collapsed rail (the title/aria-label stays
+   **Open Plaza**). It opens `new URL(window.location.href)` with `?plaza=1`
+   added via `window.open(..., '_blank', 'noopener,noreferrer')`; preserving
+   the current query is important for remote-connection tokens. On page load,
+   the plugin checks the query and calls `ctx.layout.selectPanel('plaza')`
+   after registering the `main` panel. No DSH core change is required for this
+   flow; the `feat/backgroud-plaza` branch only carries the older Conversation
+   extension points (now unused by Plaza).
+10. **The Plaza page has no left panel.** While the active main panel is
+    `plaza`, the plugin sets `html[data-plaza-surface]` and marks the AppFrame
+    frame/sidebar column wrappers (`data-plaza-frame`,
+    `data-plaza-sidebar-col`) from `PlazaPage`'s layout effect. Plaza's
+    stylesheet then hides the sidebar column, the sidebar drawer mask, the
+    shell-leading seat, the sidebar drag handle, and forces the frame grid to
+    `0px minmax(0px, 1fr) 0px`. The sidebar stays mounted (no state loss) and
+    returns when Plaza is no longer the active panel. The attribute/marks are
+    scoped to the Plaza panel, so the chat tab keeps its normal left sidebar.
 
 ## Where things live
 
 | File | Purpose |
 |---|---|
 | `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
-| `client.js` | Browser half: `plazaClient` registry + the Plaza background view, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
+| `client.js` | Browser half: `plazaClient` registry + the standalone Plaza main panel, Open Plaza sidebar action, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
 | `package.json` | Manifest (`dsh.bundle.patch` + `dsh.client` + `engines.dsh`). |
 | `locale/*.json` | Display metadata (`meta.title` / `meta.description`). |
@@ -160,36 +162,26 @@ pointer), rewritten on every state/config change.
   (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
   `localStorage`; each selected locale reads `card.translations[locale]`, and
   missing translations show the exact unavailable message.
-- **Chat-session background:** `PlazaView` has a `background` variant, and the
-  `plaza-background` `conversation.hero.frame` layer renders it behind the
-  chat content while the chat surface stays mounted. A module-level tab store
-  (`createPlazaTabStore`) owns the tab list, active-tab pointer, boot flag, and
-  per-session `chatHiddenBySession`/availability maps; the `plaza-tabs` entry
-  in the View row's trailing list renders the shared tab strip, and the
-  `plaza-utilities` header
-  entry (order `-11`, immediately before `session-panel` at `-10`) renders the
-  **Show chat** / **Hide chat** toggle plus a portal host for the four Plaza
-  action buttons. The background `PlazaView` portals its Open/Snapshot/
-  Settings/editor buttons into that host while the chat overlay is hidden, and
-  renders no Plaza top bar itself. While the chat is hidden the Conversation
-  View tabs and their More launcher are hidden, but the shared tab row and its
-  Plaza tabs stay visible. The trailing tabs reuse the View tabs' label style
-  and selected underline (with a violet selected accent); each close glyph
-  follows its tab's color. The right-aligned trailing group places the add
-  button before the tabs, and the header toggle shares the neighbors' 28px
-  neutral icon-button treatment. Ctrl+Enter toggles the same overlay state when
-  focus is outside editable controls and open menus/dialogs; the chat
-  composer's own Ctrl+Enter send/steer binding is preserved. The
-  background workspace is `inert` while the chat
-  is shown; the chat content has its own scrim and an added
-  full-content veil above the Plaza workspace. The main occurrence always
-  renders a stable stage (`display: contents` while inactive), so activating a
-  Plaza tab never remounts the chat. With no valid tab the stage has no
-  background and the default surface remains. The header toggle appears only
-  while the background HOC publishes the Session as available; the hidden
-  state is kept per Session while valid tabs exist, and removing the last
-  valid tab clears it. The standalone sidebar entry and main panel were removed
-  (REQ-18); the Conversation background is Plaza's only registered surface.
+- **Editor toggle:** the right-side editor always renders its head with a fold
+  button (providers using `hideConfigSave` get a compact titled head). When
+  folded, a full-height right-edge `dsw-plaza-editor-rail` button reopens it
+  and the canvas wrapper reserves a 34px right gutter; the header action toggle
+  remains a third entry point.
+- **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
+  `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
+  'plaza-open'`, order `0`) renders the shell's New Session `children` plus
+  the circular icon-only **Open Plaza** button; the button opens `?plaza=1` in
+  a new browser tab, and that page's Plaza `apply` calls
+  `ctx.layout.selectPanel('plaza')`. While Plaza is the active main panel the
+  left sidebar is hidden, so the Plaza page is a full-width workspace. The
+  Plaza header carries its own tab strip and the four action buttons. A
+  module-level tab store (`createPlazaTabStore`) owns only the tab list,
+  active-tab pointer, and boot flag. Dependent plugins' tabs and canvases
+  appear in this browser tab through the unchanged `plazaClient` registration.
+  The embedded Conversation overlay (REQ-14) remains available from the
+  bottom-left composer toggle. The chat-session background, the View-row
+  trailing tab strip, chat-header Plaza utilities, **Show chat** / **Hide
+  chat**, and the Ctrl+Enter toggle were removed (REQ-22).
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can
@@ -209,9 +201,10 @@ pointer), rewritten on every state/config change.
   `getConfigInfo`/`saveConfig({ path, config })`.
 - **After any `client.js`/`package.json`/`index.js` change:** `plugin_manager`
   `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
-  verify with `cordis_inspect` `Slots.listSubTree` that `main` and
-  `sidebar.panellist` have no Plaza entry, that `conversation.hero.frame` has
-  `id: 'plaza-background'`, that `conversation.session.header.views.trailing`
-  has `id: 'plaza-tabs'`, and that
-  `conversation.session.header.utilities` has `id: 'plaza-utilities'` at order
-  `-11`. Hard-refresh the page if the client half did not reload.
+  verify with `cordis_inspect` `Slots.listSubTree` that `main` has the keyed
+  `plaza` entry, `sidebar.panellist` has no Plaza entry,
+  `sidebar.session.action` has `id: 'plaza-open'`, and the three retired
+  conversation slots (`conversation.hero.frame`,
+  `conversation.session.header.views.trailing`,
+  `conversation.session.header.utilities`) have no Plaza entry. Hard-refresh
+  the page if the client half did not reload.

@@ -1,5 +1,9 @@
 # REQ-18 — Remove the standalone Plaza sidebar entry
 
+> Superseded by [REQ-22](REQ-22.md): Plaza is again a standalone main panel,
+> now opened in its own browser tab, and it is no longer the chat-session
+> background.
+
 ## Summary
 
 Remove Plaza's left-sidebar **Plaza** button and its standalone main panel.

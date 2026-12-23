@@ -1,12 +1,14 @@
 # Plaza
 
 A DeepSeek Harness (DSH) **base plugin** — the external data router and
-previewer that other plugins register into. Plaza renders as the workspace
-behind an active Conversation: a right-aligned **tab strip** in the
-Conversation View row, a background **canvas** for previewing and inspecting
-data, a **foldable, resizable right-side editor**, a **snapshot** button, a
-**searchable Open file picker**, and a **settings** page. There is no separate
-Plaza left-sidebar entry or standalone page.
+previewer that other plugins register into. Plaza renders as a standalone
+**full-width main panel in its own browser tab** (the left sidebar is hidden
+there), opened by the circular icon-only **Open Plaza** button beside **New
+Session**: a **tab strip** of data views, a **canvas** for
+previewing and inspecting data, a **foldable, resizable right-side editor**, a
+**snapshot** button, a **searchable Open file picker**, and a **settings**
+page. Plaza no longer renders behind the chat session and adds no
+left-sidebar panel entry.
 
 Plaza itself renders no data. It provides the **abstract contract** that
 dependent plugins (such as `dsh-babylon` and `dsh-kgv`) implement: a data view
@@ -56,31 +58,23 @@ records, metadata, and settings across chat sessions.
   selected card (default `en-US`); a missing translation shows
   "The language selected not available now". Card footers always show the
   original OCR text.
-- **Chat-session background** — when the current Conversation is active and
-  Plaza has at least one valid tab, the Plaza workspace renders behind the
-  chat content. Plaza's tab strip sits at the right end of the Conversation
-  View tab row, after **Chat**, **Trajectory**, and the **...** launcher, with
-  its add button immediately before the tabs; the header stays at two rows.
-  The tabs use the View tabs' label style and selected underline, with a violet
-  selected accent so the open Plaza tab stays distinct from the blue Chat tab;
-  each close glyph matches its tab's color. Its **Open**, **Snapshot**,
-  **Settings**, and editor buttons appear in the chat header's right-side
-  utilities when the Plaza surface is revealed. The **Show chat** / **Hide
-  chat** toggle sits in that same right side, immediately left of the
-  Session-panel toggle, and uses the same 28px neutral icon-button treatment
-  as the other utilities. **Ctrl+Enter** toggles the same state while focus is
-  outside an editable field or open menu/dialog; the composer's own
-  Ctrl+Enter send/steer binding is preserved. Hiding
-  the chat keeps the header visible, hides the Conversation View tabs and More
-  while leaving the Plaza tabs, and makes the Plaza canvas and editor
-  interactive. The chat header's Session panel, More actions, and Open sidebar
-  controls are disabled and gray while the chat is hidden. Showing the chat
-  restores those controls and the chat overlay over an additional readability
-  veil.
-  With no Plaza tab, the chat keeps the default background.
+- **Standalone Plaza browser tab** — a circular icon-only **Open Plaza** button
+  sits beside **New Session** in the left sidebar and opens the current DSH
+  page with `?plaza=1` in a new browser tab. That tab selects Plaza as its
+  main panel and hides the left sidebar, giving Plaza the full window width.
+  The Plaza header holds the provider tab
+  strip and its **Open**, **Snapshot**, **Settings**, and editor controls, and
+  the canvas/editor below show the active provider. Dependent plugins' data
+  views (for example **Workbench**, **Knowledge Graph**, **3D models**, and
+  **Ontology Documents**) appear as tabs and render their UI in this same
+  browser tab. The chat session is no longer a Plaza background and the
+  chat header has no Plaza controls.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editor (for Workbench, the selected-node details); toggle it with
-  the panel icon, resize by dragging its left edge.
+  the panel icon in the header or the fold button inside the editor head.
+  When folded, a narrow right-edge **Editor** rail remains so the panel can be
+  reopened without reaching for the header, and the canvas reserves that rail
+  width. Resize by dragging its left edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
 - **Settings** — the gear button opens an in-viewport settings page; currently
@@ -96,12 +90,8 @@ records, metadata, and settings across chat sessions.
 - DeepSeek Harness `^0.2.3-alpha.2`.
 - The Web GUI (the plugin is a browser bundle), the `storage` backend, and the
   `webServer` service (all ship with DSH).
-- For the chat-session background integration, a DSH build whose Conversation
-  package provides the `conversation.session.header.views.trailing` list slot
-  (with its presence hook for keeping the View row mounted) and the
-  `variant`/`phase` owner props on `conversation.hero.frame` (the DSH changes
-  on branch `feat/backgroud-plaza`). Plaza's UI is unavailable without those
-  Conversation extension points.
+- DSH's standard `main` keyed slot and `sidebar.session.action` HOC slot (both
+  ship with the current Web UI; no special DSH branch is required).
 
 ## Install
 
@@ -115,17 +105,13 @@ this directory (`install_bundle`).
 
 ## Usage
 
-1. Open an active chat session. In the Conversation View row, use **+**
-   immediately left of the Plaza tabs to open a data view (e.g. **3D models**
-   or **Knowledge Graph**); the tabs sit at the right end of the row. Use `×`
-   to close a tab, double-click a tab (or press `F2`) to rename it, or drag a
-   tab to reorder it.
-2. Press **Hide chat** in the header's right-side utilities (just left of the
-   Session-panel toggle)—or press **Ctrl+Enter** outside an editable field or
-   open menu/dialog—to reveal and interact with the Plaza workspace. The four
-   Plaza action buttons then appear to its left, the Chat/Trajectory tabs hide
-   while the Plaza tabs remain, and the Session panel, More actions, and Open
-   sidebar controls are disabled and gray.
+1. Click the circular icon-only **Open Plaza** button beside **New Session** in
+   the left sidebar. The browser opens a new tab on the standalone Plaza main
+   panel; that page hides the left sidebar.
+2. In the Plaza header, use **+** to open a data view (e.g. **3D models**,
+   **Knowledge Graph**, or **Ontology Documents**). Use `×` to close a tab,
+   double-click a tab (or press `F2`) to rename it, or drag a tab to reorder
+   it. The tabs and the active provider's UI all live in this browser tab.
 3. Use the right-side panel for the active provider's editor (or, in Workbench,
    details for the selected node).
 4. In a **Workbench** tab, click **Open** next to the camera and search for a
@@ -134,8 +120,8 @@ this directory (`install_bundle`).
 5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
 6. Click the **gear** to open settings and set the snapshot **Output path**.
-7. Press **Show chat** to restore the overlay. With no Plaza tab, the chat
-   keeps the default background, and **+** remains available in the View row.
+7. Return to the original browser tab for the chat session; Plaza no longer
+   overlays it.
 
 ## Architecture
 
@@ -149,10 +135,10 @@ Plaza is a bundle with a Host half and a browser half.
   directory).
 - **Browser half** (`client.js`) — the `plazaClient` registry (dependent Client
   plugins call `register` with `canvas`/`editor` React components), plus the
-  Conversation-background frame, the right-aligned View-row tab strip, and the
-  chat-header Plaza utilities. The shared view renders the tab strip, the
-  active provider's canvas, the editor overlay, the snapshot/settings controls,
-  and the settings page.
+  standalone `main` panel (`key: 'plaza'`), the **Open Plaza** sidebar action,
+  and the embedded Conversation overlay. The shared view renders its own tab
+  strip, the active provider's canvas, the editor overlay, the
+  snapshot/settings controls, and the settings page.
 
 ## Known limitations
 

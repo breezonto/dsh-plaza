@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Plaza",
-    "description": "External data router and previewer. Renders Plaza as the workspace behind a chat session, with data-view tabs, a preview canvas, and a foldable editor sidebar. Dependent plugins such as dsh-babylon register data views here, and Plaza persists their records across chat sessions."
+    "description": "External data router and previewer. Opens Plaza in its own browser tab from the Open Plaza button beside New Session, with data-view tabs, a preview canvas, and a foldable editor sidebar. Dependent plugins such as dsh-babylon register data views here, and Plaza persists their records across chat sessions."
   }
 }
