@@ -48,9 +48,10 @@ only rebuilds while the dev watcher runs).
    confirm the new order persists.
 4. Switch to another Session and return (or reload) — the tabs, order, active
    tab, and data are restored.
-5. Click the editor-toggle icon in the Plaza header (right side), the fold button
-   in the editor head, or the collapsed right-edge **Editor** rail — the editor
-   folds/unfolds; drag its left edge to resize (240–720 px clamp).
+5. Click the editor-toggle icon in the Plaza header (right side) — the editor
+   folds/unfolds without the rest of the Plaza page jittering; when folded, the
+   collapsed right-edge **Editor** rail reopens it. Drag the editor's left edge
+   to resize (240–720 px clamp).
 6. Click the **camera** — a toast reports `Snapshot saved to <path>`; verify the
    PNG exists under the configured output directory (default
    `$DSH_HOME/plaza-snapshots`).

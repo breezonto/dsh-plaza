@@ -71,7 +71,7 @@ records, metadata, and settings across chat sessions.
   chat header has no Plaza controls.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editor (for Workbench, the selected-node details); toggle it with
-  the panel icon in the header or the fold button inside the editor head.
+  the panel icon in the Plaza header.
   When folded, a narrow right-edge **Editor** rail remains so the panel can be
   reopened without reaching for the header, and the canvas reserves that rail
   width. Resize by dragging its left edge.

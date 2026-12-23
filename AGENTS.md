@@ -162,11 +162,12 @@ pointer), rewritten on every state/config change.
   (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
   `localStorage`; each selected locale reads `card.translations[locale]`, and
   missing translations show the exact unavailable message.
-- **Editor toggle:** the right-side editor always renders its head with a fold
-  button (providers using `hideConfigSave` get a compact titled head). When
-  folded, a full-height right-edge `dsw-plaza-editor-rail` button reopens it
-  and the canvas wrapper reserves a 34px right gutter; the header action toggle
-  remains a third entry point.
+- **Editor toggle:** the Plaza header's editor icon is the only fold/unfold
+  control (providers using `hideConfigSave` get a compact titled head). The
+  editor head has no fold button; a previous in-panel fold button caused
+  visible jitter and was removed (REQ-23). When folded, a full-height
+  right-edge `dsw-plaza-editor-rail` button reopens it and the canvas wrapper
+  reserves a 34px right gutter.
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus

@@ -1,5 +1,9 @@
 # REQ-21 — In-panel editor fold button and collapsed rail
 
+> The in-panel editor fold button was removed by [REQ-23](REQ-23.md) because
+> toggling from that button made the Plaza UI jitter. The header toggle and
+> collapsed rail remain.
+
 ## Summary
 
 Make the right-side editor easy to hide and reopen from the Plaza workspace

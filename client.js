@@ -106,7 +106,6 @@ window.__ModuleLoader__.load({
       loading: 'Loading…',
       fold: 'Hide panel',
       unfold: 'Show panel',
-      hideEditorPanel: 'Hide Editor panel',
       showEditorPanel: 'Show Editor panel',
       editor: 'Editor',
       saveConfig: 'Save',
@@ -1175,16 +1174,6 @@ window.__ModuleLoader__.load({
       const chatButtonRef = React.useRef(null)
       const chatSessionSelectRef = React.useRef(null)
       const chatWasOpenRef = React.useRef(false)
-      const editorRailRef = React.useRef(null)
-      const editorHeadFoldRef = React.useRef(null)
-      const editorToggleFocusRef = React.useRef(false)
-
-      React.useEffect(() => {
-        if (!editorToggleFocusRef.current) return
-        editorToggleFocusRef.current = false
-        const target = editorOpen ? editorHeadFoldRef.current : editorRailRef.current
-        if (target !== null) target.focus()
-      }, [editorOpen])
 
       React.useEffect(() => {
         writeDetailLanguage(detailLanguage)
@@ -1664,19 +1653,6 @@ window.__ModuleLoader__.load({
                               })
                             : null,
                         ),
-                  h('button', {
-                    ref: editorHeadFoldRef,
-                    type: 'button',
-                    className: 'dsw-plaza-iconbtn',
-                    'aria-label': en.hideEditorPanel,
-                    'aria-expanded': 'true',
-                    'aria-controls': 'dsw-plaza-editor-panel',
-                    title: en.hideEditorPanel,
-                    onClick: () => {
-                      editorToggleFocusRef.current = true
-                      setEditorOpen(false)
-                    },
-                  }, h(PanelToggleIcon, { open: true })),
                 ),
                 h('div', { className: 'dsw-plaza-editor-body' },
                   activeTab === null || activeProvider === null
@@ -1696,7 +1672,6 @@ window.__ModuleLoader__.load({
             : null,
           editorRailVisible
             ? h('button', {
-                ref: editorRailRef,
                 type: 'button',
                 className: 'dsw-plaza-editor-rail',
                 'aria-label': en.showEditorPanel,
@@ -1704,7 +1679,6 @@ window.__ModuleLoader__.load({
                 'aria-controls': 'dsw-plaza-editor-panel',
                 title: en.showEditorPanel,
                 onClick: () => {
-                  editorToggleFocusRef.current = true
                   setEditorOpen(true)
                 },
               },

@@ -96,7 +96,8 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    (provider/tab ids, label, saved time, and the editor `open`/`width`
    settings), and POSTs it to `/api/plaza/config`. A provider can suppress this
    row with `hideConfigSave: true`; the head still renders with the provider
-   label and a fold button. When the editor is folded, a full-height right-edge
+   label. The Plaza header action is the only fold/unfold control. When the
+   editor is folded, a full-height right-edge
    rail remains and reopens it; the canvas wrapper reserves that rail width so
    the rail does not cover provider content. `PlazaView` is mounted only as the
    standalone Plaza main panel.
