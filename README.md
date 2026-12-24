@@ -20,6 +20,7 @@ records, metadata, and settings across chat sessions.
 
 - [`AGENTS.md`](AGENTS.md) — shared context for AI agents (read this first).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data flow, extension points.
+- [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) — Card envelope, `CD` ids, shared context/search, and future semantic-view/reconciliation design.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — install, debug loop, dependent-plugin recipe.
 - [`docs/requirements/REQ-0.md`](docs/requirements/REQ-0.md) — baseline requirements; `REQ-N.md` files are the change log.
 - [`docs/WIKI.md`](docs/WIKI.md) — FAQ, troubleshooting, glossary.
@@ -42,12 +43,25 @@ records, metadata, and settings across chat sessions.
   footer expands/collapses. Each card's top-left caption and page provenance
   read like `p0019-01 [page19]`, and its top-right `···` menu offers copy and
   delete actions. The
-  right-side panel shows details for the selected node, with its fields grouped
-  in a foldable **Metadata** section. Shift/Ctrl-click (or
+  right-side panel follows the unified **Card data → Metadata → Relationships &
+  properties** order (the last two collapsible). Each card box is a **Card**
+  (`metadata.cardType = "workbench-card"`) with its picture/caption in `data`
+  and its layout in `data.layout`; Shift/Ctrl-click (or
   right-drag a marquee) selects multiple nodes; drag any selected node to move
   the group or press Delete to remove it. Left-dragging empty space pans without
   clearing the selection; only an empty-space click clears the details. Tabs are not
   auto-opened on first launch.
+- **Card model and shared context** — Plaza owns the **Card** envelope
+  (`id`, `metadata`, `relationships`, `data`), generates `CD` + numeric card
+  identifiers through `plaza.cards.createId()`, and keeps a reactive
+  session-scoped registry of Cards and entities (`plaza.shared`). KGD, KGV,
+  and Workbench register their current Cards/entities; Plaza prunes a tab's
+  payload when that tab closes but keeps it while the tab is merely hidden.
+- **Shared entity/Card search** — a Plaza-owned palette opened from any view
+  with **Ctrl+Enter** (the view passes an `onSelect` adapter). It searches
+  entities and Cards from all registered views with **All / Entities / Cards /
+  Classes** filters. Each view decides how to adapt a result; the palette UI
+  and CSS live in dsh-plaza, not in KGD.
 - **Open file picker** — the folder icon button in the Plaza header actions
   (tooltip **Open file**) opens a modal file explorer
   with directory browsing and recursive filename search; selecting a file

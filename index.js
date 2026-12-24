@@ -14,6 +14,7 @@
  */
 import { Service } from '@deepseek-ai/cordis'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { randomInt } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 
@@ -37,6 +38,8 @@ const readFontSize = (value) => {
   const parsed = Number(value)
   return Number.isFinite(parsed) ? clampFontSize(parsed) : null
 }
+const CARD_ID_DIGITS = 8
+const CARD_ID_SERIAL_LIMIT = 10 ** CARD_ID_DIGITS
 
 /**
  * The built-in "Workbench" data view. Its tab carries `providerId: 'canvas'`, so
@@ -335,6 +338,14 @@ export default class Plaza extends Service {
       : defaultOutputPath()
     const fontSize = readFontSize(saved?.fontSize) ?? DEFAULT_FONT_SIZE
     return { outputPath, fontSize }
+  }
+
+  /**
+   * Generate a random Card identifier in the Plaza convention (CD + serial).
+   * Client plugins use the same interface through `plaza.cards.createId()`.
+   */
+  createCardId() {
+    return `CD${String(randomInt(0, CARD_ID_SERIAL_LIMIT)).padStart(CARD_ID_DIGITS, '0')}`
   }
 
   async putSettings(input) {

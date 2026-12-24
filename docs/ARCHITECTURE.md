@@ -44,7 +44,11 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    - Records: `getTabRecord` / `putTabRecord` / `deleteTabRecord`, keyed by
      tab id in `records`.
    - Settings: `getSettings()` / `putSettings(input)`, persisted under
-     `state.settings` (`{ outputPath }`, default `$DSH_HOME/plaza-snapshots`).
+     `state.settings` (`{ outputPath, fontSize }`, default snapshot directory
+     `$DSH_HOME/plaza-snapshots`, default font size 13).
+   - `createCardId()` — returns the next random `CD` + 8-digit Card id for
+     Host-side dependent plugins. The Client equivalent is
+     `plaza.cards.createId()`.
    - `saveSnapshot(dataUrl)` — decodes a base64 image data URL and writes a
      `plaza-<timestamp>.png` under the configured output path (Node
      `fs/promises`).
@@ -69,8 +73,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
    - `register({ id, label, canvas, editor, openable, hideConfigSave })` — dependent Client
      plugins call this; `canvas`/`editor` are React components. `canvas`
-     receives `{ record, status, onChange, plaza, providerId, sessionId,
-     registerCapture, registerSerialize, registerOpenFile, onFocus }`; `editor` receives
+     receives `{ record, status, onChange, plaza, providerId, tabId, sessionId,
+     registerCapture, registerSerialize, registerOpenFile, registerPanelInset,
+     onFocus }`; `editor` receives
      `{ record, status, onChange, plaza, providerId, sessionId, focusedId,
      detailLanguage, onDetailLanguageChange }`.
      `openable: true` enables the **Open** file picker in the Plaza header actions;
@@ -78,6 +83,15 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      editor head (used by providers such as KGV whose configuration is imported
      through Open).
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
+   - `cards` — the Card envelope API: `createId`, `create`, `normalize`,
+     `hash`, `isCard`; `createCardId` is also exposed directly. Card ids follow
+     `CD` + numeric serial (see `docs/CARD_MODEL.md`).
+   - `shared` — reactive session-wide Card/entity registry:
+     `register(sourceId, { providerId, tabId, cards, entities })`,
+     `pruneTabs(tabIds)`, `getCard`, `getEntity`, `search`, `subscribe`,
+     `getSnapshot`. See `docs/CARD_MODEL.md`.
+   - `search` — the Plaza-owned shared search controller:
+     `open({ anchor, onSelect })`, `close`, `subscribe`, `getSnapshot`.
    - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
      `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
      `fetch` wrappers over the Host route. All mutating requests run through one
@@ -134,13 +148,14 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      `ctx.layout`.
    - No conversation background, View-row trailing, or chat-header utility
      slot is registered (REQ-22 removed the chat-session background).
-11. **Workbench card-model boxes** — `InfiniteCanvasView` renders `record.images`
-    (plain board images) and `record.cards` (card-model boxes). Opening a
+11. **Workbench Card boxes** — `InfiniteCanvasView` renders `record.images`
+    (plain board images) and `record.cards` (Card objects). Opening a
     `cards.json` (via the **Open** dialog or drag/drop) reads the album
     through `workspaceFiles.readBytes` (module cache `albumCache`), adds one
-    `CardBox` per card at grid positions, and persists only
-    `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
-    imageHeight, x, y, scale }`. `CardBox` draws the page image plus overlay rectangles
+    `CardBox` per card at grid positions. Each Card has
+    `metadata.cardType = "workbench-card"`, source/album fields in `metadata`,
+    custom `data.layout`/`data.picture`/`data.caption`, and a `CD` id.
+    Legacy boxes are migrated on read. `CardBox` draws the page image plus overlay rectangles
     derived from `text_blocks[].bbox_px` / `pictures[].bbox_px`; the `T` board
     toggle hides/shows them. Picture-card albums (`classification: "picture"`)
     render the crop as the card image and typically have no overlays; the
@@ -184,6 +199,38 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     render inside that browser tab. The chat-session background, its View-row
     tab strip, chat-header utilities, Show/Hide chat toggle, Ctrl+Enter
     binding, and per-session hidden maps were removed (REQ-22).
+
+## Card model, shared context, and search
+
+`client.js` defines the Card envelope and the session-scoped shared registry
+(full spec in `docs/CARD_MODEL.md`):
+
+```
+Workbench cards ─┐
+KGD documents  ─┼─▶ plaza.shared.register(sourceId, { providerId, tabId, cards, entities })
+KGV view nodes ─┘                         │
+                                          ▼
+                              plaza.shared.search(query, { kinds })
+                                          │
+                                          ▼
+                              PlazaSearchPalette (Plaza-owned UI)
+                                          │ onSelect(result)
+                    ┌─────────────────────┼─────────────────────┐
+                    ▼                     ▼                     ▼
+                   KGD                  KGV                Workbench
+             insert reference      overlay/select node    select board card
+```
+
+The registry is reactive and source-based. Registration is keyed by a stable
+source id; hiding a tab does not unregister its data, so a KGV entity or
+Workbench Card stays searchable in another view. Closing a tab prunes the
+sources whose `tabId` is no longer in the open tab list.
+
+The palette is rendered by `PlazaView` and opened through
+`plaza.search.open({ anchor, onSelect })`. Dependent views keep the
+`Ctrl+Enter` shortcut and supply only the result adapter. The shared search
+index contains both entities and Cards; KGD documents are Cards with a `CD`
+id stored in file frontmatter.
 
 ## Data flow
 

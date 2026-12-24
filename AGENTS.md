@@ -102,6 +102,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | `locale/*.json` | Display metadata (`meta.title` / `meta.description`). |
 | `icon.svg` | Plugin icon. |
 | `docs/ARCHITECTURE.md` | Components, data flow, extension points. |
+| `docs/CARD_MODEL.md` | Card envelope, CD ids, shared context/search, external-reconciliation TODO, future KGV semantic view. |
 | `docs/DEVELOPMENT.md` | Setup, debug loop, dependent-plugin recipe. |
 | `docs/requirements/REQ-0.md` | Baseline requirements; `REQ-N.md` files here are the change log / feature proposals. |
 | `docs/WIKI.md` | FAQ, troubleshooting, glossary. |
@@ -154,7 +155,7 @@ pointer), rewritten on every state/config change.
   `ctx.plazaClient.register({ id, label, canvas, editor, openable, hideConfigSave })`.
   `canvas` receives `{ record, status, onChange, plaza, providerId, sessionId,
   registerCapture, registerSerialize, registerOpenFile, registerPanelInset,
-  onFocus }`; `editor`
+  tabId, onFocus }`; `editor`
   receives `{ record, status, onChange, plaza, providerId, sessionId,
   focusedId, detailLanguage, onDetailLanguageChange }`. Set `openable: true` to
   enable the **Open** button in the Plaza header actions. Set `hideConfigSave: true` to omit Plaza's
@@ -185,6 +186,30 @@ pointer), rewritten on every state/config change.
   their `font-size`/`line-height` declarations with
   `calc(<px> * var(--dsw-plaza-font-scale, 1))`; new dependent-plugin styles
   should follow that pattern so the setting affects them too (REQ-26).
+- **Card model:** `plaza.cards.createId()` / `plaza.createCardId()` return
+  `CD` + an 8-digit serial. `plaza.cards.create/normalize` enforce the Card
+  envelope `{ id, metadata, relationships, data }`; `plaza.cards.hash`
+  fingerprints the content. Card metadata carries `cardType`, `label`,
+  timestamps, a hash, and the reserved `externalIds` map (TODO reconciliation).
+  The Host half also exposes `ctx.plaza.createCardId()`. See
+  [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) (REQ-27).
+- **Workbench Cards:** each Workbench card box is a Card with
+  `metadata.cardType = "workbench-card"`; `data` holds `layout`, `picture`,
+  and `caption`; legacy card boxes are migrated on read and persisted. Image
+  boxes remain separate non-Card objects.
+- **Shared context:** `plaza.shared.register(sourceId, { providerId, tabId,
+  cards, entities })` replaces that source's reactive payload. Plaza prunes
+  sources when their `tabId` leaves the open tab list; hidden tabs keep their
+  payload so a KGV entity or Workbench card stays searchable in another view.
+  API: `getCard`, `getEntity`, `search`, `subscribe`, `getSnapshot` (REQ-27).
+- **Shared search palette:** `plaza.search.open({ anchor, onSelect })` renders
+  the Plaza-owned palette (All / Entities / Cards / Classes). Views keep
+  `Ctrl+Enter`/`Meta+Enter` and adapt the selected result; KGD inserts
+  references, KGV overlays nodes, Workbench selects a board card. The palette
+  UI/CSS lives in Plaza, not in a dependent plugin (REQ-28).
+- **Unified right panel:** Workbench and KGD order their right-panel content as
+  custom data, then collapsible Metadata, then collapsible Relationships &
+  properties (REQ-29).
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus
