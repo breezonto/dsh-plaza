@@ -69,6 +69,10 @@ left-sidebar panel entry; the standalone main panel is its surface.
     `@deepseek-ai/dsh-api-terminal-controller`,
     `@deepseek-ai/dsh-client-ui-sidebar-right`, and the client `inject` keys
     `remote`, `remote.workspaceFiles`, `remote.terminal`, `sidebarRight`.
+    The settings workspace **Browse** uses a different source: the shared
+    `directory.browser.dialog` Factory with `ctx.uiWorkspace.listDirectory` /
+    `createDirectory`, so the client also injects `uiWorkspace` and the
+    manifest declares `@deepseek-ai/dsh-client-ui-workspace`.
 9. **Opening Plaza in a browser tab.** The `sidebar.session.action` HOC owner
    props are `{ wide }`; the occupant must render `children` (the shell's New
    Session control) once and then the **Open Plaza** control in the same flex
@@ -113,8 +117,8 @@ left-sidebar panel entry; the standalone main panel is its surface.
   provider reuses the provider id, so legacy records keep binding).
 - `meta` — provider metadata, keyed by provider id.
 - `state` — the tab-manager state (`tabs`, `activeTabId` under key `tabs`) and
-  the settings (`{ outputPath, fontSize }` under key `settings`), and per-tab config
-  pointers (`{ [tabId]: filePath }` under key `configPaths`).
+  the settings (`{ workspace, outputPath, fontSize }` under key `settings`),
+  and per-tab config pointers (`{ [tabId]: filePath }` under key `configPaths`).
 
 Plaza also maintains `$DSH_HOME/plaza-tabs.json`, a common JSON mirror of the
 tab state (active-tab pointer + one entry per open tab with its last config
@@ -155,15 +159,31 @@ pointer), rewritten on every state/config change.
   `ctx.plazaClient.register({ id, label, canvas, editor, openable, hideConfigSave })`.
   `canvas` receives `{ record, status, onChange, plaza, providerId, sessionId,
   registerCapture, registerSerialize, registerOpenFile, registerPanelInset,
-  tabId, onFocus }`; `editor`
+  tabId, onFocus, workspace }`; `editor`
   receives `{ record, status, onChange, plaza, providerId, sessionId,
-  focusedId, detailLanguage, onDetailLanguageChange }`. Set `openable: true` to
+  focusedId, detailLanguage, onDetailLanguageChange, workspace }`. Set
+  `openable: true` to
   enable the **Open** button in the Plaza header actions. Set `hideConfigSave: true` to omit Plaza's
-  editor-head Save configuration path row when the provider imports
-  configuration elsewhere (KGV does this). The global detail language selector
+  editor-head Save configuration row when the provider imports configuration
+  elsewhere (KGV does this). The global detail language selector
   (`en-US`, `zh-Hans`, `ja-JP`, `es-ES`; default `en-US`) is persisted in
   `localStorage`; each selected locale reads `card.translations[locale]`, and
   missing translations show the exact unavailable message.
+- **Workspace setting:** the Plaza settings page has a **Workspace** section
+  with a path field and **Browse**. **Browse** renders the shared
+  `directory.browser.dialog` Factory (the chat-session workspace pane's
+  directory browser) through `renderFactorySlot` and supplies it with
+  `uiWorkspace.listDirectory` / `createDirectory`; the old `PathBrowser` is
+  only a fallback. The path is the single data workspace
+  shared by Plaza's views; dependent plugins must not store their own
+  workspace path. The Canvas/editor provider props carry `workspace`, and the
+  Host exposes `ctx.plaza.getWorkspace()`; the built-in Open dialog starts in
+  the workspace and offers a **Workspace** button. `saveConfig` always writes
+  the tab configuration into the current workspace; the editor-head Save row
+  shows the workspace read-only and has no per-tab path input. KGD treats the
+  workspace as its documents workspace, Workbench as its card-configuration
+  directory, and KGV config files in it may reference raw source data by
+  path (REQ-31, REQ-32).
 - **Editor toggle:** the Plaza header's editor icon is the only fold/unfold
   control (providers using `hideConfigSave` get a compact titled head). The
   editor head has no fold button; a previous in-panel fold button caused
@@ -241,7 +261,7 @@ pointer), rewritten on every state/config change.
 - **Read / write / extract (client api):** `getState`/`putState`,
   `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
   `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`,
-  `getConfigInfo`/`saveConfig({ path, config })`.
+  `getConfigInfo`/`saveConfig({ config })`.
 - **After any `client.js`/`package.json`/`index.js` change:** `plugin_manager`
   `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
   verify with `cordis_inspect` `Slots.listSubTree` that `main` has the keyed

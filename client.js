@@ -33,7 +33,11 @@ window.__ModuleLoader__.load({
       openUnsupportedFile: 'This file type cannot be opened here',
       settings: 'Settings',
       settingsTitle: 'Plaza settings',
-      settingsSubtitle: 'Configure Plaza. New settings can be added here over time.',
+      settingsSubtitle: 'Configure Plaza, including the workspace shared by its data views.',
+      workspaceSection: 'Workspace',
+      workspaceLabel: 'Workspace path',
+      workspaceDesc: 'Host filesystem directory shared by Plaza data views. Ontology Documents use it as their documents workspace, Workbench saves card configurations there, and Knowledge Graph reads its graph configurations and source links from it.',
+      workspacePlaceholder: '/absolute/path/to/workspace',
       appearanceSection: 'Appearance',
       fontSizeLabel: 'Font size (px)',
       fontSizeDesc: 'Scales Plaza and all dependent plugins. 13 is the default.',
@@ -108,6 +112,7 @@ window.__ModuleLoader__.load({
       fileDirError: 'Could not list this folder.',
       fileEmptyDir: 'No files here.',
       fileNoSession: 'Open a chat session to browse its files.',
+      fileWorkspace: 'Workspace',
       canvasEmpty: 'Use Open to search for files, or drag images and cards.json onto the board.',
       sharedSearchTitle: 'Search entities and cards',
       sharedSearchPlaceholder: 'Search entities and cards…',
@@ -135,8 +140,6 @@ window.__ModuleLoader__.load({
       editor: 'Editor',
       saveConfig: 'Save',
       saveConfigTitle: 'Save configuration',
-      saveConfigPathLabel: 'Save path',
-      saveConfigPathPlaceholder: '/absolute/path/to/directory',
       browsePath: 'Browse',
       configSaved: 'Configuration saved',
       configSaveError: 'Could not save configuration',
@@ -1122,6 +1125,8 @@ window.__ModuleLoader__.load({
       .dsw-plaza-settings-section-title { font-size: calc(13px * var(--dsw-plaza-font-scale, 1)); font-weight: 600; color: var(--dsw-alias-label-primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
       .dsw-plaza-setting-field { margin-bottom: 16px; max-width: 640px; }
       .dsw-plaza-setting-label { display: block; font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); color: var(--dsw-alias-label-secondary); margin-bottom: 4px; }
+      .dsw-plaza-setting-row { display: flex; align-items: center; gap: 6px; }
+      .dsw-plaza-setting-row .dsw-plaza-setting-input { flex: 1; min-width: 0; width: auto; }
       .dsw-plaza-setting-input { width: 100%; box-sizing: border-box; background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; font-size: calc(13px * var(--dsw-plaza-font-scale, 1)); line-height: calc(20px * var(--dsw-plaza-font-scale, 1)); padding: 6px 10px; }
       .dsw-plaza-setting-desc { font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); color: var(--dsw-alias-label-secondary); margin-top: 4px; }
       .dsw-plaza-setting-saved { font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); color: var(--dsw-alias-state-success-primary); margin-top: 4px; }
@@ -1186,9 +1191,9 @@ window.__ModuleLoader__.load({
       .dsw-plaza-card-notice-error { color: var(--dsw-alias-state-error-primary); }
       .dsw-plaza-editor-head-col { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
       .dsw-plaza-savecfg { display: flex; align-items: center; gap: 6px; width: 100%; }
-      .dsw-plaza-savecfg-input { flex: 1; min-width: 0; box-sizing: border-box; background: var(--dsw-alias-bg-base);
-        color: var(--dsw-alias-label-primary); border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
-        font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); line-height: calc(20px * var(--dsw-plaza-font-scale, 1)); padding: 2px 6px; }
+      .dsw-plaza-savecfg-workspace { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        color: var(--dsw-alias-label-tertiary); font-size: calc(12px * var(--dsw-plaza-font-scale, 1));
+        line-height: calc(20px * var(--dsw-plaza-font-scale, 1)); }
       .dsw-plaza-savecfg-btn { appearance: none; border: 1px solid var(--dsw-alias-border-l1); background: transparent;
         color: var(--dsw-alias-label-secondary); font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); line-height: calc(20px * var(--dsw-plaza-font-scale, 1)); padding: 2px 10px;
         border-radius: 6px; cursor: pointer; white-space: nowrap; }
@@ -1205,6 +1210,7 @@ window.__ModuleLoader__.load({
       .dsw-plaza-fs { flex: 1; min-height: 0; display: flex; flex-direction: column; }
       .dsw-plaza-fs-toolbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-bottom: 1px solid var(--dsw-alias-border-l1); }
       .dsw-plaza-fs-btn { flex: none; width: 24px; height: 24px; padding: 0; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary); font-size: calc(13px * var(--dsw-plaza-font-scale, 1)); line-height: 1; cursor: pointer; }
+      .dsw-plaza-fs-btn-wide { width: auto; padding: 0 6px; font-size: calc(11px * var(--dsw-plaza-font-scale, 1)); }
       .dsw-plaza-fs-btn:hover { background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-fs-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(11px * var(--dsw-plaza-font-scale, 1)); line-height: calc(16px * var(--dsw-plaza-font-scale, 1)); color: var(--dsw-alias-label-tertiary); }
       .dsw-plaza-fs-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 6px; }
@@ -1714,6 +1720,20 @@ window.__ModuleLoader__.load({
     // -------------------------------------------------------------------
     const SETTINGS_SCHEMA = [
       {
+        id: 'workspace',
+        title: en.workspaceSection,
+        fields: [
+          {
+            key: 'workspace',
+            label: en.workspaceLabel,
+            description: en.workspaceDesc,
+            kind: 'text',
+            placeholder: en.workspacePlaceholder,
+            browse: true,
+          },
+        ],
+      },
+      {
         id: 'appearance',
         title: en.appearanceSection,
         fields: [
@@ -1744,10 +1764,13 @@ window.__ModuleLoader__.load({
       },
     ]
 
-    function SettingField({ field, value, onSave }) {
+    function SettingField({
+      field, value, onSave, sessionId, renderFactorySlot, listDirectory, createDirectory,
+    }) {
       const format = (next) => (next === undefined || next === null ? '' : String(next))
       const [draft, setDraft] = React.useState(format(value))
       const [saved, setSaved] = React.useState(false)
+      const [browserOpen, setBrowserOpen] = React.useState(false)
 
       React.useEffect(() => { setDraft(format(value)) }, [value])
 
@@ -1786,16 +1809,60 @@ window.__ModuleLoader__.load({
         inputProps.max = field.max
         inputProps.step = field.step ?? 1
       }
+      const selectDirectory = (directory) => {
+        setDraft(directory)
+        setBrowserOpen(false)
+        if (directory !== value) {
+          onSave(directory)
+          setSaved(true)
+        }
+      }
+      const closeBrowser = () => setBrowserOpen(false)
+      const initialDirectory = draft.trim()
+      const browseListDirectory = (path, signal) => listDirectory(
+        path === undefined && initialDirectory !== '' ? initialDirectory : path,
+        signal,
+      )
+      const fallbackBrowser = browserOpen
+        ? h(PathBrowser, {
+            sessionId,
+            initial: draft,
+            onSelect: selectDirectory,
+            onClose: closeBrowser,
+          })
+        : null
+      const browser = typeof renderFactorySlot === 'function' && typeof listDirectory === 'function'
+        ? renderFactorySlot('directory.browser.dialog', {
+            open: browserOpen,
+            busy: false,
+            listDirectory: browseListDirectory,
+            createDirectory: typeof createDirectory === 'function' ? createDirectory : undefined,
+            onOpen: selectDirectory,
+            onClose: closeBrowser,
+          }, { fallback: fallbackBrowser })
+        : fallbackBrowser
 
       return h('div', { className: 'dsw-plaza-setting-field' },
         h('label', { className: 'dsw-plaza-setting-label' }, field.label),
-        h('input', inputProps),
+        field.browse === true
+          ? h('div', { className: 'dsw-plaza-setting-row' },
+              h('input', inputProps),
+              h('button', {
+                type: 'button',
+                className: 'dsw-plaza-savecfg-btn',
+                title: en.browsePath,
+                onClick: () => setBrowserOpen((open) => !open),
+              }, en.browsePath))
+          : h('input', inputProps),
+        browser,
         field.description ? h('div', { className: 'dsw-plaza-setting-desc' }, field.description) : null,
         saved ? h('div', { className: 'dsw-plaza-setting-saved' }, en.saved) : null,
       )
     }
 
-    function SettingsPage({ settings, onSave, onBack }) {
+    function SettingsPage({
+      settings, onSave, onBack, sessionId, renderFactorySlot, listDirectory, createDirectory,
+    }) {
       return h('div', { className: 'dsw-plaza-settings' },
         styles,
         h('button', { type: 'button', className: 'dsw-plaza-settings-back', onClick: onBack }, `← ${en.back}`),
@@ -1808,6 +1875,10 @@ window.__ModuleLoader__.load({
             field,
             value: settings[field.key] ?? '',
             onSave: (value) => onSave(field.key, value),
+            sessionId,
+            renderFactorySlot,
+            listDirectory,
+            createDirectory,
           })),
         )),
       )
@@ -1838,7 +1909,9 @@ window.__ModuleLoader__.load({
       }
     }
 
-    function PlazaView({ useSessions, SessionProvider, renderSlot, retainSession }) {
+    function PlazaView({
+      useSessions, SessionProvider, renderSlot, renderFactorySlot, retainSession, listDirectory, createDirectory,
+    }) {
       const api = plazaApi
       const providers = usePlazaProviders()
       const tabState = usePlazaTabState()
@@ -1854,7 +1927,7 @@ window.__ModuleLoader__.load({
       const [editorWidth, setEditorWidth] = React.useState(340)
       const [panelTopInset, setPanelTopInset] = React.useState(0)
       const [viewMode, setViewMode] = React.useState('plaza')
-      const [settings, setSettings] = React.useState({ outputPath: '', fontSize: 13 })
+      const [settings, setSettings] = React.useState({ workspace: '', outputPath: '', fontSize: 13 })
       const [snapshotBusy, setSnapshotBusy] = React.useState(false)
       const [notice, setNotice] = React.useState(null)
       const [focusedId, setFocusedId] = React.useState(null)
@@ -1864,9 +1937,7 @@ window.__ModuleLoader__.load({
       const [messagesCollapsed, setMessagesCollapsed] = React.useState(false)
       const [chatSessionChoice, setChatSessionChoice] = React.useState(undefined)
       const [chatReference, setChatReference] = React.useState(null)
-      const [configPath, setConfigPath] = React.useState('')
       const [configBusy, setConfigBusy] = React.useState(false)
-      const [browserOpen, setBrowserOpen] = React.useState(false)
       const resizeRef = React.useRef(null)
       const canvasRef = React.useRef(null)
       const captureRef = React.useRef(null)
@@ -1886,17 +1957,7 @@ window.__ModuleLoader__.load({
         if (api === null) return
         let cancelled = false
         api.getSettings()
-          .then((result) => { if (!cancelled) setSettings(result.settings ?? { outputPath: '', fontSize: 13 }) })
-          .catch(() => undefined)
-        return () => { cancelled = true }
-      }, [api])
-
-      // Load the default configuration save path once on mount.
-      React.useEffect(() => {
-        if (api === null) return
-        let cancelled = false
-        api.getConfigInfo()
-          .then((result) => { if (!cancelled && typeof result.defaultDir === 'string') setConfigPath(result.defaultDir) })
+          .then((result) => { if (!cancelled) setSettings(result.settings ?? { workspace: '', outputPath: '', fontSize: 13 }) })
           .catch(() => undefined)
         return () => { cancelled = true }
       }, [api])
@@ -1926,9 +1987,6 @@ window.__ModuleLoader__.load({
         document.documentElement.style.setProperty('--dsw-plaza-font-scale', String(fontScale))
         document.documentElement.style.setProperty('--dsw-plaza-font-size', `${fontSize}px`)
       }, [fontScale, fontSize])
-      React.useEffect(() => {
-        if (hideConfigSave) setBrowserOpen(false)
-      }, [hideConfigSave])
       const mountedSession = useCurrentSession()
       const sessionList = typeof useSessions === 'function' ? useSessions((state) => state) : null
       const fallbackSession = sessionList != null && Array.isArray(sessionList.ids) && sessionList.ids.length > 0
@@ -2139,7 +2197,7 @@ window.__ModuleLoader__.load({
               editor: { open: editorOpen, width: editorWidth },
               data: providerData ?? record,
             }
-            return api.saveConfig({ path: configPath, config })
+            return api.saveConfig({ config })
           })
           .then((result) => {
             setNotice({ kind: 'ok', text: `${en.configSaved} to ${result.path}` })
@@ -2241,6 +2299,10 @@ window.__ModuleLoader__.load({
                 settings,
                 onSave: saveSetting,
                 onBack: () => setViewMode('plaza'),
+                sessionId,
+                renderFactorySlot,
+                listDirectory,
+                createDirectory,
               })
             : (!booted
                 ? h('div', { className: 'dsw-plaza-empty' }, h('div', { className: 'dsw-plaza-empty-body' }, en.loading))
@@ -2273,6 +2335,7 @@ window.__ModuleLoader__.load({
                         registerPanelInset: setPanelTopInset,
                         onFocus: setFocusedId,
                         sessionId,
+                        workspace: settings.workspace,
                       }))),
           chatOverlayActive
             ? h('div', {
@@ -2347,39 +2410,18 @@ window.__ModuleLoader__.load({
                           activeProvider?.label ?? en.editor)
                       : h('div', { className: 'dsw-plaza-editor-head-col' },
                           h('div', { className: 'dsw-plaza-savecfg' },
-                            h('input', {
-                              type: 'text',
-                              className: 'dsw-plaza-savecfg-input',
-                              value: configPath,
-                              placeholder: en.saveConfigPathPlaceholder,
-                              title: en.saveConfigPathLabel,
-                              'aria-label': en.saveConfigPathLabel,
-                              spellCheck: false,
-                              onChange: (event) => setConfigPath(event.target.value),
-                            }),
-                            h('button', {
-                              type: 'button',
-                              className: 'dsw-plaza-savecfg-btn',
-                              title: en.browsePath,
-                              onClick: () => setBrowserOpen((value) => !value),
-                            }, en.browsePath),
+                            h('span', {
+                              className: 'dsw-plaza-savecfg-workspace',
+                              title: settings.workspace,
+                            }, settings.workspace || en.workspaceLabel),
                             h('button', {
                               type: 'button',
                               className: 'dsw-plaza-savecfg-save',
                               title: en.saveConfigTitle,
-                              disabled: configBusy,
+                              disabled: configBusy || settings.workspace.trim() === '',
                               onClick: saveConfig,
                             }, en.saveConfig),
-                          ),
-                          browserOpen
-                            ? h(PathBrowser, {
-                                sessionId,
-                                initial: configPath,
-                                onSelect: (dir) => { setConfigPath(dir); setBrowserOpen(false) },
-                                onClose: () => setBrowserOpen(false),
-                              })
-                            : null,
-                        ),
+                          )),
                 ),
                 h('div', { className: 'dsw-plaza-editor-body' },
                   activeTab === null || activeProvider === null
@@ -2391,6 +2433,7 @@ window.__ModuleLoader__.load({
                         plaza: api,
                         providerId: activeTab.providerId,
                         sessionId,
+                        workspace: settings.workspace,
                         focusedId,
                         detailLanguage,
                         onDetailLanguageChange: setDetailLanguage,
@@ -2419,6 +2462,7 @@ window.__ModuleLoader__.load({
           openDialog
             ? h(FileOpenDialog, {
                 sessionId,
+                workspace: settings.workspace,
                 onOpen: async (path) => {
                   const opener = openFileRef.current
                   if (typeof opener !== 'function') throw new Error(en.openUnsupported)
@@ -2974,7 +3018,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ---- Last working directory (localStorage, best-effort) ----
+    // ---- Last browsed directory (localStorage, best-effort) ----
     const CWD_KEY = 'dsh-plaza.lastCwd'
     function readLastCwd() {
       try {
@@ -3027,7 +3071,7 @@ window.__ModuleLoader__.load({
     }
 
     // ---- Searchable file explorer (opened from the top-bar Open button) ----
-    function FileOpenDialog({ sessionId, onOpen, onClose }) {
+    function FileOpenDialog({ sessionId, workspace, onOpen, onClose }) {
       const [cwd, setCwd] = React.useState(null)
       const [homePath, setHomePath] = React.useState(null)
       const [entries, setEntries] = React.useState({ status: 'loading', dirs: [], files: [] })
@@ -3049,15 +3093,16 @@ window.__ModuleLoader__.load({
             if (!mounted.current) return
             const homeDir = home || '/'
             const saved = readLastCwd()
+            const preferred = typeof workspace === 'string' && workspace.trim() !== '' ? workspace.trim() : null
             setHomePath(homeDir)
-            restoredRef.current = saved != null
-            setCwd(saved != null ? saved : homeDir)
+            restoredRef.current = preferred === null && saved != null
+            setCwd(preferred ?? (saved != null ? saved : homeDir))
           } catch (error) {
             if (mounted.current) setEntries({ status: 'error', dirs: [], files: [], message: (error && error.message) || String(error) })
           }
         })()
         return () => { mounted.current = false }
-      }, [sessionId])
+      }, [sessionId, workspace])
 
       React.useEffect(() => { if (cwd != null) writeLastCwd(cwd) }, [cwd])
 
@@ -3193,6 +3238,9 @@ window.__ModuleLoader__.load({
 
       const goUp = () => { if (cwd != null) setCwd(parentDir(cwd)) }
       const goHome = () => { if (homePath != null) setCwd(homePath) }
+      const goWorkspace = () => {
+        if (typeof workspace === 'string' && workspace.trim() !== '') setCwd(workspace.trim())
+      }
       const term = query.trim()
       const selected = search.files
 
@@ -3279,6 +3327,14 @@ window.__ModuleLoader__.load({
                 h('div', { className: 'dsw-plaza-fs-toolbar' },
                   h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goUp, title: en.fileUp, 'aria-label': en.fileUp }, '↑'),
                   h('button', { type: 'button', className: 'dsw-plaza-fs-btn', onClick: goHome, title: en.fileHome, 'aria-label': en.fileHome }, '⌂'),
+                  typeof workspace === 'string' && workspace.trim() !== ''
+                    ? h('button', {
+                        type: 'button',
+                        className: 'dsw-plaza-fs-btn dsw-plaza-fs-btn-wide',
+                        title: workspace.trim(),
+                        onClick: goWorkspace,
+                      }, en.fileWorkspace)
+                    : null,
                   h('span', { className: 'dsw-plaza-fs-path', title: cwd ?? '' }, cwd ?? '')),
                 h('div', { className: 'dsw-plaza-fs-list', 'aria-live': 'polite' }, listBody))))
     }
@@ -4439,7 +4495,10 @@ window.__ModuleLoader__.load({
         useSessions: props?.useSessions,
         SessionProvider: props?.SessionProvider,
         renderSlot: props?.renderSlot,
+        renderFactorySlot: props?.renderFactorySlot,
         retainSession: props?.retainSession,
+        listDirectory: props?.listDirectory,
+        createDirectory: props?.createDirectory,
       }))
     }
 
@@ -4456,7 +4515,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'layout', 'sessions', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight'],
+      inject: ['slots', 'layout', 'sessions', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace'],
       apply(ctx) {
         remote = ctx.remote
         sidebarRight = ctx.sidebarRight
@@ -4568,6 +4627,8 @@ window.__ModuleLoader__.load({
                 source: 'plaza',
                 facets: { conversation: true },
               }),
+              listDirectory: (path, signal) => ctx.uiWorkspace.listDirectory(path, signal),
+              createDirectory: (path, name) => ctx.uiWorkspace.createDirectory(path, name),
             }),
           }, PlazaPage)
           // A Plaza browser tab opens this page with `?plaza=1`; select the

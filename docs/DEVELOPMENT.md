@@ -56,16 +56,18 @@ only rebuilds while the dev watcher runs).
    PNG exists under the configured output directory (default
    `$DSH_HOME/plaza-snapshots`).
 7. Click the **gear** — the settings page opens in the viewport; change the
-   **Output path**, blur/Enter, and confirm **Saved** appears; reopen to confirm
-   it persisted.
+   shared **Workspace** (**Browse** opens the same directory browser as the
+   chat-session workspace pane and fills in the chosen folder), the
+   **Font size**, and snapshot **Output path**; blur/Enter and confirm
+   **Saved** appears; reopen to confirm they persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
-9. Open a **Workbench** tab, use the **Open** button in the Plaza header actions to add/move/zoom
-   images, then in the editor head use the **Save configuration** row (Input
-   Box | Browse | Save) to write a JSON file;
-   confirm the toast reports the path and the file contains `images`, `view`,
-   and the `editor` `{ open, width }` metadata. The **Browse** button lists
-   folders and fills the input.
+9. Open a **Workbench** tab, use the **Open** button in the Plaza header actions
+   (which starts in the shared workspace) to add/move/zoom images, then in the
+   editor head use the **Save configuration** row to write a JSON file;
+   confirm the toast reports a path inside the shared workspace and the file
+   contains `images`, `view`, and the `editor` `{ open, width }` metadata. There
+   is no per-tab path input or Browse control in the editor head.
 10. After saving (and after adding/closing tabs), inspect
     `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
     pointer, and each tab's last `config` pointer.
@@ -253,5 +255,6 @@ see [`CARD_MODEL.md`](CARD_MODEL.md) for the full contract.
 - `cordis_inspect` (Client) `Theme.listTokens` → theme token names.
 - Storage unit on disk: `$DSH_HOME/storages/plaza.json`.
 - Default snapshot output: `$DSH_HOME/plaza-snapshots`.
-- Default configuration output: `$DSH_HOME/plaza-configs`.
+- Default configuration output: the current Plaza workspace
+  (`$DSH_HOME/plaza-workspace` when not set).
 - Shared tab-state mirror: `$DSH_HOME/plaza-tabs.json`.

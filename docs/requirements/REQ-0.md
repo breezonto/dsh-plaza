@@ -16,7 +16,7 @@
 | 5 | Persist each provider's data and metadata, accessible across multiple chat sessions (DSH storage backend). | ✅ |
 | 6 | Docs in `docs/` plus this `requirements/` folder. | ✅ |
 | 7 | Resizable editor: the right sidebar resizes to fit its widgets (no horizontal overflow) and can be dragged by its left edge. | ✅ |
-| 8 | Save the active tab's configuration to a JSON file (Input Box | Browse Path | Save Button in the editor head), with a unified `registerSerialize` interface for dependent plugins. | ✅ |
+| 8 | Save the active tab's configuration to a JSON file (shared workspace path + Save in the editor head), with a unified `registerSerialize` interface for dependent plugins. | ✅ (REQ-1; path UI superseded by REQ-31) |
 | 9 | Maintain a shared `tabs.json` recording the open tabs and the active-tab pointer across re-launch and reload. | ✅ |
 | 10 | Render OCR card-model albums (`cards.json`) on the Workbench board, one isolated box per card, with image, OCR text-block overlays, sub-picture overlays, and caption. | ✅ |
 | 11 | Reorder Plaza tabs by dragging a tab label left or right; the new order persists. | ✅ |
@@ -38,6 +38,8 @@
 | 27 | The entity/Card search palette is owned by Plaza and each view adapts results; Ctrl+Enter remains. | ✅ (REQ-28) |
 | 28 | Workbench and Ontology Documents share the right-panel order Card data → Metadata → Relationships & properties (last two collapsible). | ✅ (REQ-29) |
 | 29 | Design the future KGV semantic view of Cards and external (e.g. Wikidata) reconciliation without implementing it yet. | 📝 (REQ-30, docs/CARD_MODEL.md) |
+| 30 | Provide a single Plaza-level workspace setting that dependent views inherit; saved configurations, the Open dialog, KGD documents, Workbench card configurations, and KGV configuration files use it. | ✅ (REQ-31) |
+| 31 | Use the chat-session workspace picker's directory browser for the Plaza settings workspace explorer. | ✅ (REQ-32) |
 
 ## Non-functional requirements
 

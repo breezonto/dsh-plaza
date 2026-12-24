@@ -95,10 +95,10 @@ function defaultOutputPath() {
   return join(home, 'plaza-snapshots')
 }
 
-/** Where saved tab configurations land unless the user specifies a path. */
-function defaultConfigPath() {
+/** Shared data workspace for Plaza and its dependent views. */
+function defaultWorkspacePath() {
   const home = process.env.DSH_HOME || join(homedir(), '.dsh')
-  return join(home, 'plaza-configs')
+  return join(home, 'plaza-workspace')
 }
 
 /** The shared `tabs.json` mirroring the Tab Manager state. */
@@ -333,11 +333,19 @@ export default class Plaza extends Service {
   async getSettings() {
     const snapshot = await (await this.open()).loadAll()
     const saved = snapshot.tables.state?.settings ?? null
+    const workspace = saved !== null && typeof saved.workspace === 'string' && saved.workspace.trim() !== ''
+      ? saved.workspace.trim()
+      : defaultWorkspacePath()
     const outputPath = saved !== null && typeof saved.outputPath === 'string' && saved.outputPath.trim() !== ''
       ? saved.outputPath.trim()
       : defaultOutputPath()
     const fontSize = readFontSize(saved?.fontSize) ?? DEFAULT_FONT_SIZE
-    return { outputPath, fontSize }
+    return { workspace, outputPath, fontSize }
+  }
+
+  /** The current Plaza workspace path inherited by dependent views. */
+  async getWorkspace() {
+    return (await this.getSettings()).workspace
   }
 
   /**
@@ -349,12 +357,19 @@ export default class Plaza extends Service {
   }
 
   async putSettings(input) {
-    const raw = input !== null && typeof input === 'object' && typeof input.outputPath === 'string'
+    const rawWorkspace = input !== null && typeof input === 'object' && typeof input.workspace === 'string'
+      ? input.workspace.trim()
+      : ''
+    const rawOutput = input !== null && typeof input === 'object' && typeof input.outputPath === 'string'
       ? input.outputPath.trim()
       : ''
     const fontSize = readFontSize(input !== null && typeof input === 'object' ? input.fontSize : undefined)
       ?? DEFAULT_FONT_SIZE
-    const settings = { outputPath: raw === '' ? defaultOutputPath() : raw, fontSize }
+    const settings = {
+      workspace: rawWorkspace === '' ? defaultWorkspacePath() : rawWorkspace,
+      outputPath: rawOutput === '' ? defaultOutputPath() : rawOutput,
+      fontSize,
+    }
     const unit = await this.open()
     await unit.putRecord('state', 'settings', settings)
     return settings
@@ -407,16 +422,16 @@ export default class Plaza extends Service {
 
   /**
    * Save a tab's configuration as a JSON file. `input.config` is the (already
-   * merged by the client) configuration object; `input.path` is a directory or
-   * a `*.json` file path. Writes the file, records it as the tab's config
-   * pointer (so `tabs.json` keeps pointing at it), and refreshes `tabs.json`.
-   * Returns the written file path.
+   * merged by the client) configuration object. The file is always written to
+   * the current Plaza workspace; dependent views do not own configuration
+   * directories. Writes the file, records it as the tab's config pointer (so
+   * `tabs.json` keeps pointing at it), and refreshes `tabs.json`. Returns the
+   * written file path.
    */
   async saveConfig(input) {
     const config = input !== null && typeof input === 'object' ? input.config : null
     if (config === null || typeof config !== 'object') throw new Error('plaza: a configuration object is required')
-    const requested = input !== null && typeof input === 'object' && typeof input.path === 'string' ? input.path.trim() : ''
-    const target = requested === '' ? defaultConfigPath() : requested
+    const target = await this.getWorkspace()
     const tabId = typeof config.tabId === 'string' && isSafeKey(config.tabId) ? config.tabId : null
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-')
     const base = tabId !== null ? `plaza-config-${tabId}` : 'plaza-config'
@@ -479,7 +494,12 @@ export default class Plaza extends Service {
           }
 
           if (method === 'GET' && segments.length === 1 && segments[0] === 'config') {
-            json(res, 200, { defaultDir: defaultConfigPath(), tabsJsonPath: tabsJsonPath() })
+            const workspace = await this.getWorkspace()
+            json(res, 200, {
+              defaultDir: workspace,
+              workspace,
+              tabsJsonPath: tabsJsonPath(),
+            })
             return
           }
 

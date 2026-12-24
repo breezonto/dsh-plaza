@@ -88,12 +88,13 @@ function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to
 output path (default `$DSH_HOME/plaza-snapshots`).
 
 **How do I save a tab's configuration?**
-In the right-side editor head is the save row: an input for the save path, a
-**Browse** button (an in-panel folder picker), and a **Save** button. The active tab's provider supplies its current
+In the right-side editor head is the save row: the shared Plaza workspace path
+and a **Save** button. The active tab's provider supplies its current
 state via `registerSerialize` (falling back to the persisted record); Plaza
 merges common metadata (provider/tab ids, label, saved time, and the editor
 panel `open`/`width`) and POSTs it to `POST /api/plaza/config`, which writes
-pretty-printed JSON. An empty path falls back to `$DSH_HOME/plaza-configs`.
+pretty-printed JSON into the current workspace. The workspace is set once in
+Plaza settings; dependent views do not own save paths.
 
 **How are new tabs named?**
 Each provider type numbers its tabs from 0: **Workbench 0**, **Workbench 1**,
@@ -110,9 +111,19 @@ change or a configuration is saved, so it stays correct across service re-launch
 and page reload.
 
 **Where are settings stored?**
-Settings (`{ outputPath }`) are stored in the storage unit (`state.settings`),
-not in Config, so they can be changed from the in-viewport settings page and
-survive across sessions.
+Settings (`{ workspace, outputPath, fontSize }`) are stored in the storage unit
+(`state.settings`), not in Config, so they can be changed from the in-viewport
+settings page and survive across sessions.
+
+**What is the Plaza workspace?**
+It is a single host filesystem directory configured in Plaza settings. The
+**Browse** button opens the same directory browser as the chat-session
+workspace pane and writes the chosen folder into the setting. The Open dialog
+starts there with a
+**Workspace** shortcut. Ontology Documents uses it as its documents workspace,
+Workbench saves card configurations there, and Knowledge Graph reads its graph
+configuration files there; those config files can link raw RDF sources by
+absolute path or by a path relative to the config file.
 
 **Is the HTTP API authenticated?**
 Yes. `/api/plaza` is a `webServer` route with the default `auth: 'required'`, so

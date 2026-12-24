@@ -1,5 +1,9 @@
 # REQ-17 — Hide provider Save-configuration input; fix file explorer ANSI/alias output
 
+> Since [REQ-31](REQ-31.md), the editor-head save-path input and Browse control
+> are gone for every provider; `hideConfigSave` now suppresses the whole Save
+> configuration row. The opt-out mechanism remains.
+
 ## Summary
 
 Let a provider opt out of Plaza's editor-head Save configuration path row, and

@@ -1,5 +1,10 @@
 # REQ-1 — Save the active tab's configuration (Plaza)
 
+> The per-tab save path and Browse row were superseded by
+> [REQ-31](REQ-31.md): Plaza now has one shared workspace setting and writes
+> tab configurations there. The save format, `registerSerialize` contract, and
+> `tabs.json` behavior below remain current.
+
 ## Summary
 
 Add a "Save configuration" action to Plaza that writes the current configuration

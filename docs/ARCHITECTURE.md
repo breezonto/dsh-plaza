@@ -44,8 +44,10 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    - Records: `getTabRecord` / `putTabRecord` / `deleteTabRecord`, keyed by
      tab id in `records`.
    - Settings: `getSettings()` / `putSettings(input)`, persisted under
-     `state.settings` (`{ outputPath, fontSize }`, default snapshot directory
-     `$DSH_HOME/plaza-snapshots`, default font size 13).
+     `state.settings` (`{ workspace, outputPath, fontSize }`; default workspace
+     `$DSH_HOME/plaza-workspace`, default snapshot directory
+     `$DSH_HOME/plaza-snapshots`, default font size 13). `getWorkspace()` returns
+     the current workspace for dependent Host plugins.
    - `createCardId()` — returns the next random `CD` + 8-digit Card id for
      Host-side dependent plugins. The Client equivalent is
      `plaza.cards.createId()`.
@@ -53,8 +55,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      `plaza-<timestamp>.png` under the configured output path (Node
      `fs/promises`).
    - `saveConfig(input)` — writes a tab's configuration as pretty-printed JSON
-     (to a directory or a `*.json` file path), records it as the tab's config
-     pointer under `state.configPaths`, and refreshes `tabs.json`.
+     into the current Plaza workspace, records it as the tab's config pointer
+     under `state.configPaths`, and refreshes `tabs.json`. There is no
+     per-provider save directory.
    - `writeTabsJson()` — writes `$DSH_HOME/plaza-tabs.json`, the shared mirror
      of the Tab Manager state (active-tab pointer + one entry per open tab with
      its last config pointer). Called after every state/config change.
@@ -65,8 +68,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      - `POST /api/plaza/:providerId/transform` → `{ text }`
      - `GET|PUT /api/plaza/settings` → read/write settings
      - `POST /api/plaza/snapshot` → save a snapshot `{ dataUrl }` → `{ path }`
-     - `GET /api/plaza/config` → `{ defaultDir, tabsJsonPath }`
-     - `POST /api/plaza/config` → save a configuration `{ path, config }` → `{ path }`
+     - `GET /api/plaza/config` → `{ defaultDir, workspace, tabsJsonPath }`
+     - `POST /api/plaza/config` → save a configuration `{ config }` into the
+       workspace → `{ path }`
 
 ### Browser half — `client.js`
 
@@ -75,13 +79,14 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      plugins call this; `canvas`/`editor` are React components. `canvas`
      receives `{ record, status, onChange, plaza, providerId, tabId, sessionId,
      registerCapture, registerSerialize, registerOpenFile, registerPanelInset,
-     onFocus }`; `editor` receives
+     onFocus, workspace }`; `editor` receives
      `{ record, status, onChange, plaza, providerId, sessionId, focusedId,
-     detailLanguage, onDetailLanguageChange }`.
+     detailLanguage, onDetailLanguageChange, workspace }`.
      `openable: true` enables the **Open** file picker in the Plaza header actions;
-     `hideConfigSave: true` omits the Save configuration path row from the
-     editor head (used by providers such as KGV whose configuration is imported
-     through Open).
+     `hideConfigSave: true` omits the Save configuration row from the editor
+     head (used by providers such as KGV whose configuration is imported
+     through Open). `workspace` is the current Plaza-level workspace setting;
+     dependent views do not own or persist their own workspace path.
    - `subscribe`/`getSnapshot` — an observable snapshot of registered providers.
    - `cards` — the Card envelope API: `createId`, `create`, `normalize`,
      `hash`, `isCard`; `createCardId` is also exposed directly. Card ids follow
@@ -92,8 +97,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      `getSnapshot`. See `docs/CARD_MODEL.md`.
    - `search` — the Plaza-owned shared search controller:
      `open({ anchor, onSelect })`, `close`, `subscribe`, `getSnapshot`.
-   - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
-     `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/`saveConfig` —
+  - `getState`/`putState`, `getTab`/`putTab`/`deleteTab`, `transform`,
+     `getSettings`/`putSettings`, `saveSnapshot`, `getConfigInfo`/
+     `saveConfig({ config })` —
      `fetch` wrappers over the Host route. All mutating requests run through one
      promise chain so writes cannot interleave in the storage backend.
 3. **`PlazaView`** (mounted by the standalone `main` panel keyed `plaza`) — reads the tab list +
@@ -105,12 +111,13 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    Open/Snapshot/Settings/editor actions) and the body (canvas + editor, the
    Open dialog, or the settings page). The editor head carries the
    **Save configuration** row
-   (`Input Box | Browse Path | Save Button`), which calls the provider's
+   (shared workspace path | **Save**), which calls the provider's
    registered `serialize` (or falls back to the record), merges common metadata
    (provider/tab ids, label, saved time, and the editor `open`/`width`
-   settings), and POSTs it to `/api/plaza/config`. A provider can suppress this
-   row with `hideConfigSave: true`; the head still renders with the provider
-   label. The Plaza header action is the only fold/unfold control. When the
+   settings), and POSTs it to `/api/plaza/config`; the Host writes it into the
+   shared workspace. A provider can suppress this row with
+   `hideConfigSave: true`; the head still renders with the provider label. The
+   Plaza header action is the only fold/unfold control. When the
    editor is folded, a full-height right-edge
    rail remains and reopens it; the canvas wrapper always reserves that rail
    width (in both editor states) so the rail does not cover provider content
@@ -122,15 +129,20 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    shared tab store, which persists via `putState`.
 5. **`SettingsPage` / `SettingField`** — driven by the module-level
    `SETTINGS_SCHEMA` array (sections of fields), so future settings are added as
-   data, not markup.
+   data, not markup. Fields can declare `browse: true` to render a **Browse**
+   control; the **Workspace** field uses it. The browse dialog is the shared
+   `directory.browser.dialog` Factory rendered via `renderFactorySlot`
+   (the same component as the chat-session workspace pane's directory
+   browser), fed by the injected `uiWorkspace` service.
 6. **`PlazaErrorBoundary`** — wraps the view so a render error shows a message
    instead of a blank (abdicated) panel.
-7. **`PathBrowser`** — an in-panel directory picker behind the **Browse** button
-   that lists folders via the terminal-backed `ls` helper and fills the
-   save-path input with the chosen folder.
+7. **`PathBrowser`** — the previous in-panel directory picker, retained only
+   as the fallback when the shared `directory.browser.dialog` Factory is
+   unavailable.
 8. **`FileOpenDialog`** — the **Open** modal in the Plaza header actions: directory browsing with
    `ls`, recursive filename search with a pruned `find | grep`, and a
-   search input. Selecting a file calls the active canvas's registered
+   search input. It opens at the Plaza workspace and has a **Workspace** button
+   beside Home/Up. Selecting a file calls the active canvas's registered
    `openFile` handler. `FileOpenDialog` is the only file-tree UI now; the
    right-side editor no longer hosts one.
 9. **Icons** — `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`, `OpenIcon`,
@@ -247,7 +259,7 @@ PlazaView
   ├─ editor(record, onChange, focusedId, detailLanguage, onDetailLanguageChange)
   ├─ Open dialog ──▶ active canvas's openFile(path)
   ├─ snapshot → capture() | canvas.toDataURL → saveSnapshot(dataUrl) ──▶ host writes PNG
-  ├─ save config → serialize() | record → saveConfig({ path, config }) ──▶ host writes JSON + tabs.json
+  ├─ save config → serialize() | record → saveConfig({ config }) ──▶ host writes workspace JSON + tabs.json
   └─ settings → getSettings / putSettings
 ```
 
@@ -269,7 +281,8 @@ PlazaView
 
 - Host `index.js`: `['storage', 'webServer']`.
 - Client `client.js`: `['slots', 'layout', 'sessions', 'remote',
-  'remote.workspaceFiles', 'remote.terminal', 'sidebarRight']` (the
+  'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace']`
+  (the
   `plazaClient` service is provided, not consumed).
 
 ## Extension points

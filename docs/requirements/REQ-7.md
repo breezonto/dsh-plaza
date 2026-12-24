@@ -1,5 +1,9 @@
 # REQ-7 — Top-bar Open dialog and selected-node detail panel
 
+> Since [REQ-31](REQ-31.md), the Open dialog starts in the current Plaza
+> workspace and has a **Workspace** button beside Home/Up. The open/import
+> behavior and detail panel below remain current.
+
 ## Summary
 
 Move file opening out of the right-side panel into a top-bar **Open** button

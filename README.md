@@ -50,7 +50,8 @@ records, metadata, and settings across chat sessions.
   right-drag a marquee) selects multiple nodes; drag any selected node to move
   the group or press Delete to remove it. Left-dragging empty space pans without
   clearing the selection; only an empty-space click clears the details. Tabs are not
-  auto-opened on first launch.
+  auto-opened on first launch. Its **Save configuration** action writes the
+  board configuration into the shared Plaza workspace.
 - **Card model and shared context** — Plaza owns the **Card** envelope
   (`id`, `metadata`, `relationships`, `data`), generates `CD` + numeric card
   identifiers through `plaza.cards.createId()`, and keeps a reactive
@@ -64,8 +65,9 @@ records, metadata, and settings across chat sessions.
   and CSS live in dsh-plaza, not in KGD.
 - **Open file picker** — the folder icon button in the Plaza header actions
   (tooltip **Open file**) opens a modal file explorer
-  with directory browsing and recursive filename search; selecting a file
-  routes it to the active view's opener.
+  with directory browsing and recursive filename search. It starts in the
+  shared Plaza workspace and has a **Workspace** button beside Home/Up;
+  selecting a file routes it to the active view's opener.
 - **Multilingual details** — the Workbench detail panel's text area has a
   global language selector with exactly four locales: English (US), Simplified
   Chinese, Japanese, and Spanish (Spain). The choice persists and follows the
@@ -95,9 +97,13 @@ records, metadata, and settings across chat sessions.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
 - **Settings** — the gear button opens an in-viewport settings page; currently
-  it configures an **Appearance → Font size** base (10–18 px, default 13),
-  which scales Plaza and all dependent plugins, and the snapshot output path,
-  with an extensible section layout.
+  it configures the shared **Workspace** path (with **Browse**), an
+  **Appearance → Font size** base (10–18 px, default 13), which scales Plaza
+  and all dependent plugins, and the snapshot output path, with an extensible
+  section layout. **Browse** opens the same directory browser used by the
+  chat-session workspace pane's **Add workspace** flow. Dependent views
+  inherit the workspace from Plaza instead of
+  keeping their own working-directory setting.
 - **Cross-session persistence** — tabs, records, metadata, and settings are
   stored in the DSH storage backend (`$DSH_HOME/storages/plaza.json`).
 - **Abstract transform contract** — each provider implements
@@ -138,8 +144,9 @@ this directory (`install_bundle`).
    board to see its details in the right panel.
 5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
-6. Click the **gear** to open settings, set the **Font size** and snapshot
-   **Output path**, and confirm dependent plugin views scale with the font size.
+6. Click the **gear** to open settings, set the shared **Workspace**, the
+   **Font size**, and snapshot **Output path**, and confirm dependent plugin
+   views use that workspace and scale with the font size.
 7. Return to the original browser tab for the chat session; Plaza no longer
    overlays it.
 
@@ -152,7 +159,8 @@ Plaza is a bundle with a Host half and a browser half.
   (`plaza` → `records`/`meta`/`state` tables) for cross-session persistence, a
   same-origin **HTTP route** (`/api/plaza`) for tabs, records, settings, and
   snapshots, and a **snapshot writer** (writes the decoded PNG to the output
-  directory).
+  directory). Settings are `{ workspace, outputPath, fontSize }`; saved tab
+  configurations always land in the shared workspace.
 - **Browser half** (`client.js`) — the `plazaClient` registry (dependent Client
   plugins call `register` with `canvas`/`editor` React components), plus the
   standalone `main` panel (`key: 'plaza'`), the **Open Plaza** sidebar action,
@@ -168,5 +176,5 @@ Plaza is a bundle with a Host half and a browser half.
   inspection, not screenshots.
 - The editor width resets to its default when you leave and re-enter the Plaza
   view (it is component state, not persisted).
-- Snapshot output paths should be absolute host filesystem paths; `~` is not
-  expanded.
+- Snapshot output and workspace paths should be absolute host filesystem paths;
+  configuration saves do not expand `~`.
