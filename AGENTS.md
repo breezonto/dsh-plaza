@@ -183,7 +183,7 @@ pointer), rewritten on every state/config change.
   shows the workspace read-only and has no per-tab path input. KGD treats the
   workspace as its documents workspace, Workbench as its card-configuration
   directory, and KGV config files in it may reference raw source data by
-  path (REQ-31, REQ-32).
+  path outside the workspace (REQ-31, REQ-32).
 - **Editor toggle:** the Plaza header's editor icon is the only fold/unfold
   control (providers using `hideConfigSave` get a compact titled head). The
   editor head has no fold button; a previous in-panel fold button caused

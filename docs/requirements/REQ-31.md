@@ -44,15 +44,17 @@ and write the same project directory.
   `ctx.plaza.getWorkspace()` when a request carries no directory.
 - KGD's workspace explorer, Workbench card albums/configurations, and KGV
   config imports all operate on files in the shared directory. The workspace
-  can contain mixed content (Markdown, JSON, RDF, images); each view reads the
-  file kinds it understands.
+  holds configuration files and Card Markdown; raw source data can live
+  outside it (for example in the surrounding assets directory) and configs
+  reference it by path.
 - KGV config parsing resolves a relative `url` against the config file's
-  directory, so a workspace config can reference `kgs/graph.ttl` without an
+  directory, so a workspace config can reference `../kgs/graph.ttl` without an
   absolute machine path.
 - The combined test workspace is
-  `assets/plaza-example-workspace` (KGD documents at the root, `albums/` for
-  Workbench card configs, `kgs/` for raw RDF data, and KGV config JSON files at
-  the root).
+  `assets/plaza-example-workspace` (KGD Card Markdown at the root,
+  `albums/` for Workbench card configs, and KGV config JSON files at the
+  root). Raw card images/PDFs and RDF data stay under `assets/albums/` and
+  `assets/kgs/`.
 
 ## Acceptance criteria
 

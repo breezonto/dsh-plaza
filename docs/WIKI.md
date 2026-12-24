@@ -123,7 +123,8 @@ starts there with a
 **Workspace** shortcut. Ontology Documents uses it as its documents workspace,
 Workbench saves card configurations there, and Knowledge Graph reads its graph
 configuration files there; those config files can link raw RDF sources by
-absolute path or by a path relative to the config file.
+absolute path or by a path relative to the config file (for example raw sources
+kept beside the workspace under `assets/`).
 
 **Is the HTTP API authenticated?**
 Yes. `/api/plaza` is a `webServer` route with the default `auth: 'required'`, so
