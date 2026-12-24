@@ -125,6 +125,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    mounted only as the standalone Plaza main panel. It also projects
    `DSH Plaza | <active tab label>` (or `DSH Plaza` with no active tab) onto
    the browser tab title and follows tab switches and renames.
+   The canvas wrapper also exposes the open editor panel's effective overlay
+   width as `--dsw-plaza-editor-overlap` for providers that adapt their
+   layout to the remaining visible space (REQ-34).
 4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
    label left/right to reorder against a before/after drop indicator). The tab
    bar is mounted in the standalone Plaza header; its operations go through the

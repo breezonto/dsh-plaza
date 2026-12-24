@@ -151,6 +151,7 @@ window.__ModuleLoader__.load({
 
     const DETAIL_LANGUAGE_KEY = 'dsh-plaza.detailLanguage'
     const DETAIL_DEFAULT_LANGUAGE = 'en-US'
+    const PLAZA_EDITOR_RAIL_WIDTH = 34
     const DETAIL_LANGUAGES = [
       { value: 'en-US', label: 'English (US)' },
       { value: 'zh-Hans', label: 'Simplified Chinese' },
@@ -879,7 +880,7 @@ window.__ModuleLoader__.load({
     }
 
     const styles = h('style', null, `
-      .dsw-plaza-root { --dsw-plaza-editor-rail-width: 34px; position: relative; display: flex;
+      .dsw-plaza-root { --dsw-plaza-editor-rail-width: ${PLAZA_EDITOR_RAIL_WIDTH}px; position: relative; display: flex;
         flex-direction: column; flex: 1; min-height: 0; width: 100%; height: 100%;
         background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); overflow: hidden; }
       html[data-plaza-surface] [data-plaza-frame] { grid-template-columns: 0px minmax(0px, 1fr) 0px !important; }
@@ -1981,6 +1982,7 @@ window.__ModuleLoader__.load({
       const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
       const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
       const hideConfigSave = activeProvider !== null && activeProvider.hideConfigSave === true
+      const editorOverlap = editorOpen ? Math.max(0, editorWidth - PLAZA_EDITOR_RAIL_WIDTH) : 0
 
       // The shell's DocumentTitle projects the product title while a global
       // main panel is selected, so Plaza owns the browser title while its page
@@ -2349,10 +2351,13 @@ window.__ModuleLoader__.load({
                   : h('div', {
                       className: 'dsw-plaza-canvas',
                       ref: canvasRef,
-                      // Always reserve the rail gutter so provider content (for
-                      // example the centered document editor) keeps a stable
-                      // width while the editor folds and unfolds.
-                      style: { right: 'var(--dsw-plaza-editor-rail-width)' },
+                      // Always reserve the rail gutter so the provider canvas
+                      // keeps a stable width while the editor folds and
+                      // unfolds; providers adapt through the overlap variable.
+                      style: {
+                        right: 'var(--dsw-plaza-editor-rail-width)',
+                        '--dsw-plaza-editor-overlap': `${editorOverlap}px`,
+                      },
                       inert: chatOverlayActive && !messagesCollapsed ? 'inert' : undefined,
                     },
                       h(activeProvider.canvas, {

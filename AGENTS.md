@@ -198,9 +198,16 @@ pointer), rewritten on every state/config change.
   visible jitter and was removed (REQ-23). When folded, a right-edge
   `dsw-plaza-editor-rail` button (from the current top inset to the bottom)
   reopens it and the canvas wrapper
-  always reserves a 34px right gutter (not only while folded), keeping
-  provider content such as the centered document editor from resizing during
-  editor toggles (REQ-24).
+  always reserves a 34px right gutter (not only while folded), keeping the
+  canvas geometry stable during editor toggles (REQ-24). Providers that want
+  their content to follow the panel opt in through the overlap variable below.
+- **Editor overlap variable:** the `.dsw-plaza-canvas` wrapper sets
+  `--dsw-plaza-editor-overlap` to `0px` when the editor is folded and to
+  `max(0px, editorWidth - 34px)` while it is open. The 34px is the permanent
+  rail gutter the canvas already excludes, so the variable is the panel's
+  additional overlay into the provider canvas. KGD uses it to keep its
+  centered document editor in the remaining space and transition in sync
+  with the panel (REQ-34).
 - **Provider top inset:** a canvas provider can call
   `registerPanelInset(px)` (an optional provider contract callback) to tell
   Plaza where the right-side editor panel and rail should start. KGD measures
