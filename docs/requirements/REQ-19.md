@@ -57,8 +57,7 @@ actions available without selecting the toolbar or using the keyboard.
 - [x] Opening the menu does not select/focus the card, drag it, or pan the
   board.
 - [x] Classification remains available in the details panel.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

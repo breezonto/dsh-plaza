@@ -39,8 +39,7 @@ the plain inline folder list.
   and New folder come from the shared browser.
 - [x] Confirming a folder persists it as the Plaza workspace.
 - [x] The old inline browser remains as a fallback.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

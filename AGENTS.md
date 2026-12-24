@@ -116,7 +116,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | `docs/ARCHITECTURE.md` | Components, data flow, extension points. |
 | `docs/CARD_MODEL.md` | Card envelope, CD ids, shared context/search, external-reconciliation TODO, future KGV semantic view. |
 | `docs/DEVELOPMENT.md` | Setup, debug loop, dependent-plugin recipe. |
-| `docs/requirements/REQ-0.md` | Baseline requirements; `REQ-N.md` files here are the change log / feature proposals. |
+| `docs/requirements/REQ-0.md` | Current requirements index; detailed feature records in `REQ-N.md`, retired entries in `ARCHIVE.md`. |
 | `docs/WIKI.md` | FAQ, troubleshooting, glossary. |
 
 ## Storage schema (`$DSH_HOME/storages/plaza.json`)

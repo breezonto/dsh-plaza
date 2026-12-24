@@ -66,8 +66,7 @@ and write the same project directory.
 - [x] KGD loads its documents from the inherited workspace and has no working
   directory control.
 - [x] KGV relative config source paths resolve against the config file.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

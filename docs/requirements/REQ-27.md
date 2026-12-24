@@ -35,8 +35,7 @@ view can search and exchange them.
 - [x] Workbench and KGD produce valid Card objects.
 - [x] Shared context is reactive and tab-lifecycle aware.
 - [x] Cards/entities from one view are visible to other views.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

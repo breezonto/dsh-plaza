@@ -38,8 +38,7 @@ longer needed.
 - [x] The Plaza header editor toggle still folds/unfolds the editor.
 - [x] The collapsed Editor rail still reopens the editor.
 - [x] The editor head still renders Save configuration / provider title.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

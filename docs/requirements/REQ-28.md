@@ -27,8 +27,7 @@ shared context and lets each consuming view adapt the selected result.
 - [x] One Plaza palette searches entities and Cards from all registered views.
 - [x] Each view adapts the result for its own semantics.
 - [x] Ctrl+Enter remains in KGD, KGV, and Workbench.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

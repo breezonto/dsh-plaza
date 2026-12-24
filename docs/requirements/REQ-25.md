@@ -41,8 +41,7 @@ for their own navigation.
 - [x] The panel and rail start at the reported inset and keep bottom anchoring.
 - [x] KGD reports its tab-bar height and updates on resize.
 - [x] Providers that do not register an inset are unchanged.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

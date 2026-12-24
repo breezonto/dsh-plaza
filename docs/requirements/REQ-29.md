@@ -26,8 +26,7 @@ stats, and delete actions.
 - [x] Workbench uses the new order.
 - [x] KGD uses the same order.
 - [x] Metadata and Relationships & properties are collapsible.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

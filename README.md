@@ -22,7 +22,7 @@ records, metadata, and settings across chat sessions.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data flow, extension points.
 - [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) — Card envelope, `CD` ids, shared context/search, and future semantic-view/reconciliation design.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — install, debug loop, dependent-plugin recipe.
-- [`docs/requirements/REQ-0.md`](docs/requirements/REQ-0.md) — baseline requirements; `REQ-N.md` files are the change log.
+- [`docs/requirements/REQ-0.md`](docs/requirements/REQ-0.md) — current requirements; retired entries are summarized in [`ARCHIVE.md`](docs/requirements/ARCHIVE.md).
 - [`docs/WIKI.md`](docs/WIKI.md) — FAQ, troubleshooting, glossary.
 
 ## Features

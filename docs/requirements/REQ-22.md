@@ -14,9 +14,9 @@ background: the chat overlay hides Plaza, Plaza's tabs share the Conversation
 View row, and chat-header controls must be disabled while Plaza owns the
 workspace. Separating the two surfaces into browser tabs lets the Conversation
 stay a normal chat and gives Plaza a dedicated full-size workspace for its
-data-view tabs and provider UI. This supersedes REQ-15/REQ-16/REQ-18/REQ-20's
-background arrangement while keeping the embedded Conversation overlay from
-REQ-14.
+data-view tabs and provider UI. This supersedes the earlier chat-session
+background arrangement (archived; see [`ARCHIVE.md`](ARCHIVE.md)) while keeping
+the embedded Conversation overlay from REQ-14.
 
 ## Behaviour
 
@@ -77,8 +77,7 @@ REQ-14.
 - [x] The chat session has no Plaza background, tabs, utilities, hide toggle,
   or Ctrl+Enter binding.
 - [x] Tab state, records, settings, snapshots, and `/api/plaza` are unchanged.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

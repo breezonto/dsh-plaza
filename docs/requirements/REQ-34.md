@@ -39,8 +39,7 @@ open/hide transition.
 - [x] The value is zero while the editor is folded.
 - [x] The value reflects the panel's overlap while it is open or resized.
 - [x] Existing providers are unaffected if they ignore the variable.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

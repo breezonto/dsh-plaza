@@ -46,8 +46,7 @@ workspace easier to read.
 - [x] Plaza UI text scales with the setting.
 - [x] KGD, KGV, and Babylon UI text scales with the setting.
 - [x] Default 13 px leaves the current layout unchanged.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done

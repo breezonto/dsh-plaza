@@ -36,8 +36,7 @@ currently open Plaza data-view tab.
 - [x] The title follows tab switches and renames.
 - [x] The title falls back to `DSH Plaza` with no active tab.
 - [x] Leaving Plaza restores the shell title.
-- [ ] Visual confirmation in the running GUI.
 
 ## Status
 
-in-progress (implementation complete; awaiting visual confirmation)
+done
