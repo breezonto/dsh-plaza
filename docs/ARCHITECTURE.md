@@ -122,7 +122,9 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    rail remains and reopens it; the canvas wrapper always reserves that rail
    width (in both editor states) so the rail does not cover provider content
    and provider layouts do not reflow when the editor toggles. `PlazaView` is
-   mounted only as the standalone Plaza main panel.
+   mounted only as the standalone Plaza main panel. It also projects
+   `DSH Plaza | <active tab label>` (or `DSH Plaza` with no active tab) onto
+   the browser tab title and follows tab switches and renames.
 4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
    label left/right to reorder against a before/after drop indicator). The tab
    bar is mounted in the standalone Plaza header; its operations go through the
@@ -210,7 +212,11 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     Ontology Documents), its action buttons, canvas, editor, and settings all
     render inside that browser tab. The chat-session background, its View-row
     tab strip, chat-header utilities, Show/Hide chat toggle, Ctrl+Enter
-    binding, and per-session hidden maps were removed (REQ-22).
+    binding, and per-session hidden maps were removed (REQ-22). While the
+    Plaza page is mounted, its browser tab title is owned by Plaza; the shell's
+    `DocumentTitle` forces the product title for any global main panel, so
+    Plaza watches for that overwrite and reasserts its title until the panel
+    unmounts.
 
 ## Card model, shared context, and search
 

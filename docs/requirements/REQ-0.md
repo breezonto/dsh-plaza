@@ -40,6 +40,7 @@
 | 29 | Design the future KGV semantic view of Cards and external (e.g. Wikidata) reconciliation without implementing it yet. | 📝 (REQ-30, docs/CARD_MODEL.md) |
 | 30 | Provide a single Plaza-level workspace setting that dependent views inherit; saved configurations, the Open dialog, KGD documents, Workbench card configurations, and KGV configuration files use it. | ✅ (REQ-31) |
 | 31 | Use the chat-session workspace picker's directory browser for the Plaza settings workspace explorer. | ✅ (REQ-32) |
+| 32 | Show `DSH Plaza \| <active tab name>` in the browser tab while the Plaza page is open, following tab switches and renames. | ✅ (REQ-33) |
 
 ## Non-functional requirements
 

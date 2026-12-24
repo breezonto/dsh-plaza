@@ -94,6 +94,14 @@ left-sidebar panel entry; the standalone main panel is its surface.
     `0px minmax(0px, 1fr) 0px`. The sidebar stays mounted (no state loss) and
     returns when Plaza is no longer the active panel. The attribute/marks are
     scoped to the Plaza panel, so the chat tab keeps its normal left sidebar.
+11. **Browser tab title.** The shell's `DocumentTitle` sets the product title
+    while any global `main` panel is selected, and exposes no slot for a panel
+    title. While `PlazaPage` is mounted, Plaza therefore projects
+    `DSH Plaza | <active tab label>` (or `DSH Plaza` when no tab is active)
+    onto `document.title`, watches `document.head` for the shell overwriting
+    it on panel transitions, and restores the observed shell title when it
+    leaves. The title follows tab switches and renames; settings keeps the
+    active tab's label.
 
 ## Where things live
 

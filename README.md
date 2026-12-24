@@ -83,8 +83,9 @@ records, metadata, and settings across chat sessions.
   the canvas/editor below show the active provider. Dependent plugins' data
   views (for example **Workbench**, **Knowledge Graph**, **3D models**, and
   **Ontology Documents**) appear as tabs and render their UI in this same
-  browser tab. The chat session is no longer a Plaza background and the
-  chat header has no Plaza controls.
+  browser tab. The browser tab title is `DSH Plaza | <active tab name>` and
+  follows tab switches and renames. The chat session is no longer a Plaza
+  background and the chat header has no Plaza controls.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   provider's editor (for Workbench, the selected-node details); toggle it with
   the panel icon in the Plaza header.

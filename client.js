@@ -1249,6 +1249,14 @@ window.__ModuleLoader__.load({
       return provider?.label || tab.providerId
     }
 
+    const PLAZA_BROWSER_TITLE = 'DSH Plaza'
+
+    /** Browser tab title for the currently active Plaza data-view tab. */
+    function plazaBrowserTitle(tab, providers) {
+      if (tab === null) return PLAZA_BROWSER_TITLE
+      return `${PLAZA_BROWSER_TITLE} | ${resolveTabLabel(tab, providers)}`
+    }
+
     // ---- Plaza tab state -------------------------------------------------
     // The standalone Plaza Surface edits one persisted tab set. The store is
     // module-level so every Plaza mount in this browser tab shares it.
@@ -1973,6 +1981,32 @@ window.__ModuleLoader__.load({
       const activeTab = validTabs.find((tab) => tab.id === displayActiveId) ?? null
       const activeProvider = activeTab === null ? null : (providers.find((provider) => provider.id === activeTab.providerId) ?? null)
       const hideConfigSave = activeProvider !== null && activeProvider.hideConfigSave === true
+
+      // The shell's DocumentTitle projects the product title while a global
+      // main panel is selected, so Plaza owns the browser title while its page
+      // is mounted. Watch for the shell overwriting it on panel transitions.
+      const browserTitle = plazaBrowserTitle(activeTab, providers)
+      React.useEffect(() => {
+        let fallback = document.title === browserTitle ? null : document.title
+        let observer = null
+        const apply = () => {
+          if (document.title === browserTitle) return
+          fallback = document.title
+          document.title = browserTitle
+        }
+        apply()
+        if (typeof MutationObserver === 'function') {
+          observer = new MutationObserver(apply)
+          observer.observe(document.head, { childList: true, subtree: true, characterData: true })
+        }
+        return () => {
+          if (observer !== null) observer.disconnect()
+          // Leave the shell's own title in place when it already replaced
+          // Plaza's; otherwise restore the title observed before Plaza.
+          if (document.title === browserTitle && fallback !== null) document.title = fallback
+        }
+      }, [browserTitle])
+
       React.useEffect(() => {
         plazaShared.pruneTabs(tabs.map((tab) => tab.id))
       }, [tabs])
