@@ -42,7 +42,7 @@ configuration without scattering toggles.
   the `state` table under the `settings` key, and read/written over
   `GET/PUT /api/plaza/settings`. The default path is
   `join(process.env.DSH_HOME || ~/.dsh, 'plaza-snapshots')`.
-- **Extensible settings layout.** `SETTINGS_SCHEMA` in `client.js` is an array of
+- **Extensible settings layout.** `SETTINGS_SCHEMA` in `src/client.js` is an array of
   `{ id, title, fields: [{ key, label, description, kind, placeholder }] }`;
   future settings add entries instead of writing new page markup.
 

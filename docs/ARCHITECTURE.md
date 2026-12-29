@@ -7,7 +7,7 @@ Plaza is a DSH **bundle**: a package whose `package.json` declares
 and a self-contained browser half. Dependent plugins extend it on both sides.
 
 ```
-browser (client.js)                          Host process
+browser (src/client.js)                          Host process
 ┌──────────────────────────────────────┐    ┌──────────────────────────────────────┐
 │ main panel "plaza"                   │    │ plaza Service                        │
 │   PlazaView                          │    │  ├─ provider registry                │
@@ -72,7 +72,12 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      - `POST /api/plaza/config` → save a configuration `{ config }` into the
        workspace → `{ path }`
 
-### Browser half — `client.js`
+### Browser half — `src/client.js`
+
+The browser entry loads pure package-local chunks with `require.async`. The
+Workbench card/album domain currently lives in `src/client.workbench.js`; the
+entry injects Plaza's Card helpers and layout constants, then shares one domain
+instance between the Workbench canvas and detail panel.
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
    - `register({ id, label, canvas, editor, openable, hideConfigSave })` — dependent Client
@@ -212,7 +217,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 
 ## Card model, shared context, and search
 
-`client.js` defines the Card envelope and the session-scoped shared registry
+`src/client.js` defines the Card envelope and the session-scoped shared registry
 (full spec in `docs/CARD_MODEL.md`):
 
 ```
@@ -277,7 +282,7 @@ PlazaView
 ## Service `inject`
 
 - Host `index.js`: `['storage', 'webServer']`.
-- Client `client.js`: `['slots', 'layout', 'remote',
+- Client `src/client.js`: `['slots', 'layout', 'remote',
   'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace']`
   (the
   `plazaClient` service is provided, not consumed).
@@ -292,8 +297,12 @@ PlazaView
   a `serialize` function via the `registerSerialize` prop so the "Save
   configuration" button captures the plugin's full current state (not just the
   persisted record).
-- **New settings:** add a section/field to `SETTINGS_SCHEMA` in `client.js` and
+- **New settings:** add a section/field to `SETTINGS_SCHEMA` in `src/client.js` and
   read/write it in the Host `getSettings`/`putSettings`.
+- **New Workbench domain logic:** add pure helpers to `src/client.workbench.js`
+  (no React, no `require`, no dynamic `import()`), expose them through
+  `createWorkbenchDomain`, and update the canvas/detail panel consumers in
+  `src/client.js`. Touch `src/client.js` whenever the chunk changes.
 - **New persistence shape:** add a table to the `UNIT` descriptor in `index.js`
   and expose it on the route.
 

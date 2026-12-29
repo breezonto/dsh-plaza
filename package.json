@@ -6,11 +6,11 @@
   "description": "External data router and previewer: a base plugin that hosts data views from dependent plugins in a standalone Plaza browser tab, persists their records across sessions, and provides their shared workspace, Card model, and shared search.",
   "exports": {
     ".": "./index.js",
-    "./client": "./client.js",
+    "./client": "./src/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg"],
+  "files": ["index.js", "src/client.js", "src/client.workbench.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs"],
   "engines": {
     "dsh": "^0.3.0-rc.1"
   },

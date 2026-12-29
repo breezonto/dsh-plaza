@@ -38,7 +38,7 @@ file explorer gives it a source of files.
 ## Design notes / constraints
 
 - **Ported from dsh-library.** `ImageCanvas` (pan/zoom board) and `FileTree`
-  (file explorer) were moved into `client.js` and re-prefixed (`dsw-plaza-*`),
+  (file explorer) were moved into `src/client.js` and re-prefixed (`dsw-plaza-*`),
   with the markdown/JSON/CSV/PDF renderers and save-to-disk left out.
 - **File listing uses a persistent terminal shell** (`ls -1p --color=never`),
   because there is no client API that lists arbitrary folders; file bytes are

@@ -160,7 +160,8 @@ it only answers the authenticated page; unauthenticated requests get 401.
 
 - **Bundle** — a DSH plugin package (`package.json` with `dsh.bundle.patch`).
 - **Host half** — `index.js`, runs in the Node host process.
-- **Client half / browser half** — `client.js`, runs in the Web page.
+- **Client half / browser half** — `src/client.js`, runs in the Web page. The
+  pure Workbench domain is the lazy `src/client.workbench.js` chunk.
 - **Provider** — a dependent plugin's contribution: metadata + `transform` (Host)
   and `canvas`/`editor` (Client).
 - **Tab** — one open data view instance (`{ id, providerId, label }`); its record

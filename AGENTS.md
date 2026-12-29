@@ -109,7 +109,8 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | File | Purpose |
 |---|---|
 | `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
-| `client.js` | Browser half: `plazaClient` registry + the standalone Plaza main panel, Open Plaza sidebar action, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
+| `src/client.js` | Browser half: `plazaClient` registry + the standalone Plaza main panel, Open Plaza sidebar action, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
+| `src/client.workbench.js` | Package-local chunk: pure Workbench card/album layout, migration, and import-preparation logic. Loaded lazily by `src/client.js`. |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
 | `package.json` | Manifest (`dsh.bundle.patch` + `dsh.client` + `engines.dsh`). |
 | `locale/*.json` | Display metadata (`meta.title` / `meta.description`). |
@@ -282,7 +283,7 @@ pointer), rewritten on every state/config change.
   `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
   `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`,
   `getConfigInfo`/`saveConfig({ config })`.
-- **After any `client.js`/`package.json`/`index.js` change:** `plugin_manager`
+- **After any `src/client.js`/`package.json`/`index.js` change:** `plugin_manager`
   `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
   verify with `cordis_inspect` `Slots.listSubTree` that `main` has the keyed
   `plaza` entry, `sidebar.panellist` has no Plaza entry,
@@ -291,3 +292,5 @@ pointer), rewritten on every state/config change.
   `conversation.session.header.views.trailing`,
   `conversation.session.header.utilities`) have no Plaza entry. Hard-refresh
   the page if the client half did not reload.
+- **After a `src/client.workbench.js`-only change:** also touch `src/client.js`
+  so the entry rev bumps and the browser refetches the changed chunk.

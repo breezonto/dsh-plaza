@@ -25,7 +25,7 @@ albums, overlays, and the selected-node inspector).
 ## Acceptance criteria
 
 - [x] The `canvas` provider label is **Workbench** in both `index.js` and
-  `client.js`.
+  `src/client.js`.
 - [x] Existing persisted `PureRef` tabs render as **Workbench** without manual
   renaming, including numbered duplicates.
 - [x] The migration runs once and does not rewrite a custom tab name after it.

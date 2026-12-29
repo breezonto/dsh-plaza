@@ -40,7 +40,7 @@ configuration file and a single record of which tabs are open and active.
 - Host side (`index.js`): `saveConfig(input)` and `writeTabsJson()`, plus
   `GET /api/plaza/config` and `POST /api/plaza/config`. Config pointers live
   under `state.configPaths` in the storage unit.
-- Client side (`client.js`): `api.getConfigInfo` / `api.saveConfig`; the
+- Client side (`src/client.js`): `api.getConfigInfo` / `api.saveConfig`; the
   editor-head save row writes into the shared workspace and no longer hosts a
   path browser or file tree.
 - The built-in `canvas` (Workbench) provider registers a serializer returning

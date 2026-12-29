@@ -165,12 +165,13 @@ Plaza is a bundle with a Host half and a browser half.
   snapshots, and a **snapshot writer** (writes the decoded PNG to the output
   directory). Settings are `{ workspace, outputPath, fontSize }`; saved tab
   configurations always land in the shared workspace.
-- **Browser half** (`client.js`) — the `plazaClient` registry (dependent Client
+- **Browser half** (`src/client.js`) — the `plazaClient` registry (dependent Client
   plugins call `register` with `canvas`/`editor` React components), plus the
   standalone `main` panel (`key: 'plaza'`) and the **Open Plaza** sidebar
   action. The shared view renders its own tab strip, the active data view's
   canvas, the editor overlay, the snapshot/settings controls, and the settings
-  page.
+  page. Pure Workbench card/album data logic is split into the package-local
+  `src/client.workbench.js` chunk and loaded lazily by the entry.
 
 ## Known limitations
 

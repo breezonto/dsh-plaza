@@ -17,11 +17,14 @@
 The bundle is a local linked install, so file changes reload without a full
 restart:
 
-1. Edit `index.js`, `client.js`, `package.json`, locale files, or the patch.
+1. Edit `index.js`, `src/client.js`, `src/client.workbench.js`, `package.json`,
+   locale files, or the patch.
 2. Re-compose the plugin: `plugin_manager` `set_plugin`,
    `target: 'include:plaza'`, `enabled: true`. (`application: applied` is the
    authoritative signal.)
-3. Verify registration live: `cordis_inspect` → `Slots.listSubTree`,
+3. If only `src/client.workbench.js` changed, touch `src/client.js` so the
+   entry rev bumps and the browser refetches the chunk.
+4. Verify registration live: `cordis_inspect` → `Slots.listSubTree`,
    `{ root: 'main' }` (expect the keyed `plaza` entry) and
    `{ root: 'sidebar.panellist' }` (expect no Plaza entry). Check
    `{ root: 'sidebar.session.action' }` for `id: 'plaza-open'`, and confirm
@@ -219,10 +222,13 @@ see [`CARD_MODEL.md`](CARD_MODEL.md) for the full contract.
 
 ## Coding rules
 
-- The client half is a single `window.__ModuleLoader__.load` factory; keep
-  everything inside it. Only the shared platform modules
+- The entry and each package-local chunk are separate
+  `window.__ModuleLoader__.load` factories; keep each self-contained. Only the shared platform modules
   (`require('react')`, plus `require('react-dom')` for card action menu
   portals) are allowed.
+- Pure Workbench data logic belongs in `src/client.workbench.js`; keep that
+  chunk React-free and load it with `require.async('./client.workbench.js')`
+  from the entry. Touch `src/client.js` after chunk-only changes.
 - Register resources inside `apply`/the Service constructor via
   `ctx.effect(...)` and return disposers.
 - Build all markup with `React.createElement` (no JSX) and the theme tokens
