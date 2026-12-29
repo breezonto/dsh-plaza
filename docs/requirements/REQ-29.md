@@ -6,25 +6,27 @@ Unify the Workbench and Ontology Documents right-panel structure.
 
 ## Behaviour
 
-Both panels use this top-to-bottom first-level order:
+Both panels use collapsible **Metadata** then collapsible **Relationships &
+properties** in this top-to-bottom order:
 
-1. **Card data** — custom data, always visible.
-2. **Metadata** — collapsible.
-3. **Relationships & properties** — collapsible.
+1. **Metadata** — collapsible.
+2. **Relationships & properties** — collapsible.
 
-For Workbench, Card data is the picture + caption, metadata contains the Card
+Workbench additionally shows its always-visible **Card data** (picture + caption)
+above Metadata. Its metadata contains the Card
 ID/album/card id/page/classification/image/position fields, and relationships
 & properties contains relationships plus label/mode/score/etc.
 
-For KGD, Card data is the Markdown source, metadata contains the title, file,
-Card ID, working directory, and entity metadata, and relationships & properties
-contains document references/backlinks, Card relationships, workspace/graph
-stats, and delete actions.
+KGD no longer renders a read-only Markdown source box in the right panel; the
+Markdown body is edited in the main editor. Its metadata contains the title,
+file, Card ID, and entity metadata, and relationships & properties contains
+document references/backlinks, Card relationships, workspace/graph stats, and
+delete actions.
 
 ## Acceptance criteria
 
-- [x] Workbench uses the new order.
-- [x] KGD uses the same order.
+- [x] Workbench uses Card data → Metadata → Relationships & properties.
+- [x] KGD uses Metadata → Relationships & properties.
 - [x] Metadata and Relationships & properties are collapsible.
 
 ## Status

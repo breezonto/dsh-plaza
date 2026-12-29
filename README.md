@@ -43,7 +43,7 @@ records, metadata, and settings across chat sessions.
   footer expands/collapses. Each card's top-left caption and page provenance
   read like `p0019-01 [page19]`, and its top-right `···` menu offers copy and
   delete actions. The
-  right-side panel follows the unified **Card data → Metadata → Relationships &
+  right-side panel follows the **Card data → Metadata → Relationships &
   properties** order (the last two collapsible). Each card box is a **Card**
   (`metadata.cardType = "workbench-card"`) with its picture/caption in `data`
   and its layout in `data.layout`; Shift/Ctrl-click (or

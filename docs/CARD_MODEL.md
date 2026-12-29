@@ -147,13 +147,14 @@ adapts what it receives:
 
 ## Unified right-panel layout
 
-Workbench and Ontology Documents use the same top-level order:
+Workbench and Ontology Documents share this collapsible top-level order:
 
-1. **Custom data** — always visible.
-   - Workbench: picture/caption.
-   - Ontology Documents: Markdown source.
-2. **Metadata** — collapsible.
-3. **Relationships & properties** — collapsible.
+1. **Metadata** — collapsible.
+2. **Relationships & properties** — collapsible.
+
+Workbench also shows its always-visible **Card data** (picture/caption) above
+Metadata. Ontology Documents edits its Markdown body in the main editor and
+does not repeat it in the right panel.
 
 The right panel remains owned by Plaza; providers keep their own metadata and
 relationship renderers inside the same section order.

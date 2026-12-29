@@ -242,9 +242,10 @@ pointer), rewritten on every state/config change.
   `Ctrl+Enter`/`Meta+Enter` and adapt the selected result; KGD inserts
   references, KGV overlays nodes, Workbench selects a board card. The palette
   UI/CSS lives in Plaza, not in a dependent plugin (REQ-28).
-- **Unified right panel:** Workbench and KGD order their right-panel content as
-  custom data, then collapsible Metadata, then collapsible Relationships &
-  properties (REQ-29).
+- **Unified right panel:** Workbench starts with custom Card data, then
+  collapsible Metadata, then collapsible Relationships & properties; KGD
+  starts with collapsible Metadata then collapsible Relationships & properties
+  (REQ-29).
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus
