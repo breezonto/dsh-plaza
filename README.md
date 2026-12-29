@@ -25,7 +25,7 @@ per-tab records, metadata, and settings across sessions.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data flow, extension points.
 - [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) — Card envelope, `CD` ids, shared context/search, and future semantic-view/reconciliation design.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — install, debug loop, dependent-plugin recipe.
-- [`docs/requirements/REQ-0.md`](docs/requirements/REQ-0.md) — current requirements; retired entries are summarized in [`ARCHIVE.md`](docs/requirements/ARCHIVE.md).
+- [`docs/requirements/REQ-0.md`](docs/requirements/REQ-0.md) — the current requirements, constraints, and roadmap.
 - [`docs/WIKI.md`](docs/WIKI.md) — FAQ, troubleshooting, glossary.
 
 ## Features
@@ -108,6 +108,13 @@ per-tab records, metadata, and settings across sessions.
   chat-session workspace pane's **Add workspace** flow. Dependent views
   inherit the workspace from Plaza instead of
   keeping their own working-directory setting.
+- **Composer file references** — the shared **Workspace** is mounted into the
+  message composer's `@` → **Files & folders** menu as a folder. Press Tab (or
+  the row's drill affordance) to descend one directory level at a time; nested
+  files are not flattened into the global file-name search. Plaza paths insert
+  as absolute `@...` references. Hidden entries, excluded build/dependency
+  directories, and symlinks are not offered. The mount follows the configured
+  workspace and deduplicates overlapping Session workspaces.
 - **Cross-session persistence** — tabs, records, metadata, and settings are
   stored in the DSH storage backend (`$DSH_HOME/storages/plaza.json`).
 - **Abstract transform contract** — each provider implements
@@ -119,6 +126,9 @@ per-tab records, metadata, and settings across sessions.
 - DeepSeek Harness `^0.3.0-rc.1`.
 - The Web GUI (the plugin is a browser bundle), the `storage` backend, and the
   `webServer` service (all ship with DSH).
+- DSH's `fileReferences` service for the composer's `@` mount (ships with the
+  Web GUI). Without it Plaza still runs; only the Plaza file-reference mount is
+  absent.
 - DSH's standard `main` keyed slot and `sidebar.session.action` HOC slot (both
   ship with the current Web UI; no special DSH branch is required).
 

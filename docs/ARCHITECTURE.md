@@ -61,6 +61,13 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    - `writeTabsJson()` — writes `$DSH_HOME/plaza-tabs.json`, the shared mirror
      of the Tab Manager state (active-tab pointer + one entry per open tab with
      its last config pointer). Called after every state/config change.
+   - File-reference mount — `host/file-reference.js` wraps the mounted DSH
+     `fileReferences` provider's `list` and appends candidates from the shared
+     workspace. It offers the Plaza root for a bare query and lists exactly one
+     directory level when the user drills into a path; it does not flatten
+     nested files into the global search. Listings use absolute paths and
+     remove duplicates when the Session workspace overlaps. The wrapper
+     restores the provider method on unload.
    - `route()` — a `webServer` prefix route `/api/plaza` (auth `required`):
      - `GET /api/plaza` → `{ providers, state }`
      - `PUT /api/plaza/state` → persists the tab state
@@ -132,7 +139,7 @@ instance between the Workbench canvas and detail panel.
    the browser tab title and follows tab switches and renames.
    The canvas wrapper also exposes the open editor panel's effective overlay
    width as `--dsw-plaza-editor-overlap` for providers that adapt their
-   layout to the remaining visible space (REQ-34).
+   layout to the remaining visible space.
 4. **`Tab` / `PlazaTabBar`** — the inline tab (double-click to rename, drag a
    label left/right to reorder against a before/after drop indicator). The tab
    bar is mounted in the standalone Plaza header; its operations go through the
@@ -165,7 +172,7 @@ instance between the Workbench canvas and detail panel.
      when that page loads, the `main` registration selects `plaza` through
      `ctx.layout`.
    - No conversation background, View-row trailing, or chat-header utility
-     slot is registered (REQ-22 removed the chat-session background).
+     slot is registered (the chat-session background was removed).
 11. **Workbench Card boxes** — `InfiniteCanvasView` renders `record.images`
     (plain board images) and `record.cards` (Card objects). Opening a
     `cards.json` (via the **Open** dialog or drag/drop) reads the album
@@ -209,7 +216,7 @@ instance between the Workbench canvas and detail panel.
     Ontology Documents), its action buttons, canvas, editor, and settings all
     render inside that browser tab. The chat-session background, its View-row
     tab strip, chat-header utilities, Show/Hide chat toggle, Ctrl+Enter
-    binding, and per-session hidden maps were removed (REQ-22). While the
+    binding, and per-session hidden maps were removed. While the
     Plaza page is mounted, its browser tab title is owned by Plaza; the shell's
     `DocumentTitle` forces the product title for any global main panel, so
     Plaza watches for that overwrite and reasserts its title until the panel

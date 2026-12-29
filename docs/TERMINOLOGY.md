@@ -111,6 +111,5 @@ repository documents, UI copy, and commit messages.
 - Refer to the example data as the shared example Plaza workspace
   (`assets/plaza-example-workspace` in the DSH workspace), not as a plugin-local
   directory.
-- Keep feature requirements in `docs/requirements/REQ-N.md`; keep current
-  behavior in `docs/requirements/REQ-0.md`, and mark superseded behavior as
-  historical in the record that described it.
+- Keep current behavior, constraints, and roadmap in the single
+  `docs/requirements/REQ-0.md`; git history holds superseded requirements.

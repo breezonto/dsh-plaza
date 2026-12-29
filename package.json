@@ -1,16 +1,19 @@
 {
   "name": "@local/dsh-plaza",
-  "version": "1.10.1",
+  "version": "1.11.1",
   "private": true,
   "type": "module",
   "description": "External data router and previewer: a base plugin that hosts data views from dependent plugins in a standalone Plaza browser tab, persists their records across sessions, and provides their shared workspace, Card model, and shared search.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./src/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
-  "files": ["index.js", "src/client.js", "src/client.workbench.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs"],
+  "files": ["index.js", "host/file-reference.js", "src/client.js", "src/client.workbench.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs"],
   "engines": {
     "dsh": "^0.3.0-rc.1"
   },

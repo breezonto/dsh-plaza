@@ -12,11 +12,12 @@
  *     read/write those records and the tab state, and to ask a provider for its
  *     corpora text.
  */
-import { Service } from '@deepseek-ai/cordis'
+import { Service, symbols } from '@deepseek-ai/cordis'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { randomInt } from 'node:crypto'
 import { dirname, join, resolve } from 'node:path'
 import { homedir } from 'node:os'
+import { mountPlazaFileReferences } from './host/file-reference.js'
 
 /**
  * One KV unit. `records` holds one record per tab (keyed by tab id; for the
@@ -160,6 +161,21 @@ export default class Plaza extends Service {
     ctx.effect(() => () => {
       if (this.unit !== null) void this.unit.then((unit) => unit.close())
     }, 'plaza: close storage unit')
+    ctx.inject(['fileReferences'], (scope) => {
+      const offered = scope.fileReferences
+      const service = offered[symbols.original] ?? offered
+      const mount = mountPlazaFileReferences({
+        service,
+        getWorkspace: () => this.getWorkspace(),
+        getSessionCwd: async (agent, signal) => {
+          const workingDirectory = scope.get('workingDirectory')
+          if (workingDirectory !== undefined) return workingDirectory.ensure(agent, signal)
+          return agent?.session?.header?.cwd
+        },
+        logger: ctx.logger,
+      })
+      scope.effect(() => () => mount.dispose(), 'plaza: mount file references')
+    })
   }
 
   /** Open (once) the storage unit the records live in. */

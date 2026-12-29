@@ -109,6 +109,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | File | Purpose |
 |---|---|
 | `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
+| `host/file-reference.js` | Host-side file-reference mount: appends Plaza workspace candidates to DSH's `@` file completion. |
 | `src/client.js` | Browser half: `plazaClient` registry + the standalone Plaza main panel, Open Plaza sidebar action, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
 | `src/client.workbench.js` | Package-local chunk: pure Workbench card/album layout, migration, and import-preparation logic. Loaded lazily by `src/client.js`. |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
@@ -119,7 +120,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | `docs/CARD_MODEL.md` | Card envelope, CD ids, shared context/search, external-reconciliation TODO, future KGV semantic view. |
 | `docs/DEVELOPMENT.md` | Setup, debug loop, dependent-plugin recipe. |
 | `docs/TERMINOLOGY.md` | Shared vocabulary and documentation conventions for Plaza and its dependent plugins. |
-| `docs/requirements/REQ-0.md` | Current requirements index; detailed feature records in `REQ-N.md`, retired entries in `ARCHIVE.md`. |
+| `docs/requirements/REQ-0.md` | The sole current requirements, constraints, and roadmap record. |
 | `docs/WIKI.md` | FAQ, troubleshooting, glossary. |
 | `../SKILL.md` | Orchestration and installation guide for the Plaza plugin family. |
 
@@ -195,15 +196,24 @@ pointer), rewritten on every state/config change.
   shows the workspace read-only and has no per-tab path input. KGD treats the
   workspace as its documents workspace, Workbench as its card-configuration
   directory, and KGV config files in it may reference raw source data by
-  path outside the workspace (REQ-31, REQ-32).
+  path outside the workspace.
+- **Composer file references:** `host/file-reference.js` mounts the shared
+  workspace into the message composer's `@` → **Files & folders** completion.
+  It wraps the active DSH `fileReferences` provider's `list`, appends the Plaza
+  workspace folder (and its one-level directory listings when drilled) to the
+  Session candidates, and deduplicates overlapping roots. Plaza paths are
+  absolute. It does not index or fuzzy-search the Plaza tree; navigation is
+  directory-by-directory through Tab/drill. The wrapper restores the provider's
+  original `list` when Plaza unloads. The Host path is not part of the Client
+  half.
 - **Editor toggle:** the Plaza header's editor icon is the only fold/unfold
   control (providers using `hideConfigSave` get a compact titled head). The
   editor head has no fold button; a previous in-panel fold button caused
-  visible jitter and was removed (REQ-23). When folded, a right-edge
+  visible jitter and was removed. When folded, a right-edge
   `dsw-plaza-editor-rail` button (from the current top inset to the bottom)
   reopens it and the canvas wrapper
   always reserves a 34px right gutter (not only while folded), keeping the
-  canvas geometry stable during editor toggles (REQ-24). Providers that want
+  canvas geometry stable during editor toggles. Providers that want
   their content to follow the panel opt in through the overlap variable below.
 - **Editor overlap variable:** the `.dsw-plaza-canvas` wrapper sets
   `--dsw-plaza-editor-overlap` to `0px` when the editor is folded and to
@@ -211,27 +221,27 @@ pointer), rewritten on every state/config change.
   rail gutter the canvas already excludes, so the variable is the panel's
   additional overlay into the provider canvas. KGD uses it to keep its
   centered document editor in the remaining space and transition in sync
-  with the panel (REQ-34).
+  with the panel.
 - **Provider top inset:** a canvas provider can call
   `registerPanelInset(px)` (an optional provider contract callback) to tell
   Plaza where the right-side editor panel and rail should start. KGD measures
   its document tab row and reports its height so the panel starts below the
-  row and does not cover it; the inset is recalculated on resize
-  (REQ-25). The panel height stays `body height - inset`.
+  row and does not cover it; the inset is recalculated on resize. The panel
+  height stays `body height - inset`.
 - **Font size setting:** the Plaza settings page has an **Appearance** section
   with a **Font size (px)** number field (10–18, default 13). The value sets
   `--dsw-plaza-font-size` and `--dsw-plaza-font-scale` (fontSize / 13) on the
   Plaza root and `document.documentElement`. Plaza and dependent plugins scale
   their `font-size`/`line-height` declarations with
   `calc(<px> * var(--dsw-plaza-font-scale, 1))`; new dependent-plugin styles
-  should follow that pattern so the setting affects them too (REQ-26).
+  should follow that pattern so the setting affects them too.
 - **Card model:** `plaza.cards.createId()` / `plaza.createCardId()` return
   `CD` + an 8-digit serial. `plaza.cards.create/normalize` enforce the Card
   envelope `{ id, metadata, relationships, data }`; `plaza.cards.hash`
   fingerprints the content. Card metadata carries `cardType`, `label`,
   timestamps, a hash, and the reserved `externalIds` map (TODO reconciliation).
   The Host half also exposes `ctx.plaza.createCardId()`. See
-  [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) (REQ-27).
+  [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md).
 - **Workbench Cards:** each Workbench card box is a Card with
   `metadata.cardType = "workbench-card"`; `data` holds `layout`, `picture`,
   and `caption`; legacy card boxes are migrated on read and persisted. Image
@@ -240,16 +250,15 @@ pointer), rewritten on every state/config change.
   cards, entities })` replaces that source's reactive payload. Plaza prunes
   sources when their `tabId` leaves the open tab list; hidden tabs keep their
   payload so a KGV entity or Workbench card stays searchable in another view.
-  API: `getCard`, `getEntity`, `search`, `subscribe`, `getSnapshot` (REQ-27).
+  API: `getCard`, `getEntity`, `search`, `subscribe`, `getSnapshot`.
 - **Shared search palette:** `plaza.search.open({ anchor, onSelect })` renders
   the Plaza-owned palette (All / Entities / Cards / Classes). Views keep
   `Ctrl+Enter`/`Meta+Enter` and adapt the selected result; KGD inserts
   references, KGV overlays nodes, Workbench selects a board card. The palette
-  UI/CSS lives in Plaza, not in a dependent plugin (REQ-28).
+  UI/CSS lives in Plaza, not in a dependent plugin.
 - **Unified editor panel:** Workbench starts with custom Card data, then
   collapsible Metadata, then collapsible Relationships & properties; KGD
-  starts with collapsible Metadata then collapsible Relationships & properties
-  (REQ-29).
+  starts with collapsible Metadata then collapsible Relationships & properties.
 - **Standalone Plaza tab:** a keyed `main` panel (`key: 'plaza'`) renders
   `PlazaPage` → `PlazaView`. The `sidebar.session.action` HOC (`id:
   'plaza-open'`, order `0`) renders the shell's New Session `children` plus
@@ -262,10 +271,9 @@ pointer), rewritten on every state/config change.
   active-tab pointer, and boot flag. Dependent plugins' tabs and canvases
   appear in this browser tab through the unchanged `plazaClient` registration.
   The bottom-left composer toggle and embedded Conversation overlay were
-  removed (REQ-14 retired); Plaza hosts no chat surface. The chat-session
+  removed; Plaza hosts no chat surface. The chat-session
   background, the View-row trailing tab strip, chat-header Plaza utilities,
-  **Show chat** / **Hide chat**, and the Ctrl+Enter toggle were removed
-  (REQ-22).
+  **Show chat** / **Hide chat**, and the Ctrl+Enter toggle were removed.
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can
@@ -283,7 +291,7 @@ pointer), rewritten on every state/config change.
   `getTab`/`putTab`/`deleteTab`, `transform(providerId, record)`,
   `getSettings`/`putSettings`, `saveSnapshot(dataUrl)`,
   `getConfigInfo`/`saveConfig({ config })`.
-- **After any `src/client.js`/`package.json`/`index.js` change:** `plugin_manager`
+- **After any `src/client.js`/`package.json`/`index.js`/`host/*.js` change:** `plugin_manager`
   `set_plugin` with `target: 'include:plaza'`, `enabled: true` to recompose;
   verify with `cordis_inspect` `Slots.listSubTree` that `main` has the keyed
   `plaza` entry, `sidebar.panellist` has no Plaza entry,
