@@ -4,13 +4,13 @@
 
 Let a canvas provider report a top inset (in pixels) so the Plaza right-side
 editor panel and its collapsed rail start below that inset. KGD reports the
-height of its document tab bar, preventing the editor panel from covering the
-tab bar and its **+** button.
+height of its document tab row, preventing the editor panel from covering the
+document tab row and its **+** button.
 
 ## Motivation
 
 The editor panel is an overlay anchored to `top: 0` of the Plaza body. KGD's
-document tab bar is at the top of the canvas, so the open editor panel covered
+document tab row is at the top of the canvas, so the open editor panel covered
 its right side (tabs and **+**). Providers need a way to reserve a top strip
 for their own navigation.
 
@@ -39,7 +39,7 @@ for their own navigation.
 
 - [x] Canvas providers receive `registerPanelInset`.
 - [x] The panel and rail start at the reported inset and keep bottom anchoring.
-- [x] KGD reports its tab-bar height and updates on resize.
+- [x] KGD reports its document tab row height and updates on resize.
 - [x] Providers that do not register an inset are unchanged.
 
 ## Status

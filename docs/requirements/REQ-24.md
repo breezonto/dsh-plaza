@@ -16,7 +16,7 @@ through the editor overlap variable instead (REQ-34).
 
 - The Plaza canvas wrapper keeps `right: var(--dsw-plaza-editor-rail-width)`
   in both the editor-open and editor-folded states.
-- Toggling the right-side editor changes only the editor overlay/rail; provider
+- Toggling the editor panel changes only the editor overlay/rail; provider
   canvas content keeps the same layout width.
 - Providers that want their content to adapt to the visible space use
   `--dsw-plaza-editor-overlap` (KGD uses it for its centered document editor,

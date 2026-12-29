@@ -103,7 +103,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
      `fetch` wrappers over the Host route. All mutating requests run through one
      promise chain so writes cannot interleave in the storage backend.
 3. **`PlazaView`** (mounted by the standalone `main` panel keyed `plaza`) — reads the tab list +
-   active tab id from the shared tab store (item 13), owns `providers`
+   active tab id from the shared tab store (item 12), owns `providers`
    (subscribed to `plazaClient`), the loaded `record`, the editor open/width,
    the view mode (`plaza` | `settings`), the
    settings, the focused node id, the Open dialog state, and the snapshot
@@ -149,7 +149,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
    search input. It opens at the Plaza workspace and has a **Workspace** button
    beside Home/Up. Selecting a file calls the active canvas's registered
    `openFile` handler. `FileOpenDialog` is the only file-tree UI now; the
-   right-side editor no longer hosts one.
+   editor panel no longer hosts one.
 9. **Icons** — `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`, `OpenIcon`,
    `OpenPlazaIcon`, `SettingsIcon` (inline SVG, theme-token/currentColor).
 10. **Slots registered**:

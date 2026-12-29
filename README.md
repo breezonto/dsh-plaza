@@ -5,20 +5,23 @@ previewer that other plugins register into. Plaza renders as a standalone
 **full-width main panel in its own browser tab** (the left sidebar is hidden
 there), opened by the circular icon-only **Open Plaza** button beside **New
 Session**: a **tab strip** of data views, a **canvas** for
-previewing and inspecting data, a **foldable, resizable right-side editor**, a
+previewing and inspecting data, a **foldable, resizable editor panel**, a
 **snapshot** button, a **searchable Open file picker**, and a **settings**
 page. Plaza no longer renders behind the chat session and adds no
 left-sidebar panel entry.
 
-Plaza itself renders no data. It provides the **abstract contract** that
-dependent plugins (such as `dsh-babylon` and `dsh-kgv`) implement: a data view
-(tab, canvas, editor) plus a `transform(data) → corpora` function that turns
-their data into LLM-readable text. Plaza also **persists** tabs, per-tab
-records, metadata, and settings across chat sessions.
+Plaza's shell renders no view-specific data itself. Its built-in **Workbench**
+data view and dependent plugins (such as `dsh-babylon`, `dsh-kgd`, and
+`dsh-kgv`) supply the data views. They implement Plaza's **abstract contract**:
+a data view (canvas and editor) plus a `transform(data) → corpora` function
+that turns their data into LLM-readable text. Plaza also **persists** tabs,
+per-tab records, metadata, and settings across sessions.
 
 ## Documentation
 
 - [`AGENTS.md`](AGENTS.md) — shared context for AI agents (read this first).
+- [`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md) — shared vocabulary and documentation conventions for Plaza and its dependent plugins.
+- [`../SKILL.md`](../SKILL.md) — orchestration and installation guide for the Plaza plugin family.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — components, data flow, extension points.
 - [`docs/CARD_MODEL.md`](docs/CARD_MODEL.md) — Card envelope, `CD` ids, shared context/search, and future semantic-view/reconciliation design.
 - [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) — install, debug loop, dependent-plugin recipe.
@@ -32,7 +35,7 @@ records, metadata, and settings across chat sessions.
   on a focused tab), and drag a tab left or right to reorder it. New tabs are
   named `<provider> 0`, `<provider> 1`, … per type. Tabs, order, and the active
   tab persist across sessions.
-- **Preview canvas** — a full-bleed area each provider renders its own preview
+- **Preview canvas** — a full-bleed area each data view renders its own preview
   into (e.g. a 3D viewport or a graph).
 - **Workbench (built-in)** — a PureRef-style pan/zoom board that is the
   default `+` tab entry. The **Open** button in the Plaza header actions opens
@@ -43,7 +46,7 @@ records, metadata, and settings across chat sessions.
   footer expands/collapses. Each card's top-left caption and page provenance
   read like `p0019-01 [page19]`, and its top-right `···` menu offers copy and
   delete actions. The
-  right-side panel follows the **Card data → Metadata → Relationships &
+  editor panel follows the **Card data → Metadata → Relationships &
   properties** order (the last two collapsible). Each card box is a **Card**
   (`metadata.cardType = "workbench-card"`) with its picture/caption in `data`
   and its layout in `data.layout`; Shift/Ctrl-click (or
@@ -78,22 +81,22 @@ records, metadata, and settings across chat sessions.
   sits beside **New Session** in the left sidebar and opens the current DSH
   page with `?plaza=1` in a new browser tab. That tab selects Plaza as its
   main panel and hides the left sidebar, giving Plaza the full window width.
-  The Plaza header holds the provider tab
-  strip and its **Open**, **Snapshot**, **Settings**, and editor controls, and
-  the canvas/editor below show the active provider. Dependent plugins' data
-  views (for example **Workbench**, **Knowledge Graph**, **3D models**, and
-  **Ontology Documents**) appear as tabs and render their UI in this same
-  browser tab. The browser tab title is `DSH Plaza | <active tab name>` and
+  The Plaza header holds the tab strip and its **Open**, **Snapshot**,
+  **Settings**, and editor controls, and the canvas/editor below show the
+  active data view. Data views (the built-in **Workbench** and dependent
+  plugins' views such as **Knowledge Graph**, **3D models**, and **Ontology
+  Documents**) appear as tabs and render their UI in this same browser tab.
+  The browser tab title is `DSH Plaza | <active tab name>` and
   follows tab switches and renames. The chat session is no longer a Plaza
   background and the chat header has no Plaza controls.
 - **Foldable, resizable editor** — a right-side overlay holding the active
-  provider's editor (for Workbench, the selected-node details); toggle it with
+  data view's editor (for Workbench, the selected-node details); toggle it with
   the panel icon in the Plaza header.
   When folded, a narrow right-edge **Editor** rail remains so the panel can be
   reopened without reaching for the header. The canvas permanently reserves the
-  rail gutter so provider content keeps a stable width across editor toggles.
-  The panel and rail can start below a provider-reported top inset (the KGD
-  document tab bar) so they do not cover that bar. Resize by dragging its left
+  rail gutter so data-view content keeps a stable width across editor toggles.
+  The panel and rail can start below a canvas-reported top inset (the KGD
+  document tab row) so they do not cover that row. Resize by dragging its left
   edge.
 - **Snapshot** — the camera button captures the active view and writes a PNG to
   the configured output directory (default `$DSH_HOME/plaza-snapshots`).
@@ -113,7 +116,7 @@ records, metadata, and settings across chat sessions.
 
 ## Requirements
 
-- DeepSeek Harness `^0.2.3-alpha.2`.
+- DeepSeek Harness `^0.3.0-rc.1`.
 - The Web GUI (the plugin is a browser bundle), the `storage` backend, and the
   `webServer` service (all ship with DSH).
 - DSH's standard `main` keyed slot and `sidebar.session.action` HOC slot (both
@@ -131,18 +134,18 @@ this directory (`install_bundle`).
 
 ## Usage
 
-1. Click the circular icon-only **Open Plaza** button beside **New Session** in
-   the left sidebar. The browser opens a new tab on the standalone Plaza main
-   panel; that page hides the left sidebar.
+1. In the chat browser tab, click the circular icon-only **Open Plaza** button
+   beside **New Session** in the left sidebar. The browser opens a new tab on
+   the standalone Plaza main panel; that page hides the left sidebar.
 2. In the Plaza header, use **+** to open a data view (e.g. **3D models**,
    **Knowledge Graph**, or **Ontology Documents**). Use `×` to close a tab,
    double-click a tab (or press `F2`) to rename it, or drag a tab to reorder
-   it. The tabs and the active provider's UI all live in this browser tab.
-3. Use the right-side panel for the active provider's editor (or, in Workbench,
-   details for the selected node).
+   it. The tabs and the active data view's UI all live in this browser tab.
+3. Use the right-side editor panel for the active data view's editor (or, in
+   Workbench, details for the selected node).
 4. In a **Workbench** tab, click **Open** next to the camera and search for a
    `cards.json` album to import it (or open a board image). Select a node on the
-   board to see its details in the right panel.
+   board to see its details in the editor panel.
 5. Click the **camera** to snapshot the current view; the saved path is shown in
    a toast.
 6. Click the **gear** to open settings, set the shared **Workspace**, the
@@ -165,7 +168,7 @@ Plaza is a bundle with a Host half and a browser half.
 - **Browser half** (`client.js`) — the `plazaClient` registry (dependent Client
   plugins call `register` with `canvas`/`editor` React components), plus the
   standalone `main` panel (`key: 'plaza'`) and the **Open Plaza** sidebar
-  action. The shared view renders its own tab strip, the active provider's
+  action. The shared view renders its own tab strip, the active data view's
   canvas, the editor overlay, the snapshot/settings controls, and the settings
   page.
 

@@ -2,12 +2,12 @@
 
 ## Summary
 
-Remove the fold button from the right-side editor head. Keep the Plaza
+Remove the fold button from the editor panel head. Keep the Plaza
 header's editor toggle and the collapsed right-edge **Editor** rail.
 
 ## Motivation
 
-Toggling the right-side editor from the in-panel fold button made almost every
+Toggling the editor panel from the in-panel fold button made almost every
 Plaza UI widget jitter during the state change. The same toggle in the Plaza
 header did not reproduce the jitter. The in-panel control also drove the
 keyboard-focus handoff between the editor head and the rail, which is no
@@ -15,7 +15,7 @@ longer needed.
 
 ## Behaviour
 
-- The right-side editor head no longer renders a fold button.
+- The editor panel head no longer renders a fold button.
 - The Plaza header's editor icon is the fold/unfold control.
 - When the editor is folded, the collapsed right-edge **Editor** rail remains
   and reopens it.
@@ -34,7 +34,7 @@ longer needed.
 
 ## Acceptance criteria
 
-- [x] No fold button appears in the right-side editor head.
+- [x] No fold button appears in the editor panel head.
 - [x] The Plaza header editor toggle still folds/unfolds the editor.
 - [x] The collapsed Editor rail still reopens the editor.
 - [x] The editor head still renders Save configuration / provider title.

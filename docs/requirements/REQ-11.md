@@ -9,7 +9,7 @@ one **Metadata** section that can be collapsed and expanded.
 
 Card details can contain many rows (identity, album, image dimensions, detector
 scores, source page, bbox, board position/scale). Showing them all above the
-caption makes the right panel long; a single foldable section keeps the preview
+caption makes the editor panel long; a single foldable section keeps the preview
 and text reachable while preserving the full record when expanded.
 
 ## Behaviour

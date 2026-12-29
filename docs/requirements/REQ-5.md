@@ -1,7 +1,7 @@
 # REQ-5 — Render OCR card-model albums on the Workbench board
 
 > **UI note:** the file explorer referenced below was moved out of the
-> right-side panel into the top-bar **Open** dialog by [REQ-7](REQ-7.md). The
+> editor panel into the Plaza header **Open** dialog by [REQ-7](REQ-7.md). The
 > card import/reload rules are unchanged.
 >
 > **UI note (REQ-19):** the card header now shows the caption and page

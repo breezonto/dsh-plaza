@@ -28,7 +28,7 @@ the card footer, which should remain in the original language.
   selection is `en-US`; a legacy persisted `original` value migrates to that
   default.
 - Card footers keep showing the original `card.text`; the selector affects
-  only the right-panel text area.
+  only the editor panel text area.
 - Existing node selection, card preview, metadata display, and the global
   language state survive switching between cards/tabs.
 

@@ -8,7 +8,7 @@ permanent editor rail gutter.
 
 ## Motivation
 
-Plaza's right-side editor is an overlay: opening it slides over the provider
+Plaza's right-side editor panel is an overlay: opening it slides over the provider
 canvas rather than resizing that canvas. Providers whose content should stay
 centered in the remaining visible space need the panel's effective overlap.
 KGD uses this value so its centered document editor moves with the panel's

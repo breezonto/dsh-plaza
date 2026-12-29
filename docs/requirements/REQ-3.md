@@ -2,7 +2,7 @@
 
 ## Summary
 
-Add two top-bar controls to Plaza: a **snapshot** (camera) button that captures
+Add two Plaza header controls to Plaza: a **snapshot** (camera) button that captures
 the active view's canvas and saves it to disk, and a **settings** (gear) button
 that opens an in-viewport settings page. The first setting is the snapshot
 **output path**; the page layout is built to host future settings.
@@ -16,7 +16,7 @@ configuration without scattering toggles.
 
 ## Acceptance criteria
 
-- The top bar shows, left-to-right, the **snapshot** (camera) button, the
+- The Plaza header shows, left-to-right, the **snapshot** (camera) button, the
   **settings** (gear) button, and the existing editor-collapse toggle.
 - Clicking the camera captures the active view and writes a PNG to the
   configured output directory; a toast reports the saved path (or the error).

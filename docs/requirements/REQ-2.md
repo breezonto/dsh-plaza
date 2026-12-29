@@ -2,7 +2,7 @@
 
 ## Summary
 
-Add a Tab Manager to the Plaza top bar: a `+` tab opens a menu of registered
+Add a Tab Manager to the Plaza Plaza header: a `+` tab opens a menu of registered
 data-view types; each open tab gets its own canvas/editor and a close `×`; the
 set of open tabs, their order, and the active tab persist across Plaza
 re-entry and across full application restarts.
@@ -17,7 +17,7 @@ side) or to remember which views the user had opened.
 
 ## Acceptance criteria
 
-- The top bar renders one tab per open view plus a trailing `+` tab.
+- The Plaza header renders one tab per open view plus a trailing `+` tab.
 - Clicking `+` opens a menu listing every registered data-view type
   (`3D models` from dsh-babylon, `Knowledge Graph` from dsh-kgv, and any future
   `plazaClient.register({ id, label, canvas, editor })`); selecting one appends

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- DeepSeek Harness `^0.2.3-alpha.2`.
+- DeepSeek Harness `^0.3.0-rc.1`.
 - A running DSH profile with the Web GUI (the plugin is a browser bundle).
 - No build step: the bundle is plain JavaScript files.
 
@@ -34,15 +34,15 @@ only rebuilds while the dev watcher runs).
 
 ## Manual test checklist
 
-1. In the left sidebar, click the circular icon-only **Open Plaza** button
-   beside **New Session**. A new browser tab opens and selects the standalone
-   Plaza main panel. The Plaza page has no left sidebar column (the chat tab
-   keeps its normal sidebar). There is no **Plaza** entry in the sidebar panel
-   list.
+1. From the chat browser tab, click the circular icon-only **Open Plaza**
+   button beside **New Session** in the left sidebar. A new browser tab opens
+   and selects the standalone Plaza main panel. The Plaza page has no left
+   sidebar column (the chat tab keeps its normal sidebar). There is no
+   **Plaza** entry in the sidebar panel list.
 2. In the Plaza header, click **+**. A menu lists registered data views
    (**Workbench**, **3D models**, **Knowledge Graph**, **Ontology Documents**);
    choosing one opens a tab named `<type> 0`, then `<type> 1`, and so on. The
-   provider's UI renders in this browser tab.
+   data view's UI renders in this browser tab.
 3. Close a tab with `×`; double-click a tab label (or focus it and press `F2`)
    to rename it; drag a tab label left/right to reorder it, then reload to
    confirm the new order persists.
@@ -79,7 +79,7 @@ only rebuilds while the dev watcher runs).
     box to move it, use the `T` toolbar button to toggle annotations, and
     Delete/Backspace (or the trash button) to remove the selected box. Reload
     the page to confirm the boxes and positions restore.
-12. Select a board image or card: the right-side panel shows its details and
+12. Select a board image or card: the editor panel shows its details and
     preview. The panel no longer contains a file tree; the file picker lives in
     the **Open** dialog. A card's top margin reads `<caption> [pageN]` at the
     left; its top-right `···` opens a menu with **Copy card ID**, **Copy card
@@ -91,7 +91,7 @@ only rebuilds while the dev watcher runs).
     right mouse button and drag a marquee over nodes to select them. Left-drag
     empty canvas to pan: the details panel must stay populated; a plain click on
     empty canvas clears it.
-14. Select a card: the right panel shows its preview, a **Metadata** section
+14. Select a card: the editor panel shows its preview, a **Metadata** section
     containing all fields, and the text. Click **Metadata** to collapse/expand
     it; the same section exists for selected board images.
 15. In the **Text** section of a card's details, choose a language from the
@@ -106,7 +106,7 @@ only rebuilds while the dev watcher runs).
     Ctrl+Enter Plaza toggle. Confirm the Plaza tab has no bottom-left composer
     button or embedded Conversation overlay. Reload the Plaza tab and confirm
     the `?plaza=1` URL selects Plaza again with its tabs restored.
-17. Select a Workbench card: the right panel is ordered **Card data → Metadata
+17. Select a Workbench card: the editor panel is ordered **Card data → Metadata
     → Relationships & properties**; the last two expand/collapse. The card's
     top-left id is a `CD...` Card id, and the selected Workbench tab record's
     `cards[]` entries have `{ id, metadata, relationships, data }`.

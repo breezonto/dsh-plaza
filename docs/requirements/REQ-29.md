@@ -1,8 +1,8 @@
-# REQ-29 — Unified right-panel layout
+# REQ-29 — Unified editor panel layout
 
 ## Summary
 
-Unify the Workbench and Ontology Documents right-panel structure.
+Unify the Workbench and Ontology Documents editor panel structure.
 
 ## Behaviour
 
@@ -17,7 +17,7 @@ above Metadata. Its metadata contains the Card
 ID/album/card id/page/classification/image/position fields, and relationships
 & properties contains relationships plus label/mode/score/etc.
 
-KGD no longer renders a read-only Markdown source box in the right panel; the
+KGD no longer renders a read-only Markdown source box in the editor panel; the
 Markdown body is edited in the main editor. Its metadata contains the title,
 file, Card ID, and entity metadata, and relationships & properties contains
 document references/backlinks, Card relationships, workspace/graph stats, and

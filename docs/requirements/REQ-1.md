@@ -20,7 +20,7 @@ configuration file and a single record of which tabs are open and active.
   provider registers none.
 - The saved JSON carries Plaza's common metadata — provider id, tab id, label,
   saved timestamp, and editor `open`/`width` — alongside the provider's `data`.
-- The save row sits in the right-side editor head as the current workspace path
+- The save row sits in the editor panel head as the current workspace path
   (read-only) plus **Save**. Per-tab save paths and the **Browse** control are
   gone; providers with `hideConfigSave: true` omit the row.
 - A saved configuration is written as pretty-printed JSON into the current

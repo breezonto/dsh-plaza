@@ -1,4 +1,4 @@
-# REQ-7 — Top-bar Open dialog and selected-node detail panel
+# REQ-7 — Plaza header Open dialog and selected-node detail panel
 
 > Since [REQ-31](REQ-31.md), the Open dialog starts in the current Plaza
 > workspace and has a **Workspace** button beside Home/Up. The open/import
@@ -6,23 +6,23 @@
 
 ## Summary
 
-Move file opening out of the right-side panel into a top-bar **Open** button
-with a searchable file dialog, and turn the right-side Workbench panel into a
+Move file opening out of the editor panel into a Plaza header **Open** button
+with a searchable file dialog, and turn the Workbench editor panel into a
 detail view for the selected node.
 
 ## Motivation
 
-The right-side panel was serving two unrelated jobs: browsing/opening files
+The editor panel was serving two unrelated jobs: browsing/opening files
 and being the provider's editor surface. A file explorer there competes with
-the canvas and leaves no place to inspect a selected node. A top-bar action is
-the natural entry point for opening data, and the right panel is more useful
+the canvas and leaves no place to inspect a selected node. A Plaza header action is
+the natural entry point for opening data, and the editor panel is more useful
 as a focused detail inspector.
 
 ## Behaviour
 
 ### Open button and searchable file dialog
 
-- A top-bar **Open** icon button (folder glyph, tooltip "Open file") sits
+- A Plaza header **Open** icon button (folder glyph, tooltip "Open file") sits
   immediately left of the snapshot button. It is enabled for providers that expose an opener
   (`openable: true`); the built-in Workbench view does.
 - Clicking it opens a modal file explorer with:
@@ -39,9 +39,9 @@ as a focused detail inspector.
     centre;
   - other extensions produce an inline error and leave the dialog open.
 
-### Right-side detail panel
+### Editor panel detail view
 
-- The Workbench file tree is removed from the right-side panel. The panel
+- The Workbench file tree is removed from the editor panel. The panel
   (fold, resize, header, Save configuration) remains.
 - Selecting a board image or card calls `onFocus(id)` from the canvas; the
   `PureRefDetails` editor shows that node's preview, type, id/path, position,
@@ -61,13 +61,13 @@ as a focused detail inspector.
 
 ## Acceptance criteria
 
-- [x] Top-bar Open button exists next to the snapshot button and opens the
+- [x] Plaza header Open button exists next to the snapshot button and opens the
   dialog for Workbench.
 - [x] The dialog lists directories, supports Up/Home, and searches recursively
   for files by name.
 - [x] Opening `cards.json` imports/reloads the album; opening an image adds it.
-- [x] The right-side panel no longer renders a file tree.
-- [x] Selecting an image/card updates the right-side detail panel.
+- [x] The editor panel no longer renders a file tree.
+- [x] Selecting an image/card updates the editor panel.
 - [x] Existing drag/drop image/card import and Save configuration continue to
   work.
 

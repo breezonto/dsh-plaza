@@ -1,7 +1,7 @@
 # REQ-4 — Built-in infinite canvas (PureRef-style) + file explorer
 
 > **UI note:** [REQ-7](REQ-7.md) moved the file explorer out of the right-side
-> panel and into the top-bar **Open** dialog; the right panel is now the
+> panel and into the Plaza header **Open** dialog; the editor panel is now the
 > selected-node detail panel. The canvas behavior below is unchanged.
 >
 > **Rename note:** [REQ-8](REQ-8.md) renamed this provider's display label from
@@ -29,7 +29,7 @@ file explorer gives it a source of files.
 - The canvas renders a selected image on an infinite pan/zoom board: drag empty
   space to pan, drag the image to move it, scroll to zoom around the cursor, and
   a bottom-right toolbar (zoom out / fit % / zoom in) over a dotted grid.
-- The right-side editor shows a file explorer (directory tree) that browses
+- The editor panel shows a file explorer (directory tree) that browses
   folders and selects an image; the selection is persisted in the tab's record
   (`{ selectedPath }`) so the canvas and editor stay in sync across re-entry.
 - Plaza does **not** auto-open tabs when no tab state is persisted (empty state +

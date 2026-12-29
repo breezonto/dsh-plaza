@@ -4,7 +4,7 @@
 
 Extend Workbench board interaction so nodes can be selected in groups, moved
 and deleted together, selected with a right-drag marquee, kept selected while
-panning the canvas, and opened from an icon-only top-bar control.
+panning the canvas, and opened from an icon-only Plaza header control.
 
 ## Behaviour
 
@@ -38,7 +38,7 @@ panning the canvas, and opened from an icon-only top-bar control.
 
 ### Open button
 
-- The top-bar Open control shows only its folder icon; its tooltip and
+- The Plaza header **Open** control shows only its folder icon; its tooltip and
   accessible label remain **Open file**.
 
 ## Acceptance criteria

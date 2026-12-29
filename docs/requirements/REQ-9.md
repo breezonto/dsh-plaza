@@ -2,13 +2,13 @@
 
 ## Summary
 
-Let the user drag a tab label left or right in the Plaza top bar to change the
+Let the user drag a tab label left or right in the Plaza header to change the
 tab order, like a browser tab bar, and persist the new order.
 
 ## Motivation
 
 Plaza already persisted tab order and its README described tabs as reorderable,
-but the top bar offered no way to move a tab. Users reviewing several data views
+but the Plaza header offered no way to move a tab. Users reviewing several data views
 need to arrange related tabs next to each other.
 
 ## Behaviour

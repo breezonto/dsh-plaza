@@ -145,7 +145,7 @@ adapts what it receives:
   - results from other views are reported until cross-view insertion is
     designed
 
-## Unified right-panel layout
+## Unified editor panel layout
 
 Workbench and Ontology Documents share this collapsible top-level order:
 
@@ -154,9 +154,9 @@ Workbench and Ontology Documents share this collapsible top-level order:
 
 Workbench also shows its always-visible **Card data** (picture/caption) above
 Metadata. Ontology Documents edits its Markdown body in the main editor and
-does not repeat it in the right panel.
+does not repeat it in the editor panel.
 
-The right panel remains owned by Plaza; providers keep their own metadata and
+The editor panel remains owned by Plaza; providers keep their own metadata and
 relationship renderers inside the same section order.
 
 ## External linking and reconciliation (TODO)

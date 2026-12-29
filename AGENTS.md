@@ -1,7 +1,8 @@
 # AGENTS.md
 
 > Shared context for AI agents and any base model working on this repository.
-> Read this first; the files in `docs/` hold the full details.
+> Read this first; the files in `docs/` hold the full details. Use the shared
+> vocabulary in [`docs/TERMINOLOGY.md`](docs/TERMINOLOGY.md) in every document.
 
 ## What this is
 
@@ -11,13 +12,13 @@ renders as a full-width standalone **Plaza** main panel in its own browser tab
 (the left sidebar is hidden there), opened by the circular icon-only **Open
 Plaza** button beside **New Session**. The tab shows a **tab strip**
 of Plaza data views, a **canvas** for previewing and inspecting data, a
-**foldable, resizable right-side editor**, a **snapshot** (camera) button, a
+**foldable, resizable editor panel**, a **snapshot** (camera) button, a
 **settings** (gear) button with an in-viewport settings page, and a
 **built-in "Workbench" data view** (a PureRef-style pan/zoom board; an **Open**
 button in the Plaza header opens a searchable file picker, and the right-side
 editor is the selected-node detail panel). Dependent
-plugins (`dsh-babylon`, `dsh-kgv`) register more data views; Plaza persists
-tabs, records, metadata, and settings across chat sessions, and starts with no
+plugins (`dsh-babylon`, `dsh-kgd`, `dsh-kgv`) register more data views; Plaza
+persists tabs, records, metadata, and settings across sessions, and starts with no
 tab auto-opened. Plaza does not render behind the chat session or add a
 left-sidebar panel entry; the standalone main panel is its surface.
 
@@ -93,7 +94,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
     shell-leading seat, the sidebar drag handle, and forces the frame grid to
     `0px minmax(0px, 1fr) 0px`. The sidebar stays mounted (no state loss) and
     returns when Plaza is no longer the active panel. The attribute/marks are
-    scoped to the Plaza panel, so the chat tab keeps its normal left sidebar.
+    scoped to the Plaza surface, so the chat tab keeps its normal left sidebar.
 11. **Browser tab title.** The shell's `DocumentTitle` sets the product title
     while any global `main` panel is selected, and exposes no slot for a panel
     title. While `PlazaPage` is mounted, Plaza therefore projects
@@ -116,8 +117,10 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | `docs/ARCHITECTURE.md` | Components, data flow, extension points. |
 | `docs/CARD_MODEL.md` | Card envelope, CD ids, shared context/search, external-reconciliation TODO, future KGV semantic view. |
 | `docs/DEVELOPMENT.md` | Setup, debug loop, dependent-plugin recipe. |
+| `docs/TERMINOLOGY.md` | Shared vocabulary and documentation conventions for Plaza and its dependent plugins. |
 | `docs/requirements/REQ-0.md` | Current requirements index; detailed feature records in `REQ-N.md`, retired entries in `ARCHIVE.md`. |
 | `docs/WIKI.md` | FAQ, troubleshooting, glossary. |
+| `../SKILL.md` | Orchestration and installation guide for the Plaza plugin family. |
 
 ## Storage schema (`$DSH_HOME/storages/plaza.json`)
 
@@ -211,8 +214,8 @@ pointer), rewritten on every state/config change.
 - **Provider top inset:** a canvas provider can call
   `registerPanelInset(px)` (an optional provider contract callback) to tell
   Plaza where the right-side editor panel and rail should start. KGD measures
-  its document tab bar and reports its height so the panel starts below the
-  tab bar and does not cover it; the inset is recalculated on resize
+  its document tab row and reports its height so the panel starts below the
+  row and does not cover it; the inset is recalculated on resize
   (REQ-25). The panel height stays `body height - inset`.
 - **Font size setting:** the Plaza settings page has an **Appearance** section
   with a **Font size (px)** number field (10–18, default 13). The value sets
@@ -242,7 +245,7 @@ pointer), rewritten on every state/config change.
   `Ctrl+Enter`/`Meta+Enter` and adapt the selected result; KGD inserts
   references, KGV overlays nodes, Workbench selects a board card. The palette
   UI/CSS lives in Plaza, not in a dependent plugin (REQ-28).
-- **Unified right panel:** Workbench starts with custom Card data, then
+- **Unified editor panel:** Workbench starts with custom Card data, then
   collapsible Metadata, then collapsible Relationships & properties; KGD
   starts with collapsible Metadata then collapsible Relationships & properties
   (REQ-29).

@@ -1,5 +1,8 @@
 # Plaza — Wiki
 
+See [`TERMINOLOGY.md`](TERMINOLOGY.md) for the shared vocabulary used by Plaza
+and its dependent plugins.
+
 ## FAQ
 
 **What is Plaza for?**
@@ -20,9 +23,10 @@ its background.
 
 **Why is the Plaza view empty?**
 Because no dependent plugin is installed, or no tab is open. Install
-`dsh-babylon` / `dsh-kgv`, then click `+` in the Plaza header to open a tab.
+`dsh-babylon`, `dsh-kgd`, or `dsh-kgv` (or use the built-in Workbench), then
+click **+** in the Plaza header to open a data view.
 
-**How do tabs persist across chat sessions?**
+**How do tabs persist across sessions?**
 The tab list (order + active tab), per-tab records, provider metadata, and
 settings are stored in the DSH storage backend under the `plaza` unit
 (`$DSH_HOME/storages/plaza.json`, tables `records`, `meta`, `state`). The client
@@ -46,7 +50,7 @@ at the right for copying its ID/text or deleting the card.
 Albums generated with `pocr album --cards picture` have one card per cropped
 illustration: the crop is the box image and the footer caret expands/collapses
 its text. Selecting a node shows its metadata, preview, and full text in the
-right-side panel; the metadata fields live in a foldable **Metadata** section;
+editor panel; the metadata fields live in a foldable **Metadata** section;
 the file tree is no longer in that panel—it lives in the
 **Open** dialog in the Plaza header actions.
 
@@ -74,11 +78,11 @@ empty space.
 It does not sit behind one. The chat session keeps its normal default
 background; Plaza lives in a separate browser tab opened by **Open Plaza**.
 That tab selects the Plaza main panel, hides the left sidebar, and shows
-Plaza's own header with the
-data-view tab strip (add, rename, reorder, close) and the **Open**,
-**Snapshot**, **Settings**, and editor buttons. Dependent plugins' data views
-register into `plazaClient` and therefore appear as tabs and canvases in this
-same tab. The original chat tab has no Plaza tab strip, header utilities,
+Plaza's own header with the data-view tab strip (add, rename, reorder, close)
+and the **Open**, **Snapshot**, **Settings**, and editor buttons. Data views
+(the built-in **Workbench** and dependent plugins' views) register into
+`plazaClient` and therefore appear as tabs and canvases in this same tab. The
+original chat tab has no Plaza tab strip, header utilities,
 **Show chat** / **Hide chat** toggle, or Ctrl+Enter Plaza toggle.
 
 **How do snapshots work?**
@@ -88,7 +92,7 @@ function, or a generic `<canvas>.toDataURL` fallback), POSTs the image to
 output path (default `$DSH_HOME/plaza-snapshots`).
 
 **How do I save a tab's configuration?**
-In the right-side editor head is the save row: the shared Plaza workspace path
+In the editor panel head is the save row: the shared Plaza workspace path
 and a **Save** button. The active tab's provider supplies its current
 state via `registerSerialize` (falling back to the persisted record); Plaza
 merges common metadata (provider/tab ids, label, saved time, and the editor
