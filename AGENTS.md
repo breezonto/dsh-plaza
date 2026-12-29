@@ -256,10 +256,11 @@ pointer), rewritten on every state/config change.
   module-level tab store (`createPlazaTabStore`) owns only the tab list,
   active-tab pointer, and boot flag. Dependent plugins' tabs and canvases
   appear in this browser tab through the unchanged `plazaClient` registration.
-  The embedded Conversation overlay (REQ-14) remains available from the
-  bottom-left composer toggle. The chat-session background, the View-row
-  trailing tab strip, chat-header Plaza utilities, **Show chat** / **Hide
-  chat**, and the Ctrl+Enter toggle were removed (REQ-22).
+  The bottom-left composer toggle and embedded Conversation overlay were
+  removed (REQ-14 retired); Plaza hosts no chat surface. The chat-session
+  background, the View-row trailing tab strip, chat-header Plaza utilities,
+  **Show chat** / **Hide chat**, and the Ctrl+Enter toggle were removed
+  (REQ-22).
 - **Optional capture:** in the canvas component, call
   `registerCapture(() => dataUrlOrPromise)` in an effect and
   `registerCapture(null)` in its cleanup, so the Plaza snapshot button can

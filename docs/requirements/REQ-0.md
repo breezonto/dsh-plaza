@@ -17,7 +17,6 @@
 | Open/save | Top-bar **Open** dialog searches the Host filesystem, starts in the Plaza workspace, imports card albums/images/JSON configurations, and supports drag/drop. Editor-head **Save** writes tab configuration JSON into the shared workspace. `registerSerialize` and `hideConfigSave` are provider hooks; explorer listings are ANSI-clean and alias-proof. |
 | Shared workspace | One Plaza settings workspace is inherited by KGD documents, Workbench card configurations, KGV configurations, and the Open dialog. **Browse** uses the shared chat-session directory browser. |
 | Cards and search | Plaza Card envelope with `CD` ids, metadata/relationships/data; reactive shared context; shared entity/Card search palette (Ctrl+Enter); right-panel order Card data → Metadata → Relationships & properties for Workbench and KGD. |
-| Chat overlay | Embedded Conversation overlay in the standalone Plaza tab, reusing the shipped message scroll, composer, and session widgets. |
 | Settings and snapshots | In-viewport settings (workspace, font size, snapshot output path) and PNG capture of the active view. Font size scales Plaza and dependent plugins. |
 | Documentation | Architecture, development guide, card model, wiki, and this requirements folder. |
 

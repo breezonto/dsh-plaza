@@ -103,10 +103,9 @@ only rebuilds while the dev watcher runs).
 16. In the original chat browser tab, confirm the chat has its normal default
     background: there is no Plaza workspace, View-row Plaza tab strip, chat
     header Plaza utility, **Show chat** / **Hide chat** toggle, or
-    Ctrl+Enter Plaza toggle. The embedded Conversation overlay in the Plaza
-    tab still opens from its bottom-left composer button and retains its
-    Session selector and scroll control. Reload the Plaza tab and confirm the
-    `?plaza=1` URL selects Plaza again with its tabs restored.
+    Ctrl+Enter Plaza toggle. Confirm the Plaza tab has no bottom-left composer
+    button or embedded Conversation overlay. Reload the Plaza tab and confirm
+    the `?plaza=1` URL selects Plaza again with its tabs restored.
 17. Select a Workbench card: the right panel is ordered **Card data → Metadata
     → Relationships & properties**; the last two expand/collapse. The card's
     top-left id is a `CD...` Card id, and the selected Workbench tab record's
@@ -236,9 +235,9 @@ see [`CARD_MODEL.md`](CARD_MODEL.md) for the full contract.
 - Tab state belongs to the module-level `plazaTabStore`; use
   `usePlazaTabState()` and the store operations instead of adding another
   component-local tab array.
-- The standalone `main` panel (`key: 'plaza'`) and the embedded Conversation
-  overlay (`plaza.chat.conversation`) are registered; do not re-register the
-  retired chat-session background extension points.
+- The standalone `main` panel (`key: 'plaza'`) is registered; do not
+  re-register the retired chat-session background extension points or a Plaza
+  chat overlay.
 - The **Open Plaza** button belongs in `sidebar.session.action` and must
   render the owner's `children` once before its own circular icon-only
   control; it opens `?plaza=1` in a new browser tab. While the Plaza main

@@ -13,14 +13,6 @@ window.__ModuleLoader__.load({
       renameTab: 'Rename tab',
       tabDragHint: 'Drag to reorder · Double-click or F2 to rename · Shift+←/→ to move',
       tabMoved: 'Moved tab to position',
-      chat: 'Chat',
-      chatComposer: 'Composer',
-      chatSession: 'Session',
-      chatNoSession: 'No session',
-      chatShowComposer: 'Show composer',
-      chatHideComposer: 'Hide composer',
-      chatShowScroll: 'Show scroll',
-      chatHideScroll: 'Hide scroll',
       plazaTabs: 'Plaza tabs',
       snapshot: 'Snapshot',
       openFile: 'Open file',
@@ -833,23 +825,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Chat glyph: a speech bubble for the Plaza conversation overlay. */
-    function ChatIcon({ size = 16 }) {
-      const s = typeof size === 'number' ? size : 16
-      return h('svg', {
-        viewBox: '0 0 18 18', width: s, height: s, 'aria-hidden': true,
-        style: { display: 'block' },
-      },
-        h('path', {
-          d: 'M3 4.2h12a1 1 0 0 1 1 1v6.6a1 1 0 0 1-1 1H8.2L4.8 15v-2.2H3a1 1 0 0 1-1-1V5.2a1 1 0 0 1 1-1z',
-          fill: 'none', stroke: 'currentColor', strokeWidth: 1.4,
-          strokeLinejoin: 'round', strokeLinecap: 'round',
-        }),
-        h('line', { x1: 5.2, y1: 7.2, x2: 12.8, y2: 7.2, stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }),
-        h('line', { x1: 5.2, y1: 9.6, x2: 10.8, y2: 9.6, stroke: 'currentColor', strokeWidth: 1.2, strokeLinecap: 'round' }),
-      )
-    }
-
     /** Settings glyph: a gear. */
     function SettingsIcon({ size = 16 }) {
       const s = typeof size === 'number' ? size : 16
@@ -1049,33 +1024,6 @@ window.__ModuleLoader__.load({
         font: inherit; font-size: calc(12px * var(--dsw-plaza-font-scale, 1)); flex: none; }
       .dsw-plaza-openbtn:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
       .dsw-plaza-openbtn:disabled { opacity: 0.45; cursor: default; }
-      .dsw-plaza-chat { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column;
-        background: transparent; }
-      .dsw-plaza-chat[data-messages-collapsed="false"] { background: var(--dsw-alias-bg-base); }
-      .dsw-plaza-chat [data-conversation-content], .dsw-plaza-chat [data-conversation-scroll] { background: transparent; }
-      .dsw-plaza-chat[data-messages-collapsed="true"] { pointer-events: none; }
-      .dsw-plaza-chat[data-messages-collapsed="true"] [data-conversation-region="composer"] { pointer-events: auto; }
-      .dsw-plaza-chat[data-messages-collapsed="true"] [data-slot="conversation.session"] { display: none !important; }
-      .dsw-plaza-chat-dock { position: absolute; left: 50%; bottom: calc(var(--dsw-plaza-chat-composer-height, 152px) + 6px);
-        transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 6px; box-sizing: border-box;
-        width: min(calc(100% - 32px), 912px); padding: 0 4px; pointer-events: auto; }
-      .dsw-plaza-chat-session { display: inline-flex; align-items: center; gap: 4px; min-width: 0;
-        color: var(--dsw-alias-label-secondary); font-size: calc(11px * var(--dsw-plaza-font-scale, 1)); line-height: calc(18px * var(--dsw-plaza-font-scale, 1)); }
-      .dsw-plaza-chat-session-label { flex: none; }
-      .dsw-plaza-chat-session-select { max-width: 260px; min-width: 0; height: 24px; box-sizing: border-box;
-        border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px; background: var(--dsw-alias-bg-layer-1);
-        color: var(--dsw-alias-label-primary); font: inherit; font-size: calc(11px * var(--dsw-plaza-font-scale, 1)); line-height: calc(18px * var(--dsw-plaza-font-scale, 1)); padding: 0 6px; }
-      .dsw-plaza-chat-dock-btn { appearance: none; border: 1px solid var(--dsw-alias-border-l1); border-radius: 6px;
-        background: transparent; color: var(--dsw-alias-label-secondary); font: inherit; font-size: calc(11px * var(--dsw-plaza-font-scale, 1));
-        line-height: calc(18px * var(--dsw-plaza-font-scale, 1)); padding: 2px 8px; cursor: pointer; white-space: nowrap; }
-      .dsw-plaza-chat-dock-btn:hover { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
-      .dsw-plaza-composer-toggle { position: absolute; left: 12px; bottom: 12px; z-index: 4; width: 32px; height: 32px;
-        padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--dsw-alias-border-l1);
-        border-radius: 50%; background: var(--dsw-alias-bg-layer-1); color: var(--dsw-alias-label-primary);
-        box-shadow: 0 6px 20px rgba(0,0,0,0.25); cursor: pointer; }
-      .dsw-plaza-composer-toggle:hover { background: var(--dsw-alias-bg-layer-2); }
-      .dsw-plaza-composer-toggle-active { color: var(--dsw-alias-brand-primary); border-color: var(--dsw-alias-brand-primary); }
-      .dsw-plaza-composer-toggle:disabled { opacity: 0.45; cursor: default; }
       .dsw-plaza-modal-backdrop { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center;
         justify-content: center; padding: 24px; box-sizing: border-box; background: rgba(0,0,0,0.35); }
       .dsw-plaza-open-dialog { width: min(720px, 92%); height: min(72vh, 600px); max-height: 92%; display: flex;
@@ -1919,7 +1867,7 @@ window.__ModuleLoader__.load({
     }
 
     function PlazaView({
-      useSessions, SessionProvider, renderSlot, renderFactorySlot, retainSession, listDirectory, createDirectory,
+      useSessions, renderFactorySlot, listDirectory, createDirectory,
     }) {
       const api = plazaApi
       const providers = usePlazaProviders()
@@ -1942,20 +1890,12 @@ window.__ModuleLoader__.load({
       const [focusedId, setFocusedId] = React.useState(null)
       const [openDialog, setOpenDialog] = React.useState(false)
       const [detailLanguage, setDetailLanguage] = React.useState(() => readDetailLanguage())
-      const [chatOpen, setChatOpen] = React.useState(false)
-      const [messagesCollapsed, setMessagesCollapsed] = React.useState(false)
-      const [chatSessionChoice, setChatSessionChoice] = React.useState(undefined)
-      const [chatReference, setChatReference] = React.useState(null)
       const [configBusy, setConfigBusy] = React.useState(false)
       const resizeRef = React.useRef(null)
       const canvasRef = React.useRef(null)
       const captureRef = React.useRef(null)
       const serializeRef = React.useRef(null)
       const openFileRef = React.useRef(null)
-      const chatLayerRef = React.useRef(null)
-      const chatButtonRef = React.useRef(null)
-      const chatSessionSelectRef = React.useRef(null)
-      const chatWasOpenRef = React.useRef(false)
 
       React.useEffect(() => {
         writeDetailLanguage(detailLanguage)
@@ -2029,113 +1969,6 @@ window.__ModuleLoader__.load({
         ? sessionList.ids[0]
         : undefined
       const sessionId = mountedSession ?? fallbackSession
-      const chatSessionId = chatSessionChoice ?? sessionId ?? null
-      const retainSessionRef = React.useRef(retainSession)
-      retainSessionRef.current = retainSession
-
-      React.useEffect(() => {
-        if (chatReference == null) return undefined
-        const reference = chatReference.reference
-        return () => {
-          try { reference.release() } catch (error) { /* noop */ }
-        }
-      }, [chatReference])
-
-      React.useEffect(() => {
-        if (!chatOpen || viewMode !== 'plaza' || chatSessionId == null) setChatReference(null)
-      }, [chatOpen, viewMode, chatSessionId])
-
-      React.useEffect(() => {
-        if (!chatOpen || viewMode !== 'plaza' || chatSessionId == null) return
-        if (chatReference != null && chatReference.id === chatSessionId) return
-        if (typeof retainSessionRef.current !== 'function') return
-        let reference
-        try {
-          reference = retainSessionRef.current(chatSessionId)
-        } catch (error) {
-          return
-        }
-        setChatReference({ id: chatSessionId, reference })
-      }, [chatOpen, viewMode, chatSessionId, chatReference])
-
-      const activeChatReference = chatOpen && viewMode === 'plaza' && chatSessionId != null && chatReference != null
-        ? chatReference.reference
-        : null
-      const chatOverlayActive = activeChatReference !== null
-        && typeof SessionProvider === 'function' && typeof renderSlot === 'function'
-
-      React.useEffect(() => {
-        const root = chatLayerRef.current
-        if (root == null || !chatOverlayActive) {
-          if (root != null) root.style.removeProperty('--dsw-plaza-chat-composer-height')
-          return undefined
-        }
-        const composer = root.querySelector('[data-conversation-region="composer"]')
-        if (composer == null) {
-          root.style.removeProperty('--dsw-plaza-chat-composer-height')
-          return undefined
-        }
-        const update = () => {
-          root.style.setProperty('--dsw-plaza-chat-composer-height', `${composer.getBoundingClientRect().height}px`)
-        }
-        update()
-        if (typeof ResizeObserver !== 'function') {
-          return () => { root.style.removeProperty('--dsw-plaza-chat-composer-height') }
-        }
-        const observer = new ResizeObserver(update)
-        observer.observe(composer)
-        return () => {
-          observer.disconnect()
-          root.style.removeProperty('--dsw-plaza-chat-composer-height')
-        }
-      }, [chatOverlayActive, activeChatReference, messagesCollapsed])
-
-      React.useEffect(() => {
-        if (!chatOverlayActive) return
-        if (chatSessionSelectRef.current != null) {
-          chatSessionSelectRef.current.focus()
-        }
-      }, [chatOverlayActive])
-
-      React.useEffect(() => {
-        if (chatWasOpenRef.current && !chatOpen && chatButtonRef.current != null) chatButtonRef.current.focus()
-        chatWasOpenRef.current = chatOpen
-      }, [chatOpen])
-
-      const chatSessionOptions = React.useMemo(() => {
-        const ids = sessionList != null && Array.isArray(sessionList.ids) ? sessionList.ids : []
-        const options = []
-        for (const id of ids) {
-          const row = sessionList.byId != null ? sessionList.byId[id] : null
-          if (row != null) options.push({ id, label: row.displayTitle || row.title || id })
-        }
-        if (chatSessionId != null && !options.some((option) => option.id === chatSessionId)) {
-          options.unshift({ id: chatSessionId, label: chatSessionId })
-        }
-        return options
-      }, [sessionList, chatSessionId])
-
-      const selectChatSession = (nextId) => {
-        if (typeof nextId !== 'string' || nextId === '' || nextId === chatSessionId) return
-        if (typeof retainSessionRef.current !== 'function') return
-        let reference
-        try {
-          reference = retainSessionRef.current(nextId)
-        } catch (error) {
-          return
-        }
-        setChatReference({ id: nextId, reference })
-        setChatSessionChoice(nextId)
-      }
-
-      const toggleChat = () => {
-        if (chatOpen) {
-          setChatOpen(false)
-          setMessagesCollapsed(false)
-        } else {
-          setChatOpen(true)
-        }
-      }
 
       // The record/status the active tab actually sees. When the loaded record
       // belongs to a different tab (e.g. right after switching tabs, before the
@@ -2176,8 +2009,6 @@ window.__ModuleLoader__.load({
           setViewMode('plaza')
           return
         }
-        setChatOpen(false)
-        setMessagesCollapsed(false)
         setViewMode('settings')
       }
 
@@ -2358,7 +2189,6 @@ window.__ModuleLoader__.load({
                         right: 'var(--dsw-plaza-editor-rail-width)',
                         '--dsw-plaza-editor-overlap': `${editorOverlap}px`,
                       },
-                      inert: chatOverlayActive && !messagesCollapsed ? 'inert' : undefined,
                     },
                       h(activeProvider.canvas, {
                         key: activeTab.id,
@@ -2376,56 +2206,6 @@ window.__ModuleLoader__.load({
                         sessionId,
                         workspace: settings.workspace,
                       }))),
-          chatOverlayActive
-            ? h('div', {
-                id: 'dsw-plaza-chat-layer',
-                className: 'dsw-plaza-chat',
-                role: 'region',
-                'aria-label': en.chat,
-                'data-messages-collapsed': messagesCollapsed ? 'true' : 'false',
-                ref: chatLayerRef,
-                style: {
-                  right: editorOpen
-                    ? `${editorWidth}px`
-                    : (editorRailVisible ? 'var(--dsw-plaza-editor-rail-width)' : '0px'),
-                },
-              },
-                h(SessionProvider, { session: activeChatReference },
-                  renderSlot('plaza.chat.conversation', {})),
-                h('div', { className: 'dsw-plaza-chat-dock' },
-                  h('label', { className: 'dsw-plaza-chat-session', title: en.chatSession },
-                    h('span', { className: 'dsw-plaza-chat-session-label' }, en.chatSession),
-                    h('select', {
-                      ref: chatSessionSelectRef,
-                      className: 'dsw-plaza-chat-session-select',
-                      value: chatSessionId ?? '',
-                      'aria-label': en.chatSession,
-                      title: en.chatSession,
-                      disabled: chatSessionOptions.length === 0,
-                      onChange: (event) => selectChatSession(event.target.value),
-                    }, chatSessionOptions.length === 0
-                      ? h('option', { value: '' }, en.chatNoSession)
-                      : chatSessionOptions.map((option) => h('option', { key: option.id, value: option.id }, option.label)))),
-                  h('button', {
-                    type: 'button',
-                    className: 'dsw-plaza-chat-dock-btn',
-                    title: messagesCollapsed ? en.chatShowScroll : en.chatHideScroll,
-                    onClick: () => setMessagesCollapsed((value) => !value),
-                  }, messagesCollapsed ? en.chatShowScroll : en.chatHideScroll)))
-            : null,
-          viewMode === 'plaza'
-            ? h('button', {
-                type: 'button',
-                ref: chatButtonRef,
-                className: cx('dsw-plaza-composer-toggle', chatOpen && 'dsw-plaza-composer-toggle-active'),
-                'aria-label': en.chatComposer,
-                'aria-pressed': chatOpen ? 'true' : 'false',
-                'aria-controls': 'dsw-plaza-chat-layer',
-                title: chatOpen ? en.chatHideComposer : en.chatShowComposer,
-                disabled: chatSessionId == null,
-                onClick: toggleChat,
-              }, h(ChatIcon))
-            : null,
           viewMode === 'plaza'
             ? h('div', {
                 id: 'dsw-plaza-editor-panel',
@@ -4462,7 +4242,6 @@ window.__ModuleLoader__.load({
     // ---- Standalone Plaza surface ---------------------------------------
     const PLAZA_PANEL_ID = 'plaza'
     const PLAZA_SURFACE_QUERY = 'plaza'
-    const NOOP_WORKSPACE_SELECTED = async () => {}
 
     /** URL of the Plaza browser tab: this page plus the surface selector. */
     function plazaPageUrl() {
@@ -4497,20 +4276,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    // ---- Plaza Conversation overlay (reuses the shipped chat scroll and composer) ----
-    function PlazaChatViews({ renderSlot }) {
-      return renderSlot('conversation.session', { view: 'chat' })
-    }
-
-    function PlazaChatConversation({ renderFactorySlot }) {
-      return renderFactorySlot('conversation.content', {
-        variant: 'embedded',
-        phase: 'active',
-        hero: false,
-        onWorkspaceSelected: NOOP_WORKSPACE_SELECTED,
-      }, { slots: { views: PlazaChatViews } })
-    }
-
     /**
      * Mark the AppFrame column wrappers so the Plaza stylesheet can remove
      * the left panel while Plaza is the selected main panel. The sidebar
@@ -4532,10 +4297,7 @@ window.__ModuleLoader__.load({
       React.useLayoutEffect(() => markPlazaSurfaceChrome(), [])
       return h(PlazaErrorBoundary, null, h(PlazaView, {
         useSessions: props?.useSessions,
-        SessionProvider: props?.SessionProvider,
-        renderSlot: props?.renderSlot,
         renderFactorySlot: props?.renderFactorySlot,
-        retainSession: props?.retainSession,
         listDirectory: props?.listDirectory,
         createDirectory: props?.createDirectory,
       }))
@@ -4554,7 +4316,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'layout', 'sessions', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace'],
+      inject: ['slots', 'layout', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace'],
       apply(ctx) {
         remote = ctx.remote
         sidebarRight = ctx.sidebarRight
@@ -4660,12 +4422,7 @@ window.__ModuleLoader__.load({
           const dispose = ctx.slots.register({
             name: 'main',
             key: PLAZA_PANEL_ID,
-            children: { 'plaza.chat.conversation': { kind: 'single', scope: 'session' } },
             inject: () => ({
-              retainSession: (sessionId) => ctx.sessions.retain(sessionId, {
-                source: 'plaza',
-                facets: { conversation: true },
-              }),
               listDirectory: (path, signal) => ctx.uiWorkspace.listDirectory(path, signal),
               createDirectory: (path, name) => ctx.uiWorkspace.createDirectory(path, name),
             }),
@@ -4681,10 +4438,6 @@ window.__ModuleLoader__.load({
           }
           return dispose
         })
-
-        ctx.slots.inject('plaza.chat.conversation', () => ctx.slots.register({
-          name: 'plaza.chat.conversation',
-        }, PlazaChatConversation))
 
         // Plaza is a dedicated, full-width workspace: while its main panel is
         // selected, hide the shell's left sidebar column.

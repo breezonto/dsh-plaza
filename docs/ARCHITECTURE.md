@@ -153,11 +153,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
 9. **Icons** — `PanelToggleIcon`, `AddTabIcon`, `SnapshotIcon`, `OpenIcon`,
    `OpenPlazaIcon`, `SettingsIcon` (inline SVG, theme-token/currentColor).
 10. **Slots registered**:
-   - `main` — keyed `plaza`, rendering the standalone `PlazaPage`; it declares
-     the session-scoped `plaza.chat.conversation` child slot for the embedded
-     Conversation overlay and injects a `retainSession` callback.
-   - `plaza.chat.conversation` — single, rendering the embedded conversation
-     content (`variant: 'embedded'`) for that overlay.
+   - `main` — keyed `plaza`, rendering the standalone `PlazaPage`.
    - `sidebar.session.action` — HOC id `plaza-open`, order `0`, adding the
      circular icon-only **Open Plaza** button beside the shell's New Session
      control. It opens the current page with `?plaza=1` in a new browser tab;
@@ -194,14 +190,7 @@ a static (unbuilt) bundle cannot register a Remote namespace (see constraints).
     intersecting nodes); dragging a selected node moves every selected node, and
     Delete/Backspace or the toolbar trash acts on the whole set. A pan on empty
     space preserves selection, while a click on empty space clears it.
-12. **Embedded Conversation overlay** — the standalone Plaza panel keeps the
-    REQ-14 composer toggle and embedded Conversation: `PlazaView` retains a
-    Session through `ctx.sessions.retain`, mounts the session-scoped
-    `plaza.chat.conversation` child slot inside `SessionProvider`, and renders
-    the shipped `conversation.content` factory in its `embedded` variant. The
-    composer starts hidden; the bottom-left toggle reveals it with the Session
-    selector and scroll control.
-13. **Standalone browser tab and Tab store** — `createPlazaTabStore` is a
+12. **Standalone browser tab and Tab store** — `createPlazaTabStore` is a
     module-level external store for the tab list, active-tab pointer, and boot
     flag. The circular icon-only **Open Plaza** button in
     `sidebar.session.action` opens the current page with `?plaza=1` in a new
@@ -279,7 +268,6 @@ PlazaView
 | `main` keyed slot (`key: 'plaza'`) | Hosts the standalone Plaza page in the center column. |
 | `sidebar.session.action` HOC slot | Adds the **Open Plaza** button beside New Session. |
 | `ctx.layout.selectPanel('plaza')` | Selects Plaza in a tab opened with `?plaza=1`. |
-| `plaza.chat.conversation` session child slot | Carries the embedded Conversation overlay. |
 | `ctx.storage.backend.get('json').kv.open(...)` | Cross-session persistence unit. |
 | `ctx.webServer.register(route)` | The `/api/plaza` HTTP route (Host↔Client data). |
 | `ctx.reflect.provide('plazaClient', api)` | Publishes the client registry to dependent plugins. |
@@ -289,7 +277,7 @@ PlazaView
 ## Service `inject`
 
 - Host `index.js`: `['storage', 'webServer']`.
-- Client `client.js`: `['slots', 'layout', 'sessions', 'remote',
+- Client `client.js`: `['slots', 'layout', 'remote',
   'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace']`
   (the
   `plazaClient` service is provided, not consumed).

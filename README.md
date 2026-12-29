@@ -164,10 +164,10 @@ Plaza is a bundle with a Host half and a browser half.
   configurations always land in the shared workspace.
 - **Browser half** (`client.js`) — the `plazaClient` registry (dependent Client
   plugins call `register` with `canvas`/`editor` React components), plus the
-  standalone `main` panel (`key: 'plaza'`), the **Open Plaza** sidebar action,
-  and the embedded Conversation overlay. The shared view renders its own tab
-  strip, the active provider's canvas, the editor overlay, the
-  snapshot/settings controls, and the settings page.
+  standalone `main` panel (`key: 'plaza'`) and the **Open Plaza** sidebar
+  action. The shared view renders its own tab strip, the active provider's
+  canvas, the editor overlay, the snapshot/settings controls, and the settings
+  page.
 
 ## Known limitations
 

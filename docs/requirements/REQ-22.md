@@ -15,8 +15,7 @@ View row, and chat-header controls must be disabled while Plaza owns the
 workspace. Separating the two surfaces into browser tabs lets the Conversation
 stay a normal chat and gives Plaza a dedicated full-size workspace for its
 data-view tabs and provider UI. This supersedes the earlier chat-session
-background arrangement (archived; see [`ARCHIVE.md`](ARCHIVE.md)) while keeping
-the embedded Conversation overlay from REQ-14.
+background arrangement (archived; see [`ARCHIVE.md`](ARCHIVE.md)).
 
 ## Behaviour
 
@@ -39,13 +38,10 @@ the embedded Conversation overlay from REQ-14.
 - Plaza's own tab state, records, settings, snapshot writer, and `/api/plaza`
   route are unchanged; the module-level tab store keeps only the tab list,
   active-tab pointer, and boot flag.
-- The embedded Conversation overlay (composer toggle, session selector, scroll
-  control) remains available inside the standalone Plaza page.
 
 ## Design notes / constraints
 
-- Register a keyed `main` panel (`key: 'plaza'`) that renders `PlazaView`
-  with the `plaza.chat.conversation` child slot and `retainSession` injection.
+- Register a keyed `main` panel (`key: 'plaza'`) that renders `PlazaView`.
 - Register a `sidebar.session.action` HOC occupant (`id: 'plaza-open'`,
   order `0`) that renders the owner's `children` (the New Session control)
   before the circular icon-only **Open Plaza** button.
