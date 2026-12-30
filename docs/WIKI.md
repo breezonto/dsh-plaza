@@ -148,6 +148,7 @@ it only answers the authenticated page; unauthenticated requests get 401.
 | Symptom | Likely cause / fix |
 |---|---|
 | Plaza tab missing | Plugin not enabled, or the client half didn't reload. Re-enable the row and hard-refresh. |
+| Chat sidebar still says DSH Local Build | The client half didn't reload. Re-enable the `dsh-plaza` row, refresh, and confirm the browser title starts with `DSH Plaza`. |
 | Plaza view is blank | A render error abdicated the `main` entry (check the console). The error boundary should show a message instead. |
 | "Plaza is not available" | `plazaClient` failed to initialize (client service absent). Re-enable the row. |
 | "No data providers" | No dependent plugin registered into `plazaClient`. Install one. |

@@ -171,6 +171,8 @@ instance between the Workbench canvas and detail panel.
      control. It opens the current page with `?plaza=1` in a new browser tab;
      when that page loads, the `main` registration selects `plaza` through
      `ctx.layout`.
+   - `sidebar.brand.name` — priority `-100`, replacing the shell's product
+     brand with **DSH Plaza** while the plugin is enabled.
    - No conversation background, View-row trailing, or chat-header utility
      slot is registered (the chat-session background was removed).
 11. **Workbench Card boxes** — `InfiniteCanvasView` renders `record.images`
@@ -221,6 +223,15 @@ instance between the Workbench canvas and detail panel.
     `DocumentTitle` forces the product title for any global main panel, so
     Plaza watches for that overwrite and reasserts its title until the panel
     unmounts.
+13. **Chat-shell brand and Workspaces title** — while the plugin is enabled,
+    `PlazaBrandName` occupies `sidebar.brand.name` at priority `-100` and
+    renders **DSH Plaza**, shadowing the official brand at priority `0` and
+    the shell's local-build fallback. `installPlazaShellBranding` observes
+    `ctx.layout.panelInfo` and projects `DSH Plaza | Workspaces` for the whole
+    chat shell, including while a titled session or another global panel is
+    open. It leaves the standalone Plaza page's title alone and watches
+    `document.head` for the shell's `DocumentTitle` writes, restoring the last
+    observed shell title when the plugin unloads.
 
 ## Card model, shared context, and search
 
@@ -279,7 +290,9 @@ PlazaView
 |---|---|
 | `main` keyed slot (`key: 'plaza'`) | Hosts the standalone Plaza page in the center column. |
 | `sidebar.session.action` HOC slot | Adds the **Open Plaza** button beside New Session. |
+| `sidebar.brand.name` single slot | Replaces the chat-shell product brand with **DSH Plaza** while enabled. |
 | `ctx.layout.selectPanel('plaza')` | Selects Plaza in a tab opened with `?plaza=1`. |
+| `ctx.layout.panelInfo` | Distinguishes the standalone Plaza page, whose own title must not be replaced, from the chat shell. |
 | `ctx.storage.backend.get('json').kv.open(...)` | Cross-session persistence unit. |
 | `ctx.webServer.register(route)` | The `/api/plaza` HTTP route (Host↔Client data). |
 | `ctx.reflect.provide('plazaClient', api)` | Publishes the client registry to dependent plugins. |

@@ -95,9 +95,18 @@ left-sidebar panel entry; the standalone main panel is its surface.
     `0px minmax(0px, 1fr) 0px`. The sidebar stays mounted (no state loss) and
     returns when Plaza is no longer the active panel. The attribute/marks are
     scoped to the Plaza surface, so the chat tab keeps its normal left sidebar.
-11. **Browser tab title.** The shell's `DocumentTitle` sets the product title
-    while any global `main` panel is selected, and exposes no slot for a panel
-    title. While `PlazaPage` is mounted, Plaza therefore projects
+11. **Browser tab title and chat-shell brand.** The shell's `DocumentTitle` sets
+    the product title while any global `main` panel is selected, and exposes no
+    slot for a panel or product title. While `dsh-plaza` is enabled on the chat
+    shell, `PlazaBrandName` occupies `sidebar.brand.name` at priority `-100`,
+    shadowing the official brand at priority `0` (and the local-build fallback)
+    with **DSH Plaza**. `installPlazaShellBranding` projects
+    `DSH Plaza | Workspaces` for the whole chat shell, regardless of the open
+    session or global panel. It watches `document.head` for the shell
+    overwriting the title and restores the observed shell title on unload. The
+    helper leaves the standalone page title alone while the `plaza` panel is
+    active.
+    While `PlazaPage` is mounted, Plaza projects
     `DSH Plaza | <active tab label>` (or `DSH Plaza` when no tab is active)
     onto `document.title`, watches `document.head` for the shell overwriting
     it on panel transitions, and restores the observed shell title when it
@@ -110,7 +119,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 |---|---|
 | `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
 | `host/file-reference.js` | Host-side file-reference mount: appends Plaza workspace candidates to DSH's `@` file completion. |
-| `src/client.js` | Browser half: `plazaClient` registry + the standalone Plaza main panel, Open Plaza sidebar action, tab strip, and header actions (tab manager, canvas/editor, snapshot, settings). |
+| `src/client.js` | Browser half: `plazaClient` registry, the standalone Plaza main panel, Open Plaza sidebar action, tab strip and header actions (tab manager, canvas/editor, snapshot, settings), and the chat-shell brand and Workspaces browser title. |
 | `src/client.workbench.js` | Package-local chunk: pure Workbench card/album layout, migration, and import-preparation logic. Loaded lazily by `src/client.js`. |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
 | `package.json` | Manifest (`dsh.bundle.patch` + `dsh.client` + `engines.dsh`). |

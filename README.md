@@ -89,6 +89,12 @@ per-tab records, metadata, and settings across sessions.
   The browser tab title is `DSH Plaza | <active tab name>` and
   follows tab switches and renames. The chat session is no longer a Plaza
   background and the chat header has no Plaza controls.
+- **Chat-shell branding** — while `dsh-plaza` is enabled, the brand at the top
+  of the left chat-session sidebar reads **DSH Plaza** instead of the shell's
+  product label, and the chat-shell browser tab reads
+  `DSH Plaza | Workspaces` regardless of which session is open. Disabling the
+  plugin restores the shell's own brand and title. This applies only to the
+  chat shell; the standalone Plaza page keeps `DSH Plaza | <active tab name>`.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   data view's editor (for Workbench, the selected-node details); toggle it with
   the panel icon in the Plaza header.

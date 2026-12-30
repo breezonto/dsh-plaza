@@ -4052,6 +4052,42 @@ window.__ModuleLoader__.load({
     const PLAZA_PANEL_ID = 'plaza'
     const PLAZA_SURFACE_QUERY = 'plaza'
 
+    /**
+     * Keep the chat shell's browser title at `DSH Plaza | Workspaces` while
+     * this plugin is enabled, regardless of the open session. The shell's own
+     * title projection has no slot, so this follows the same observed-title
+     * pattern as the standalone Plaza page. Returning null lets that page own
+     * its own title.
+     */
+    function installPlazaShellBranding(ctx) {
+      const desiredTitle = () => {
+        const activePanel = ctx.layout.panelInfo.getSnapshot().activePanelId
+        if (activePanel === PLAZA_PANEL_ID) return null
+        return `${PLAZA_BROWSER_TITLE} | Workspaces`
+      }
+      let fallback = null
+      let projected = null
+      let observer = null
+      const apply = () => {
+        const title = desiredTitle()
+        if (title === null || document.title === title) return
+        if (document.title !== projected) fallback = document.title
+        projected = title
+        document.title = title
+      }
+      apply()
+      const stopPanel = ctx.layout.panelInfo.subscribe(apply)
+      if (typeof MutationObserver === 'function') {
+        observer = new MutationObserver(apply)
+        observer.observe(document.head, { childList: true, subtree: true, characterData: true })
+      }
+      return () => {
+        if (observer !== null) observer.disconnect()
+        stopPanel()
+        if (document.title === projected && fallback !== null) document.title = fallback
+      }
+    }
+
     /** URL of the Plaza browser tab: this page plus the surface selector. */
     function plazaPageUrl() {
       const url = new URL(window.location.href)
@@ -4083,6 +4119,11 @@ window.__ModuleLoader__.load({
         },
           h(OpenPlazaIcon, { size: wide ? 16 : 18 })),
       )
+    }
+
+    /** The chat-shell brand label while Plaza is enabled. */
+    function PlazaBrandName() {
+      return h('span', { style: { whiteSpace: 'nowrap' } }, PLAZA_BROWSER_TITLE)
     }
 
     /**
@@ -4265,6 +4306,14 @@ window.__ModuleLoader__.load({
           id: 'plaza-open',
           order: 0,
         }, OpenPlazaAction))
+
+        // The official brand occupies this single slot at priority 0; a lower
+        // priority shadows it while Plaza is enabled and restores it on unload.
+        ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({
+          name: 'sidebar.brand.name',
+          priority: -100,
+        }, PlazaBrandName))
+        ctx.effect(() => installPlazaShellBranding(ctx), 'plaza: chat-shell brand and browser title')
       },
     }
   },
