@@ -106,7 +106,8 @@ left-sidebar panel entry; the standalone main panel is its surface.
     session or global panel. It watches `document.head` for the shell
     overwriting the title and restores the observed shell title on unload. The
     helper leaves the standalone page title alone while the `plaza` panel is
-    active.
+    active, and leaves the `library` panel's title to `dsh-library`
+    (`DSH Plaza | Library`).
     While `PlazaPage` is mounted, Plaza projects
     `DSH Plaza | <active tab label>` (or `DSH Plaza` when no tab is active)
     onto `document.title`, watches `document.head` for the shell overwriting

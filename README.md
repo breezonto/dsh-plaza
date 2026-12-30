@@ -95,6 +95,8 @@ per-tab records, metadata, and settings across sessions.
   `DSH Plaza | Workspaces` regardless of which session is open. Disabling the
   plugin restores the shell's own brand and title. This applies only to the
   chat shell; the standalone Plaza page keeps `DSH Plaza | <active tab name>`.
+  The standalone Library tab (`library` panel) is its own surface and keeps
+  `DSH Plaza | Library`, owned by `dsh-library`.
 - **Foldable, resizable editor** — a right-side overlay holding the active
   data view's editor (for Workbench, the selected-node details); toggle it with
   the panel icon in the Plaza header.

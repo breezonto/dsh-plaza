@@ -4051,18 +4051,20 @@ window.__ModuleLoader__.load({
     // ---- Standalone Plaza surface ---------------------------------------
     const PLAZA_PANEL_ID = 'plaza'
     const PLAZA_SURFACE_QUERY = 'plaza'
+    // dsh-library owns its standalone browser-tab title (`DSH Plaza | Library`).
+    const LIBRARY_PANEL_ID = 'library'
 
     /**
      * Keep the chat shell's browser title at `DSH Plaza | Workspaces` while
      * this plugin is enabled, regardless of the open session. The shell's own
      * title projection has no slot, so this follows the same observed-title
-     * pattern as the standalone Plaza page. Returning null lets that page own
-     * its own title.
+     * pattern as the standalone Plaza page. Returning null lets a standalone
+     * surface own its own title.
      */
     function installPlazaShellBranding(ctx) {
       const desiredTitle = () => {
         const activePanel = ctx.layout.panelInfo.getSnapshot().activePanelId
-        if (activePanel === PLAZA_PANEL_ID) return null
+        if (activePanel === PLAZA_PANEL_ID || activePanel === LIBRARY_PANEL_ID) return null
         return `${PLAZA_BROWSER_TITLE} | Workspaces`
       }
       let fallback = null

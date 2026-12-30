@@ -122,6 +122,19 @@ test('the sidebar brand slot shows DSH Plaza while the plugin is enabled', () =>
   assert.deepEqual(rendered.children, ['DSH Plaza'])
 })
 
+test('a standalone Library tab owns its browser title', () => {
+  const harness = createHarness()
+  harness.setPanel('library')
+  harness.setShellTitle('DSH Plaza | Library')
+  assert.equal(harness.title, 'DSH Plaza | Library')
+
+  harness.setShellTitle('Release checklist — DSH Local Build')
+  assert.equal(harness.title, 'Release checklist — DSH Local Build')
+
+  harness.setPanel(null)
+  assert.equal(harness.title, 'DSH Plaza | Workspaces')
+})
+
 test('the chat shell browser title stays DSH Plaza | Workspaces', () => {
   const harness = createHarness()
   assert.equal(harness.title, 'DSH Plaza | Workspaces')

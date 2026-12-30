@@ -230,7 +230,8 @@ instance between the Workbench canvas and detail panel.
     the shell's local-build fallback. `installPlazaShellBranding` observes
     `ctx.layout.panelInfo` and projects `DSH Plaza | Workspaces` for the whole
     chat shell, including while a titled session or another global panel is
-    open. It leaves the standalone Plaza page's title alone and watches
+    open. It leaves the standalone Plaza page's title alone, and also leaves the
+    `library` panel's title to `dsh-library` (`DSH Plaza | Library`). It watches
     `document.head` for the shell's `DocumentTitle` writes, restoring the last
     observed shell title when the plugin unloads.
 
