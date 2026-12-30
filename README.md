@@ -129,7 +129,7 @@ per-tab records, metadata, and settings across sessions.
 
 ## Requirements
 
-- DeepSeek Harness `^0.3.0-rc.1`.
+- DeepSeek Harness `^0.4.1-alpha.1`.
 - The Web GUI (the plugin is a browser bundle), the `storage` backend, and the
   `webServer` service (all ship with DSH).
 - DSH's `fileReferences` service for the composer's `@` mount (ships with the

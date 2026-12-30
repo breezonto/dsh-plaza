@@ -62,14 +62,15 @@ left-sidebar panel entry; the standalone main panel is its surface.
    `<canvas>` otherwise.
 8. **The Open file picker lists/searches files via a terminal shell.** There
     is no client API that lists arbitrary folders, so `FileOpenDialog` runs
-    `ls -1p --color=never` and a pruned `find | grep` through
+     `ls -1p --color=never` and a pruned `find | grep` through
     `ctx.remote.terminal`, and reads bytes through
-    `ctx.remote.workspaceFiles.readBytes`. Both need the
+    `ctx.remote.workspaceFiles.readBytes(sessionId, { path }, {}, signal)`.
+    Both need the
     `dsh.client.inject` deps `@deepseek-ai/dsh-api-remotes`,
     `@deepseek-ai/dsh-api-workspace-files`,
     `@deepseek-ai/dsh-api-terminal-controller`,
     `@deepseek-ai/dsh-client-ui-sidebar-right`, and the client `inject` keys
-    `remote`, `remote.workspaceFiles`, `remote.terminal`, `sidebarRight`.
+    `remote`, `remote:workspaceFiles`, `remote:terminal`, `sidebarRight`.
     The settings workspace **Browse** uses a different source: the shared
     `directory.browser.dialog` Factory with `ctx.uiWorkspace.listDirectory` /
     `createDirectory`, so the client also injects `uiWorkspace` and the
@@ -160,7 +161,8 @@ pointer), rewritten on every state/config change.
   adds one isolated `CardBox` per card. The record stores only
   `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
   imageHeight, x, y, scale }` per card; the album JSON and image bytes are read on demand
-  through `workspaceFiles.readBytes` (module cache `albumCache`). OCR/picture
+  through `workspaceFiles.readBytes(sessionId, { path }, ...)` (module cache
+  `albumCache`). OCR/picture
   overlays are aligned from `bbox_px` percentages and toggled by the board's
   `T` toolbar button. Picture-card albums (`pocr album --cards picture`,
   `classification: "picture"`) render the cropped image itself; their empty

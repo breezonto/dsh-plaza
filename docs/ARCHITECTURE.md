@@ -178,7 +178,8 @@ instance between the Workbench canvas and detail panel.
 11. **Workbench Card boxes** — `InfiniteCanvasView` renders `record.images`
     (plain board images) and `record.cards` (Card objects). Opening a
     `cards.json` (via the **Open** dialog or drag/drop) reads the album
-    through `workspaceFiles.readBytes` (module cache `albumCache`), adds one
+    through `workspaceFiles.readBytes(sessionId, { path }, ...)` (module cache
+    `albumCache`), adds one
     `CardBox` per card at grid positions. Each Card has
     `metadata.cardType = "workbench-card"`, source/album fields in `metadata`,
     custom `data.layout`/`data.picture`/`data.caption`, and a `CD` id.
@@ -303,7 +304,7 @@ PlazaView
 
 - Host `index.js`: `['storage', 'webServer']`.
 - Client `src/client.js`: `['slots', 'layout', 'remote',
-  'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace']`
+  'remote:workspaceFiles', 'remote:terminal', 'sidebarRight', 'uiWorkspace']`
   (the
   `plazaClient` service is provided, not consumed).
 

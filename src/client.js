@@ -2429,7 +2429,7 @@ window.__ModuleLoader__.load({
 
     async function readWorkspaceText(sessionId, path) {
       const controller = new AbortController()
-      const result = await remote.workspaceFiles.readBytes(sessionId, path, {}, controller.signal)
+      const result = await remote.workspaceFiles.readBytes(sessionId, { path }, {}, controller.signal)
       if (!result.ok) {
         throw new Error((result.error && result.error.message) || 'could not read file')
       }
@@ -2631,7 +2631,7 @@ window.__ModuleLoader__.load({
         let cancelled = false
         const controller = new AbortController()
         setState({ status: 'loading', text: '', data: null, absolutePath: null })
-        remote.workspaceFiles.readBytes(sessionId, path, {}, controller.signal)
+        remote.workspaceFiles.readBytes(sessionId, { path }, {}, controller.signal)
           .then((result) => {
             if (cancelled) return
             if (!result.ok) { setState({ status: 'error', text: '', data: null, absolutePath: null }); return }
@@ -4166,7 +4166,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'layout', 'remote', 'remote.workspaceFiles', 'remote.terminal', 'sidebarRight', 'uiWorkspace'],
+      inject: ['slots', 'layout', 'remote', 'remote:workspaceFiles', 'remote:terminal', 'sidebarRight', 'uiWorkspace'],
       apply(ctx) {
         remote = ctx.remote
         sidebarRight = ctx.sidebarRight

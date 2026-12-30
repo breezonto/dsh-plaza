@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- DeepSeek Harness `^0.3.0-rc.1`.
+- DeepSeek Harness `^0.4.1-alpha.1`.
 - A running DSH profile with the Web GUI (the plugin is a browser bundle).
 - No build step: the bundle is plain JavaScript files.
 
