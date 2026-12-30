@@ -189,7 +189,8 @@ Plaza is a bundle with a Host half and a browser half.
   action. The shared view renders its own tab strip, the active data view's
   canvas, the editor overlay, the snapshot/settings controls, and the settings
   page. Pure Workbench card/album data logic is split into the package-local
-  `src/client.workbench.js` chunk and loaded lazily by the entry.
+  `src/client.workbench.js` chunk and loaded lazily by the entry; the chunk
+  also decodes DSH's browser Blob file bytes for card albums.
 
 ## Known limitations
 

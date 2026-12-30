@@ -65,6 +65,11 @@ left-sidebar panel entry; the standalone main panel is its surface.
      `ls -1p --color=never` and a pruned `find | grep` through
     `ctx.remote.terminal`, and reads bytes through
     `ctx.remote.workspaceFiles.readBytes(sessionId, { path }, {}, signal)`.
+    In the browser, `readBytes(...).value.data` is a `Blob` (the Host side is a
+    `Uint8Array`), so decode text through the Workbench chunk's
+    `decodeWorkspaceText` helper (or `Blob.text()`) and never call
+    `TextDecoder.decode(value.data)`, which throws for a Blob. Image/card
+    consumers pass the raw bytes straight to the object-URL hook.
     Both need the
     `dsh.client.inject` deps `@deepseek-ai/dsh-api-remotes`,
     `@deepseek-ai/dsh-api-workspace-files`,
@@ -122,7 +127,7 @@ left-sidebar panel entry; the standalone main panel is its surface.
 | `index.js` | Host half: the `Plaza` service (provider registry, storage unit, `/api/plaza` HTTP route, snapshot writer). |
 | `host/file-reference.js` | Host-side file-reference mount: appends Plaza workspace candidates to DSH's `@` file completion. |
 | `src/client.js` | Browser half: `plazaClient` registry, the standalone Plaza main panel, Open Plaza sidebar action, tab strip and header actions (tab manager, canvas/editor, snapshot, settings), and the chat-shell brand and Workspaces browser title. |
-| `src/client.workbench.js` | Package-local chunk: pure Workbench card/album layout, migration, and import-preparation logic. Loaded lazily by `src/client.js`. |
+| `src/client.workbench.js` | Package-local chunk: pure Workbench card/album layout, migration, import-preparation, and Blob-aware workspace byte-decoding logic. Loaded lazily by `src/client.js`. |
 | `cordis.patch.yml` | Loader patch that inserts the `plaza` row. |
 | `package.json` | Manifest (`dsh.bundle.patch` + `dsh.client` + `engines.dsh`). |
 | `locale/*.json` | Display metadata (`meta.title` / `meta.description`). |
@@ -163,7 +168,9 @@ pointer), rewritten on every state/config change.
   `{ id, albumPath, cardId, page, classification, imagePath, imageWidth,
   imageHeight, x, y, scale }` per card; the album JSON and image bytes are read on demand
   through `workspaceFiles.readBytes(sessionId, { path }, ...)` (module cache
-  `albumCache`). OCR/picture
+  `albumCache`). The browser Remote returns a `Blob`; album JSON is decoded
+  through the chunk's `decodeWorkspaceText` helper, while image bytes go to
+  the object-URL hook unchanged. OCR/picture
   overlays are aligned from `bbox_px` percentages and toggled by the board's
   `T` toolbar button. Picture-card albums (`pocr album --cards picture`,
   `classification: "picture"`) render the cropped image itself; their empty

@@ -85,6 +85,9 @@ The browser entry loads pure package-local chunks with `require.async`. The
 Workbench card/album domain currently lives in `src/client.workbench.js`; the
 entry injects Plaza's Card helpers and layout constants, then shares one domain
 instance between the Workbench canvas and detail panel.
+The chunk also exports `decodeWorkspaceText` for card-album JSON reads, because
+DSH's browser Remote returns `workspaceFiles.readBytes(...).value.data` as a
+`Blob` while the Host returns a `Uint8Array`.
 
 2. **`plazaClient`** (published with `ctx.reflect.provide('plazaClient', api)`):
    - `register({ id, label, canvas, editor, openable, hideConfigSave })` — dependent Client
@@ -180,7 +183,9 @@ instance between the Workbench canvas and detail panel.
     `cards.json` (via the **Open** dialog or drag/drop) reads the album
     through `workspaceFiles.readBytes(sessionId, { path }, ...)` (module cache
     `albumCache`), adds one
-    `CardBox` per card at grid positions. Each Card has
+    `CardBox` per card at grid positions. Album JSON is decoded by the
+    Workbench chunk's Blob-aware `decodeWorkspaceText` helper; image bytes are
+    passed unchanged to the object-URL hook. Each Card has
     `metadata.cardType = "workbench-card"`, source/album fields in `metadata`,
     custom `data.layout`/`data.picture`/`data.caption`, and a `CD` id.
     Legacy boxes are migrated on read. `CardBox` draws the page image plus overlay rectangles
@@ -323,7 +328,8 @@ PlazaView
   read/write it in the Host `getSettings`/`putSettings`.
 - **New Workbench domain logic:** add pure helpers to `src/client.workbench.js`
   (no React, no `require`, no dynamic `import()`), expose them through
-  `createWorkbenchDomain`, and update the canvas/detail panel consumers in
+  `createWorkbenchDomain` (or the chunk's module exports for byte helpers such
+  as `decodeWorkspaceText`), and update the canvas/detail panel consumers in
   `src/client.js`. Touch `src/client.js` whenever the chunk changes.
 - **New persistence shape:** add a table to the `UNIT` descriptor in `index.js`
   and expose it on the route.
@@ -342,3 +348,7 @@ PlazaView
 - **WebGL canvas capture** → providers register a `capture` function for a
   reliable screenshot; Plaza's generic fallback is `canvas.toDataURL` (works
   with `preserveDrawingBuffer: true`).
+- **Browser `workspaceFiles.readBytes` returns a `Blob`** → decode text with
+  the Workbench chunk's `decodeWorkspaceText` helper (or `Blob.text()`), and
+  pass image bytes straight to `URL.createObjectURL`; `TextDecoder.decode`
+  rejects a Blob.

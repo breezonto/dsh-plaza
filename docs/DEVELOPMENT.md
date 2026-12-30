@@ -65,12 +65,14 @@ only rebuilds while the dev watcher runs).
    **Saved** appears; reopen to confirm they persisted.
 8. Unauthenticated probe: `curl http://127.0.0.1:3080/api/plaza` returns 401
    (route exists, auth required).
-9. Open a **Workbench** tab, use the **Open** button in the Plaza header actions
-   (which starts in the shared workspace) to add/move/zoom images, then in the
-   editor head use the **Save configuration** row to write a JSON file;
-   confirm the toast reports a path inside the shared workspace and the file
-   contains `images`, `view`, and the `editor` `{ open, width }` metadata. There
-   is no per-tab path input or Browse control in the editor head.
+9. Open a **Workbench** tab and use the **Open** button in the Plaza header
+   actions (which starts in the shared workspace) to add/move/zoom images.
+   Confirm the added images render their pixels (a bare filename placeholder
+   means the browser Remote's Blob bytes were not handled). Then in the editor
+   head use the **Save configuration** row to write a JSON file; confirm the
+   toast reports a path inside the shared workspace and the file contains
+   `images`, `view`, and the `editor` `{ open, width }` metadata. There is no
+   per-tab path input or Browse control in the editor head.
 10. After saving (and after adding/closing tabs), inspect
     `$DSH_HOME/plaza-tabs.json`: it lists the open tabs, the `activeTabId`
     pointer, and each tab's last `config` pointer.
@@ -229,6 +231,10 @@ see [`CARD_MODEL.md`](CARD_MODEL.md) for the full contract.
 - Pure Workbench data logic belongs in `src/client.workbench.js`; keep that
   chunk React-free and load it with `require.async('./client.workbench.js')`
   from the entry. Touch `src/client.js` after chunk-only changes.
+- DSH's browser `workspaceFiles.readBytes` returns `value.data` as a `Blob`
+  (the Host returns a `Uint8Array`). Decode text through the Workbench chunk's
+  `decodeWorkspaceText` helper; never call `TextDecoder.decode(value.data)`
+  directly. Image consumers keep raw bytes and build the object URL.
 - Register resources inside `apply`/the Service constructor via
   `ctx.effect(...)` and return disposers.
 - Build all markup with `React.createElement` (no JSX) and the theme tokens

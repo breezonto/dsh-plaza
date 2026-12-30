@@ -2433,7 +2433,8 @@ window.__ModuleLoader__.load({
       if (!result.ok) {
         throw new Error((result.error && result.error.message) || 'could not read file')
       }
-      return new TextDecoder('utf-8', { fatal: false }).decode(result.value.data)
+      const chunk = await loadChunk('workbench')
+      return await chunk.decodeWorkspaceText(result.value.data)
     }
 
     const albumCache = new Map()
@@ -2621,33 +2622,34 @@ window.__ModuleLoader__.load({
     }
 
     // ---- Read one file's bytes ----
-    function useFileText(sessionId, path) {
-      const [state, setState] = React.useState({ status: 'idle', text: '', data: null, absolutePath: null })
+    // The browser Remote returns `value.data` as a Blob; the Host returns a
+    // Uint8Array. Image consumers only need the raw bytes, so do not decode
+    // them as text here (TextDecoder.decode(blob) throws).
+    function useFileBytes(sessionId, path) {
+      const [state, setState] = React.useState({ status: 'idle', data: null, absolutePath: null })
       React.useEffect(() => {
         if (path == null || remote == null || sessionId == null) {
-          setState({ status: 'idle', text: '', data: null, absolutePath: null })
+          setState({ status: 'idle', data: null, absolutePath: null })
           return undefined
         }
         let cancelled = false
         const controller = new AbortController()
-        setState({ status: 'loading', text: '', data: null, absolutePath: null })
+        setState({ status: 'loading', data: null, absolutePath: null })
         remote.workspaceFiles.readBytes(sessionId, { path }, {}, controller.signal)
           .then((result) => {
             if (cancelled) return
-            if (!result.ok) { setState({ status: 'error', text: '', data: null, absolutePath: null }); return }
-            const data = result.value.data
-            let text = ''
-            try { text = new TextDecoder('utf-8', { fatal: false }).decode(data) }
-            catch { setState({ status: 'error', text: '', data: null, absolutePath: null }); return }
-            setState({ status: 'ready', text, data, absolutePath: result.value.absolutePath })
+            if (!result.ok) { setState({ status: 'error', data: null, absolutePath: null }); return }
+            setState({ status: 'ready', data: result.value.data, absolutePath: result.value.absolutePath })
           })
-          .catch(() => { if (!cancelled) setState({ status: 'error', text: '', data: null, absolutePath: null }) })
+          .catch(() => { if (!cancelled) setState({ status: 'error', data: null, absolutePath: null }) })
         return () => { cancelled = true; controller.abort() }
       }, [sessionId, path])
       return state
     }
 
     // ---- Blob URL for image previews ----
+    // `data` is a Blob in the browser and a Uint8Array on the Host; the Blob
+    // constructor accepts either as a part.
     function useObjectUrl(data, mime) {
       const [url, setUrl] = React.useState(null)
       React.useEffect(() => {
@@ -3021,7 +3023,7 @@ window.__ModuleLoader__.load({
     }
 
     function BoardImage({ image, sessionId, selected }) {
-      const file = useFileText(sessionId, image.path)
+      const file = useFileBytes(sessionId, image.path)
       const url = useObjectUrl(file.data, imageMimeFor(image.path))
       const ready = file.status === 'ready' && url != null
       return h(ready ? 'img' : 'div', {
@@ -3056,7 +3058,7 @@ window.__ModuleLoader__.load({
       const imagePath = relativeImage != null
         ? resolveFromDir(parentDir(cardBox.albumPath), relativeImage)
         : null
-      const file = useFileText(sessionId, imagePath)
+      const file = useFileBytes(sessionId, imagePath)
       const url = useObjectUrl(file.data, imagePath != null ? imageMimeFor(imagePath) : null)
       const ready = file.status === 'ready' && url != null
 
@@ -3329,7 +3331,7 @@ window.__ModuleLoader__.load({
       } else if (cardBox !== null && typeof cardBox.imagePath === 'string') {
         imagePath = resolveFromDir(parentDir(albumPath), cardBox.imagePath)
       }
-      const file = useFileText(sessionId, imagePath)
+      const file = useFileBytes(sessionId, imagePath)
       const url = useObjectUrl(file.data, imagePath != null ? imageMimeFor(imagePath) : null)
       const preview = file.status === 'ready' && url != null
         ? h('img', {

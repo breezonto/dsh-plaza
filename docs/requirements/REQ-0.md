@@ -49,6 +49,10 @@
 6. DSH's `fileReferences` service is single-provider. Plaza wraps the mounted
    provider's `list` instead of registering a competing service, and must
    restore that method when Plaza unloads or the provider reloads.
+7. DSH's browser `workspaceFiles.readBytes` returns `value.data` as a `Blob`
+   (the Host side is a `Uint8Array`). Workbench decodes text through its
+   Blob-aware `decodeWorkspaceText` chunk helper and passes image bytes
+   straight to the object-URL hook; `TextDecoder.decode` cannot consume a Blob.
 
 ## Open items / roadmap
 

@@ -4,13 +4,42 @@
  * Pure Workbench/card-album data logic. The chunk is deliberately React-free
  * and never calls `require` or dynamic `import()`: the entry injects the Card
  * helpers and layout constants through `createWorkbenchDomain(deps)`, and the
- * same factories can be exercised from Node tests.
+ * same factories can be exercised from Node tests. It also exposes the
+ * Blob-aware workspace byte decoder used by the entry's card-album reads.
  */
 
 window.__ModuleLoader__.load({
   id: '@local/dsh-plaza',
   chunk: 'client.workbench.js',
   factory(require) {
+    /**
+     * Whether a value is a Blob-like binary carrier. DSH's browser Remote
+     * returns workspace file bytes as a Blob; Host-side and Node callers can
+     * pass a Uint8Array/ArrayBuffer instead.
+     * @param {unknown} value
+     * @returns {boolean}
+     */
+    function isBlobLike(value) {
+      return value !== null && typeof value === 'object'
+        && typeof value.arrayBuffer === 'function'
+        && typeof value.text === 'function'
+    }
+
+    /**
+     * Decode workspace file bytes into UTF-8 text. The browser Remote returns
+     * `readBytes(...).value.data` as a Blob, while the Host and tests may hand
+     * over a Uint8Array/ArrayBuffer. `TextDecoder.decode(blob)` throws a
+     * TypeError, so the Blob branch must be handled explicitly.
+     * @param {Blob|ArrayBuffer|ArrayBufferView|string|null|undefined} data
+     * @returns {Promise<string>}
+     */
+    async function decodeWorkspaceText(data) {
+      if (data == null) return ''
+      if (typeof data === 'string') return data
+      if (isBlobLike(data)) return await data.text()
+      return new TextDecoder('utf-8', { fatal: false }).decode(data)
+    }
+
     /**
      * Build the Workbench domain with Plaza's Card helpers and layout constants.
      * @param {object} deps
@@ -321,6 +350,6 @@ window.__ModuleLoader__.load({
       }
     }
 
-    return { createWorkbenchDomain }
+    return { createWorkbenchDomain, decodeWorkspaceText }
   },
 })

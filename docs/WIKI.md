@@ -155,6 +155,7 @@ it only answers the authenticated page; unauthenticated requests get 401.
 | Tabs don't restore on re-entry | The persisted `state.tabs` is missing or stale; check the storage file and that `GET /api/plaza` returns the state. |
 | Edits don't persist | Check `PUT /api/plaza/tab/:tabId` in the network tab and the storage file; the route must answer the authenticated page. |
 | Snapshot is blank / fails | WebGL capture needs `preserveDrawingBuffer` or a provider `capture`; verify the toast error and the browser console. |
+| Workbench image or card album doesn't render | DSH's browser Remote returns `readBytes` data as a `Blob`; older clients passed it to `TextDecoder`. Use the current build and hard-refresh. |
 | `/api/plaza` returns 401 from curl | Expected — the route requires the session cookie; use the page, not curl. |
 
 ## Glossary
